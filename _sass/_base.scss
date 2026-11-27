@@ -291,23 +291,6 @@ p {
             font-weight: 400;
             color: $text-grey;
         }
-        .grant-stats {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-            span {
-                background: $smoky-white;
-                border-radius: 14px;
-                padding: 3px 12px;
-                font-size: 13px;
-                color: $text-grey;
-            }
-            b {
-                color: darken($theme-color, 15%);
-                font-size: 15px;
-            }
-        }
         .grant-list {
             list-style: none;
             padding-left: 0;

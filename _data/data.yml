@@ -234,7 +234,6 @@ grants:
     title: Research &amp; Community Service Grants
     groups:
       - name: International Research Grants
-        type: international
         items:
           - {year: 2026, role: Member, funder: "SOI Asia", scheme: "CBR7", scheme_full: "Community Based Research CBR7", title: "Development of AI-Enhanced Standalone Non-Public Network (SNPN) Testbed for Intelligent Radio Access Networks in Indonesia"}
           - {year: 2025, role: Member, funder: "APNIC Foundation", scheme: "ISIF Asia", scheme_full: "ISIF Asia (Information Society Innovation Fund)", title: "LLMNetOps: Strengthening Network Operations Knowledge-based through Locally-hosted Generative AI"}
@@ -242,7 +241,6 @@ grants:
           - {year: 2023, role: Member, funder: "SOI Asia", scheme: "CBR3B", scheme_full: "Community Based Research CBR3B", title: "Artificial Intelligent of Things System to Classify and Predict the Quality of Produce in Smart Agriculture"}
 
       - name: National Research Grants (Hiliriset, Kemdiktisaintek)
-        type: national
         items:
           - {year: 2026, role: Member, funder: "Kemdiktisaintek", scheme: "SINERGI", scheme_full: "SINERGI (Skema Hilirisasi Riset Berbasis Transfer Teknologi Terintegrasi)", title: "Inovasi Open Nucleus Breeding Sapi Bali Berbasis Pencatatan Digital, Informasi Genomik, dan Ketersediaan Pakan Berkelanjutan di Nusa Tenggara Timur"}
           - {year: 2026, role: Member, funder: "Kemdiktisaintek", scheme: "SINERGI", scheme_full: "SINERGI (Skema Hilirisasi Riset Berbasis Transfer Teknologi Terintegrasi)", title: "Inovasi Teknologi Pengembangan Sapi Bali Berbasis Pakan Lokal di Nusa Tenggara Timur"}

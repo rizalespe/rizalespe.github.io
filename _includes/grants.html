@@ -1,13 +1,5 @@
 {% assign grants = site.data.data.grants %}
 {% if grants %}
-{% assign n_total = 0 %}{% assign n_pi = 0 %}{% assign n_intl = 0 %}{% assign n_nat = 0 %}
-{% for group in grants.groups %}
-  {% assign n_total = n_total | plus: group.items.size %}
-  {% assign pi = group.items | where: "role", "Principal Investigator" %}
-  {% assign n_pi = n_pi | plus: pi.size %}
-  {% if group.type == "international" %}{% assign n_intl = n_intl | plus: group.items.size %}{% endif %}
-  {% if group.type == "national" %}{% assign n_nat = n_nat | plus: group.items.size %}{% endif %}
-{% endfor %}
 <section class="section grants-section">
 
   <h2 class="section-title">
@@ -17,13 +9,6 @@
     </span>
     {{ grants.title }}
   </h2>
-
-  <div class="grant-stats">
-    <span><b>{{ n_total }}</b> grants</span>
-    <span><b>{{ n_pi }}</b> as Principal Investigator</span>
-    <span><b>{{ n_intl }}</b> international</span>
-    <span><b>{{ n_nat }}</b> national</span>
-  </div>
 
   {% for group in grants.groups %}
   <h3 class="grant-group">{{ group.name }} <span class="grant-count">({{ group.items | size }})</span></h3>
