@@ -230,6 +230,60 @@ blog_posts:
         
 
 
+grants:
+    title: Research &amp; Community Service Grants
+    groups:
+      - name: International Research Grants
+        type: international
+        items:
+          - {year: 2026, role: Member, funder: "SOI Asia", scheme: "CBR7", scheme_full: "Community Based Research CBR7", title: "Development of AI-Enhanced Standalone Non-Public Network (SNPN) Testbed for Intelligent Radio Access Networks in Indonesia"}
+          - {year: 2025, role: Member, funder: "APNIC Foundation", scheme: "ISIF Asia", scheme_full: "ISIF Asia (Information Society Innovation Fund)", title: "LLMNetOps: Strengthening Network Operations Knowledge-based through Locally-hosted Generative AI"}
+          - {year: 2025, role: Member, funder: "SOI Asia", scheme: "CBR2", scheme_full: "Community Based Research CBR2", title: "Real-time Malicious TLS Traffic Detection using Machine Learning Classifiers"}
+          - {year: 2023, role: Member, funder: "SOI Asia", scheme: "CBR3B", scheme_full: "Community Based Research CBR3B", title: "Artificial Intelligent of Things System to Classify and Predict the Quality of Produce in Smart Agriculture"}
+
+      - name: National Research Grants (Hiliriset, Kemdiktisaintek)
+        type: national
+        items:
+          - {year: 2026, role: Member, funder: "Kemdiktisaintek", scheme: "SINERGI", scheme_full: "SINERGI (Skema Hilirisasi Riset Berbasis Transfer Teknologi Terintegrasi)", title: "Inovasi Open Nucleus Breeding Sapi Bali Berbasis Pencatatan Digital, Informasi Genomik, dan Ketersediaan Pakan Berkelanjutan di Nusa Tenggara Timur"}
+          - {year: 2026, role: Member, funder: "Kemdiktisaintek", scheme: "SINERGI", scheme_full: "SINERGI (Skema Hilirisasi Riset Berbasis Transfer Teknologi Terintegrasi)", title: "Inovasi Teknologi Pengembangan Sapi Bali Berbasis Pakan Lokal di Nusa Tenggara Timur"}
+          - {year: 2026, role: Member, funder: "Kemdiktisaintek", scheme: "Ajakan Industri", title: "Maja.AI"}
+
+      - name: Internal Research Grants (Universitas Brawijaya)
+        collapse: 5
+        items:
+          - {year: 2026, role: Principal Investigator, funder: "DIKST UB", scheme: "Inovasi Dosen", scheme_full: "Program Pendanaan Inovasi Dosen", title: "GEOVISION-UAV: Pengembangan Sistem Crowd Counting & Density Monitoring Berbasis Drone-AI Edge Computing untuk Manajemen Event dan Keamanan Publik"}
+          - {year: 2026, role: Principal Investigator, funder: "DITMAWA UB", scheme: "Penelitian Mahasiswa", title: "Pengembangan Model Machine Learning Berbasis Data Mikrobiota Usus untuk Skrining Bakteri Khas Metabolic Dysfunction-Associated Steatotic Liver Disease (MASLD)"}
+          - {year: 2026, role: Member, funder: "DRPM UB", scheme: "Kerjasama Internasional B", title: "Towards Next-Generation Food Systems: A Pilot Project for Developing an AI-Driven Food Safety Model through qPCR-Based Pathogen Genotyping and Microbial Fate Studies"}
+          - {year: 2026, role: Member, funder: "DIKST UB", scheme: "Inovasi Dosen", scheme_full: "Program Pendanaan Inovasi Dosen", title: "BeatSense One: Solusi Pemantauan Jantung Kontakless Berbasis Radar mmWave 60 GHz dan Edge AI untuk Deteksi Dini Gangguan Irama Jantung"}
+          - {year: 2026, role: Member, funder: "FEB UB", scheme: "Riset Inovasi", scheme_full: "Hibah Riset Inovasi (FEB)", title: "DroneQuest: Pengembangan Mobile Game untuk Edukasi dan Hilirisasi Inovasi Drone Pertanian"}
+          - {year: 2026, role: Member, funder: "FILKOM UB", scheme: "Unggulan DIPA", scheme_full: "Penelitian Unggulan DIPA FILKOM", title: "Pemodelan dan Analisis Federated Learning dengan Agregasi Adaptif untuk Klasifikasi Sinyal ECG pada Data Non-IID"}
+          - {year: 2026, role: Member, funder: "FK UB", scheme: "Kompetitif Madya", scheme_full: "Penelitian Kompetitif Madya (FK)", title: "Karakterisasi dan Ekspresi De Novo Nanobody sebagai Kandidat Whole Cell Biosensor Patogen"}
+          - {year: 2026, role: Member, funder: "FKG UB", scheme: "Percepatan Lektor", scheme_full: "Skema Percepatan Lektor (FKG)", title: "Pengembangan Model Deep Learning untuk Determinasi Jenis Kelamin Berdasarkan Citra Radiografi Panoramik"}
+          - {year: 2026, role: Member, funder: "FILKOM UB", scheme: "DIPA", scheme_full: "Penelitian DIPA FILKOM", title: "Perbandingan Model Deep Learning Lightweight untuk Deteksi Penyebrang Jalan pada Smart Crossing-Light"}
+          - {year: 2026, role: Member, funder: "FILKOM UB", scheme: "Penelitian Skripsi", title: "Studi Kinerja Implementasi Algoritma Klasifikasi Aritmia Berbasis Deep Learning pada Perangkat Mobile dengan Optimasi TensorFlow Lite"}
+          - {year: 2025, role: Principal Investigator, funder: "DIKST UB", scheme: "Penelitian Pengembangan Unggulan", scheme_full: "Program Pendanaan Kompetitif Penelitian Pengembangan Unggulan", title: "Pengembangan Bhinneka Parser AI: Platform Otomasi Pengolahan Dokumen Enterprise Berbasis Kecerdasan Artifisial dengan Efisiensi Biaya dan Kepatuhan PDPL"}
+          - {year: 2025, role: Member, funder: "DIKST UB", scheme: "Inovasi Dosen", scheme_full: "Program Pendanaan Inovasi Dosen", title: "Inovasi Pesawat Tanpa Awak (Drone) Berbasis Aerial Intelligent Recon Guna Mendukung Ekosistem Layanan Teknologi Real-Time (LENTERA) untuk Optimalisasi Produksi Ayam Pedaging"}
+          - {year: 2025, role: Member, funder: "DIKST UB", scheme: "Inovasi Dosen", scheme_full: "Program Pendanaan Inovasi Dosen", title: "Poultry Drone: Pengembangan Drone Cerdas untuk Monitoring dan Akurasi Penghitungan Populasi Ayam di Peternakan"}
+          - {year: 2025, role: Member, funder: "FKG UB", scheme: "Join Research", scheme_full: "Skema Join Research (FKG)", title: "Artificial Intelligence dalam Estimasi Usia Dental Menggunakan Atlas London"}
+          - {year: 2025, role: Member, funder: "FILKOM UB", scheme: "DIPA", scheme_full: "Penelitian DIPA FILKOM", title: "Analisis Perbandingan Algoritma Machine Learning untuk Memprediksi Ketepatan Masa Studi Mahasiswa"}
+          - {year: 2024, role: Principal Investigator, funder: "FILKOM UB", scheme: "Penelitian Doktor Non-LK", scheme_full: "Penelitian Doktor Non Lektor Kepala (FILKOM)", title: "Deteksi Kejadian Otomatis di Twitter/X Menggunakan Graph Convolutional Network (GCN) untuk Meningkatkan Keterkaitan Konteks Informasi (Studi Kasus: Konten Media Sosial terkait Universitas Brawijaya)"}
+          - {year: 2024, role: Principal Investigator, funder: "FILKOM UB", scheme: "DIPA", scheme_full: "Penelitian DIPA FILKOM", title: "Pengembangan Arsitektur Topic Modeling Kepakaran dan Penelitian Dosen dengan Pemanfaatan Large Language Model (LLM) (Studi Kasus: Judul Publikasi Artikel Ilmiah Dosen di Universitas Brawijaya)"}
+          - {year: 2024, role: Member, funder: "DIKST UB", scheme: "Inovasi Dosen", scheme_full: "Program Pendanaan Inovasi Dosen", title: "Pengembangan MoveMate sebagai Gim berbasis Computer Vision Artificial Intelligence untuk Rehabilitasi Pasien Pasca Stroke"}
+          - {year: 2023, role: Principal Investigator, funder: "DRPM UB", scheme: "HPP", scheme_full: "Hibah Penelitian Pemula (HPP)", title: "UB-Chatbot: Transformasi Digital Layanan Percakapan Otomatis Menggunakan Multi-task Deep Learning (Studi Kasus: Helpdesk TIK Universitas Brawijaya)"}
+          - {year: 2023, role: Principal Investigator, funder: "FILKOM UB", scheme: "Filkom Berkarya II", scheme_full: "Penelitian Penugasan Filkom Berkarya Tahap II", title: "Klasifikasi Multi Label untuk Penentuan Kata Kunci Artikel Ilmiah"}
+          - {year: 2023, role: Principal Investigator, funder: "FILKOM UB", scheme: "Filkom Berkarya III", scheme_full: "Penelitian Filkom Berkarya Tahap III", title: "Analisis Kinerja Augmented Reality Hypertext Markup Language (ARHTML) dengan Pemanfaatan Web Graphics Library dan OpenGL Shading Language untuk Pengembangan 3D"}
+          - {year: 2023, role: Principal Investigator, funder: "FILKOM UB", scheme: "Filkom Berkarya III", scheme_full: "Penelitian Filkom Berkarya Tahap III", title: "Implementasi Domain Adaptation untuk Penentuan Kata Kunci Artikel Ilmiah Berbasis BERT Multilabel"}
+          - {year: 2023, role: Member, funder: "DRPM UB", scheme: "HPU", scheme_full: "Hibah Penelitian Unggulan (HPU)", title: "Optimasi Metode Deep Learning untuk Biomarker Prediksi Potensi Risiko Hipertensi Berdasarkan Varian Genetika Berbasis Mobile"}
+          - {year: 2023, role: Member, funder: "FILKOM UB", scheme: "Filkom Berkarya III", scheme_full: "Penelitian Filkom Berkarya Tahap III", title: "Pengenalan Entitas Bernama untuk Chatbot Berbahasa Indonesia dengan Menggunakan Metode Bi-directional Long Short Term Memory (BI-LSTM)"}
+
+      - name: Community Service Grants
+        items:
+          - {year: 2026, role: Principal Investigator, funder: "FILKOM UB", scheme: "PkM DIPA", scheme_full: "Pengabdian kepada Masyarakat DIPA", title: "Workshop Pemanfaatan Teknologi Generative AI untuk Meningkatkan Produktivitas yang Beretika bagi Guru Sekolah Rakyat Menengah Atas 22 (SRMA 22 Kota Malang)"}
+          - {year: 2025, role: Principal Investigator, funder: "FILKOM UB", scheme: "PkM DIPA", scheme_full: "Pengabdian Masyarakat DIPA", title: "Workshop Machine Learning Dasar untuk Penguatan Berpikir Komputasional (Studi Kasus: Pelajar SMKN 4 Malang)"}
+          - {year: 2024, role: Member, funder: "FILKOM UB", scheme: "PkM DIPA", scheme_full: "Pengabdian Masyarakat DIPA", title: "Pembangunan Sistem Informasi Profil Kelompok Ternak Desa Dawuhan Kec. Poncokusumo Kabupaten Malang"}
+          - {year: 2023, role: Principal Investigator, funder: "FILKOM UB", scheme: "PkM DIPA", scheme_full: "Pengabdian Masyarakat DIPA", title: "Pengembangan Video Profil Sekolah Dasar sebagai Sarana Teknologi Media Informasi untuk Meningkatkan Promosi Sekolah (Studi Kasus: SDI Surya Buana)"}
+          - {year: 2022, role: Member, funder: "FILKOM UB", scheme: "PkM DIPA", scheme_full: "Pengabdian Masyarakat DIPA", title: "Web Responsif UMKM sebagai Upaya Peningkatan Layanan Pemerintahan Desa Ngijo, Karangploso"}
+
 talks:
     title: Talks
     intro: |

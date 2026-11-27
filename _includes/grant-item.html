@@ -1,0 +1,11 @@
+{% assign g = include.g %}
+<li class="grant-item">
+  <span class="grant-year">{{ g.year }}</span>
+  <div class="grant-body">
+    <div class="grant-title">{{ g.title }}</div>
+    <div class="grant-meta">
+      <span{% if g.scheme_full %} title="{{ g.scheme_full }}"{% endif %}>{{ g.scheme }}</span> &middot; {{ g.funder }}
+      {% if g.role == "Principal Investigator" %}<span class="grant-role-pi">Principal Investigator</span>{% endif %}
+    </div>
+  </div>
+</li>

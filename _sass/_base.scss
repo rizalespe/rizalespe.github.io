@@ -279,6 +279,89 @@ p {
             margin-bottom: 15px;
         }
     }
+
+    .grants-section {
+        .grant-group {
+            font-size: 16px;
+            font-weight: 600;
+            color: darken($theme-color, 15%);
+            margin: 25px 0 12px;
+        }
+        .grant-count {
+            font-weight: 400;
+            color: $text-grey;
+        }
+        .grant-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            span {
+                background: $smoky-white;
+                border-radius: 14px;
+                padding: 3px 12px;
+                font-size: 13px;
+                color: $text-grey;
+            }
+            b {
+                color: darken($theme-color, 15%);
+                font-size: 15px;
+            }
+        }
+        .grant-list {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+        .grant-item {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+        .grant-year {
+            flex: 0 0 40px;
+            font-weight: 600;
+            color: $text-grey;
+            font-size: 13px;
+            padding-top: 1px;
+        }
+        .grant-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .grant-title {
+            font-weight: 600;
+            color: $text-color;
+            line-height: 1.4;
+        }
+        .grant-meta {
+            color: $text-grey;
+            font-size: 13px;
+            span[title] {
+                border-bottom: 1px dotted $text-grey;
+                cursor: help;
+            }
+        }
+        .grant-role-pi {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 0 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            background: lighten($theme-color, 45%);
+            color: darken($theme-color, 15%);
+        }
+        .grant-more {
+            summary {
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 600;
+                color: $theme-color;
+                margin: 4px 0 12px 54px;
+            }
+        }
+    }
 }
 
 
