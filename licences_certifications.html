@@ -22,7 +22,8 @@ layout: default
 
   {% for certificate in certificates.certificate %}
     <div class="certificate-lisence-item">
-      <img src="{{ certificate.organization_logo }}" class="organization-logo" />
+      {% assign default_logo = '/assets/images/certificate-default.svg' | relative_url %}
+      <img src="{{ certificate.organization_logo | default: default_logo }}" class="organization-logo" alt="" onerror="this.onerror=null;this.src='{{ default_logo }}';" />
       <div class="item">
         <span class="certificate-title">
           {% if certificate.name %}
