@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belajar LLM — Dari Nol, Pelan-pelan, Pakai Visual</title>
+<meta name="description" content="Kumpulan bahan belajar Large Language Model (LLM) berbahasa Indonesia, lengkap dengan visualisasi dan animasi interaktif sederhana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/llm.css">
+<style>
+  .hero-demo {
+    margin-top: 40px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 22px; box-shadow: 0 10px 30px rgba(80,60,20,.06);
+    font-size: 19px; min-height: 120px;
+  }
+  .hero-demo .label { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--text-3); text-transform: uppercase; margin-bottom: 8px; }
+  .hero-demo .gen { color: var(--primary-deep); font-weight: 600; }
+  .hero-demo .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--primary); vertical-align: -3px; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 22px; }
+  .how div { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .how b { display: flex; align-items: center; gap: 8px; color: var(--primary-deep); font-size: 15px; margin-bottom: 4px; }
+  .how span { font-size: 14px; color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<main>
+  <section class="hero">
+    <div class="container wide">
+      <div class="hero-pill"><span class="tag">Seri</span> Belajar LLM · Bahasa Indonesia</div>
+      <h1>Pahami <span class="hl">Large Language Model</span><br>dengan melihat cara kerjanya.</h1>
+      <p class="lead">Kumpulan bahan belajar tentang LLM — mulai dari fondasi sampai topik lanjutan. Setiap konsep dijelaskan pelan-pelan, disertai visualisasi kecil yang bisa kamu mainkan sendiri. Cocok untuk mahasiswa, developer, atau siapa saja yang penasaran.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="fundamental/">Mulai dari Fundamental <i data-lucide="arrow-right"></i></a>
+        <a class="btn btn-ghost" href="#modul">Lihat semua modul</a>
+      </div>
+
+      <div class="hero-demo" aria-live="polite">
+        <div class="label">Sebuah LLM sedang menebak kata berikutnya…</div>
+        <span id="heroPrompt"></span><span class="gen" id="heroGen"></span><span class="caret"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="cara">
+    <div class="container wide">
+      <span class="bab-num">Cara belajar di sini</span>
+      <div class="how">
+        <div><b><i data-lucide="target"></i> Tahu tujuannya dulu</b><span>Tiap bab dibuka dengan kotak "kamu akan bisa…" supaya jelas apa yang kamu dapat.</span></div>
+        <div><b><i data-lucide="eye"></i> Lihat, lalu mainkan</b><span>Visualisasi interaktif: geser slider, klik kata, dan amati apa yang berubah.</span></div>
+        <div><b><i data-lucide="flask-conical"></i> Langsung coba</b><span>Setiap bab ditutup misi kecil supaya konsepnya nempel.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modul" class="bab">
+    <div class="container wide">
+      <span class="bab-num">Modul</span>
+      <h2>Pilih mau mulai dari mana</h2>
+      <p class="bab-lead">Kalau baru pertama kali, mulai dari <strong>Modul 01</strong>. Modul lain akan ditambahkan bertahap.</p>
+
+      <div class="module-grid">
+        <a class="module" href="fundamental/">
+          <span class="m-status ready">Tersedia</span>
+          <div class="m-icon" style="background:var(--primary)">01</div>
+          <h3>Fundamental LLM</h3>
+          <p>Apa sebenarnya LLM, token, embedding, attention, temperature, context window, sampai bagaimana model "belajar" jadi asisten.</p>
+          <div class="m-tags"><span class="meta-pill lvl-1">Pemula</span><span class="meta-pill">7 bab</span><span class="meta-pill">~45 menit</span></div>
+        </a>
+
+        <div class="module locked">
+          <span class="m-status soon">Segera</span>
+          <div class="m-icon" style="background:var(--violet)">02</div>
+          <h3>Prompting yang Efektif</h3>
+          <p>System prompt, few-shot, chain-of-thought, dan cara menulis instruksi yang jelas.</p>
+          <div class="m-tags"><span class="meta-pill lvl-1">Pemula</span></div>
+        </div>
+
+        <div class="module locked">
+          <span class="m-status soon">Segera</span>
+          <div class="m-icon" style="background:var(--mint)">03</div>
+          <h3>RAG: LLM + Pengetahuanmu</h3>
+          <p>Chunking, vector search, dan cara memberi LLM dokumen yang tidak ada di data latihnya.</p>
+          <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span></div>
+        </div>
+
+        <div class="module locked">
+          <span class="m-status soon">Segera</span>
+          <div class="m-icon" style="background:var(--sky)">04</div>
+          <h3>Transformer dari Dekat</h3>
+          <p>Multi-head attention, positional encoding, feed-forward, dan residual — satu lapis demi satu lapis.</p>
+          <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span></div>
+        </div>
+
+        <div class="module locked">
+          <span class="m-status soon">Segera</span>
+          <div class="m-icon" style="background:var(--gold)">05</div>
+          <h3>Agent &amp; Tool Use</h3>
+          <p>Bagaimana LLM memanggil fungsi, memakai alat, dan bekerja dalam beberapa langkah.</p>
+          <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span></div>
+        </div>
+
+        <div class="module locked">
+          <span class="m-status soon">Segera</span>
+          <div class="m-icon" style="background:var(--rose)">06</div>
+          <h3>Inferensi &amp; Efisiensi</h3>
+          <p>KV cache, kuantisasi, batching — kenapa menjalankan LLM itu mahal dan cara menghematnya.</p>
+          <div class="m-tags"><span class="meta-pill lvl-3">Lanjut</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container wide">
+      Bahan belajar LLM oleh <a href="/">Rizal Setya Perdana</a>. Lihat juga <a href="/langgraph-101/">LangGraph 101</a>.
+    </div>
+  </footer>
+</main>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="assets/llm.js"></script>
+<script>
+// Animasi kecil di hero: teks "diketik" token demi token, meniru generasi LLM
+(function () {
+  const samples = [
+    ['Ibu kota Indonesia adalah', [' Jakarta', ',', ' tetapi', ' akan', ' pindah', ' ke', ' Nusantara', '.']],
+    ['Resep nasi goreng yang enak dimulai dengan', [' menumis', ' bawang', ' merah', ' dan', ' bawang', ' putih', '.']],
+    ['Cara terbaik belajar sesuatu adalah', [' dengan', ' langsung', ' mencoba', ' dan', ' mengamati', ' hasilnya', '.']]
+  ];
+  const pEl = document.getElementById('heroPrompt');
+  const gEl = document.getElementById('heroGen');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0;
+  async function run() {
+    const [prompt, toks] = samples[i % samples.length];
+    pEl.textContent = prompt; gEl.textContent = '';
+    if (reduce) { gEl.textContent = toks.join(''); return; }
+    await new Promise(r => setTimeout(r, 700));
+    for (const t of toks) { gEl.textContent += t; await new Promise(r => setTimeout(r, 260 + Math.random() * 200)); }
+    await new Promise(r => setTimeout(r, 2200));
+    i++; run();
+  }
+  run();
+})();
+</script>
+</body>
+</html>

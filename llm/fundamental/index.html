@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundamental LLM — Belajar LLM</title>
+<meta name="description" content="Fondasi Large Language Model dalam bahasa Indonesia: next-token prediction, token, embedding, attention, temperature, context window, dan tahapan training — dengan visualisasi interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/llm.css">
+<style>
+  /* ---- Bab 1: loop generasi ---- */
+  .loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .loop .st {
+    position: relative; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--text-3);
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 6px;
+    transition: background .25s, color .25s, border-color .25s, transform .25s;
+  }
+  .loop .st b { display: block; line-height: 1; margin-bottom: 4px; }
+  .loop .st b svg.lucide { width: 22px; height: 22px; }
+  .loop .st.on { background: var(--primary-soft); color: var(--primary-deep); border-color: var(--primary); transform: translateY(-2px); }
+  .loop .st:not(:last-child)::after { content: '→'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 13px; }
+  .gen-text { font-size: 19px; line-height: 1.7; background: var(--surface-soft); border: 1px dashed var(--border-strong); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; min-height: 64px; }
+  .gen-text .prompt { color: var(--text-2); }
+  .gen-text .new { color: var(--primary-deep); font-weight: 600; }
+  .gen-text .fresh { background: var(--gold-soft); border-radius: 5px; animation: pop .6s ease-out; }
+  .gen-text .eos { font-family: var(--mono); font-size: 13px; background: var(--text); color: #fff; padding: 2px 7px; border-radius: 6px; margin-left: 4px; }
+  @keyframes pop { from { background: var(--gold); } }
+  .step-note { font-size: 13.5px; color: var(--text-2); margin-top: 12px; min-height: 22px; }
+
+  /* ---- Bab 2: tokenizer ---- */
+  .tok-out { margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--border); min-height: 60px; line-height: 2.1; }
+  .tok .sp { color: var(--text-3); }
+  .tok sub { font-size: 10px; color: var(--text-3); margin-left: 3px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  /* ---- Bab 3: embedding ---- */
+  .emb-wrap { position: relative; }
+  .emb-svg { width: 100%; height: auto; display: block; background:
+    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 40px 40px;
+    background-color: var(--surface-soft); border-radius: 12px; }
+  .emb-svg .pt { cursor: pointer; }
+  .emb-svg .pt circle { stroke: #fff; stroke-width: 2; transition: r .2s; }
+  .emb-svg .pt text { font-size: 13px; font-weight: 600; fill: var(--text); pointer-events: none; }
+  .emb-svg .pt.sel circle { r: 9; stroke: var(--text); }
+  .emb-svg .pt.dim { opacity: .3; }
+  .emb-svg .nb-line { stroke: var(--primary); stroke-width: 2; stroke-dasharray: 5 4; }
+  .emb-svg .grp { font-size: 11px; font-weight: 700; letter-spacing: .12em; fill: var(--text-3); text-transform: uppercase; }
+  .emb-svg .vec { stroke-width: 3; fill: none; }
+  .emb-info { margin-top: 12px; font-size: 14px; color: var(--text-2); min-height: 44px; }
+  .emb-info b { color: var(--text); }
+
+  /* ---- Bab 4: attention ---- */
+  .attn-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .attn-inner { position: relative; min-width: max-content; padding-top: 96px; }
+  .attn-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100px; overflow: visible; pointer-events: none; }
+  .attn-row { display: flex; gap: 6px; }
+  .attn-tok { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .attn-tok button {
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 6px 11px; color: var(--text);
+    transition: background .2s, border-color .2s, opacity .2s;
+  }
+  .attn-tok button:hover { border-color: var(--primary); }
+  .attn-tok.sel button { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .attn-tok.future button { opacity: .3; }
+  .attn-tok .wbar { width: 70%; height: 54px; display: flex; align-items: flex-end; background: var(--bg2); border-radius: 5px; overflow: hidden; }
+  .attn-tok .wbar i { display: block; width: 100%; background: var(--violet); transition: height .35s; }
+  .attn-tok .wpct { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); height: 16px; }
+  .step-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; margin-right: 4px; }
+  .pref svg.lucide { color: var(--mint-deep); }
+  .seg { display: inline-flex; background: var(--bg2); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+  /* ---- Bab 5: sampling ---- */
+  .samp-out { margin-top: 16px; font-size: 16px; }
+  .samp-out .ctx { color: var(--text-2); }
+  .samp-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; min-height: 30px; }
+  .samp-chips span { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--sky-soft); color: var(--sky-deep); animation: pop .5s ease-out; }
+
+  /* ---- Bab 6: context window ---- */
+  .chat { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+  .msg { max-width: 82%; padding: 8px 12px; border-radius: 12px; font-size: 14px; transition: opacity .3s, filter .3s; position: relative; }
+  .msg.kamu { align-self: flex-end; background: var(--primary-soft); border-bottom-right-radius: 4px; }
+  .msg.llm { align-self: flex-start; background: var(--violet-soft); border-bottom-left-radius: 4px; }
+  .msg .n { font-family: var(--mono); font-size: 10.5px; color: var(--text-3); margin-left: 6px; }
+  .msg.lost { opacity: .28; filter: grayscale(1); }
+  .msg.lost::after { content: 'di luar jendela'; position: absolute; top: -8px; right: 8px; font-size: 10px; font-weight: 700; background: var(--text-3); color: #fff; padding: 1px 7px; border-radius: 99px; }
+  .msg.answer { border: 2px dashed var(--violet); background: var(--surface); }
+  .strip { display: flex; flex-wrap: wrap; gap: 2px; margin: 14px 0 6px; }
+  .strip i { width: 9px; height: 14px; border-radius: 2px; transition: background .25s; }
+  .strip i.kamu { background: var(--primary); }
+  .strip i.llm { background: var(--violet); }
+  .strip i.lost { background: var(--border); }
+
+  /* ---- Bab 7: training ---- */
+  .stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stage { text-align: left; border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; transition: border-color .2s, background .2s; }
+  .stage small { display: block; font-size: 11px; font-weight: 700; color: var(--text-3); letter-spacing: .1em; text-transform: uppercase; }
+  .stage b { font-size: 15px; }
+  .stage.on { border-color: var(--primary); background: var(--primary-soft); }
+  .stage-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+  .panel .k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+  .panel p { font-size: 14px; color: var(--text-2); }
+  .panel pre { font-family: var(--mono); font-size: 13px; white-space: pre-wrap; color: var(--text); line-height: 1.6; }
+  .panel .typed { color: var(--primary-deep); }
+  .pref { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .pref div { font-size: 12.5px; padding: 8px 10px; border-radius: 8px; background: var(--bg2); }
+  .pref div.win { background: var(--mint-soft); outline: 2px solid var(--mint); }
+
+  .recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+  .recap div { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 14px; color: var(--text-2); }
+  .recap b { display: block; color: var(--text); font-size: 15px; margin-bottom: 2px; }
+
+  @media (max-width: 700px) {
+    .loop { grid-template-columns: repeat(2, 1fr); }
+    .loop .st:nth-child(2)::after { display: none; }
+    .stages, .stage-detail { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-logo" href="../"><span class="dot"></span> Belajar LLM</a>
+    <nav class="sb-nav">
+      <div class="sb-group">
+        <div class="sb-group-title">Modul 01 · Fundamental</div>
+        <a class="sb-link" href="#mulai"><span class="num">00</span> Peta belajar</a>
+        <a class="sb-link" href="#bab1"><span class="num">01</span> Mesin tebak kata</a>
+        <a class="sb-link" href="#bab2"><span class="num">02</span> Token</a>
+        <a class="sb-link" href="#bab3"><span class="num">03</span> Embedding</a>
+        <a class="sb-link" href="#bab4"><span class="num">04</span> Attention</a>
+        <a class="sb-link" href="#bab5"><span class="num">05</span> Temperature</a>
+        <a class="sb-link" href="#bab6"><span class="num">06</span> Context window</a>
+        <a class="sb-link" href="#bab7"><span class="num">07</span> Dari model ke asisten</a>
+        <a class="sb-link" href="#rangkuman"><span class="num"><i data-lucide="check"></i></span> Rangkuman</a>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-title">Navigasi</div>
+        <a class="sb-link" href="../"><span class="num"><i data-lucide="arrow-left"></i></span> Semua modul</a>
+      </div>
+    </nav>
+  </aside>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="mulai">
+    <div class="container">
+      <div class="hero-pill"><span class="tag">Modul 01</span> Fundamental LLM · ~45 menit</div>
+      <h1>Bagaimana sebuah <span class="hl">LLM</span> sebenarnya bekerja?</h1>
+      <p class="lead">ChatGPT, Claude, Gemini — semuanya dibangun di atas ide yang ternyata cukup sederhana. Di modul ini kamu akan membongkarnya satu per satu, sambil memainkan visualisasi kecil di setiap bab.</p>
+      <div class="outcome" style="background:var(--surface)">
+        <ul>
+          <li>Menjelaskan ke teman, dengan bahasamu sendiri, <strong>apa yang dilakukan LLM</strong> saat menjawab.</li>
+          <li>Paham istilah yang sering muncul: <strong>token, embedding, attention, temperature, context window</strong>.</li>
+          <li>Tahu kenapa LLM kadang <strong>"lupa"</strong>, kadang <strong>ngarang</strong>, dan kadang jawabannya berbeda-beda.</li>
+        </ul>
+      </div>
+      <div class="hero-ctas"><a class="btn btn-primary" href="#bab1">Mulai Bab 1 <i data-lucide="arrow-right"></i></a></div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 1 ================= -->
+  <section class="bab" id="bab1">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 01</span>
+        <h2>LLM adalah <span class="hl">mesin tebak kata berikutnya</span></h2>
+        <p class="bab-lead">Sehebat apa pun jawabannya, sebuah LLM hanya melakukan satu hal berulang-ulang: <strong>menebak potongan teks berikutnya</strong>.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan ide <strong>next-token prediction</strong> — inti dari semua LLM.</li>
+        <li>Memahami kenapa jawaban LLM muncul <strong>sedikit demi sedikit</strong> (bukan sekaligus).</li>
+      </ul></div>
+
+      <div class="prose">
+        <p><strong>LLM</strong> (Large Language Model) adalah model yang dilatih membaca teks dalam jumlah sangat besar. Dari situ ia belajar satu keterampilan: diberi sepotong teks, <strong>potongan apa yang paling mungkin muncul berikutnya?</strong></p>
+        <p>Mirip fitur saran kata di keyboard HP-mu — tapi jauh lebih pintar karena ia memperhatikan seluruh kalimat, bahkan seluruh percakapan. Untuk menulis jawaban panjang, LLM melakukan tebakan ini <strong>berulang kali</strong>: tebak satu, tempelkan ke teks, lalu tebak lagi. Cara kerja ini disebut <span class="term">autoregressive</span>.</p>
+      </div>
+
+      <div class="viz" id="v1">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Lihat LLM menulis, satu langkah demi satu langkah</span></div>
+        <div class="viz-body">
+          <div class="loop">
+            <div class="st" data-s="0"><b><i data-lucide="file-text"></i></b>Teks sejauh ini</div>
+            <div class="st" data-s="1"><b><i data-lucide="brain"></i></b>Model menghitung</div>
+            <div class="st" data-s="2"><b><i data-lucide="chart-column"></i></b>Peluang tiap kandidat</div>
+            <div class="st" data-s="3"><b><i data-lucide="circle-plus"></i></b>Pilih &amp; tempelkan</div>
+          </div>
+          <div class="gen-text" id="v1text"></div>
+          <div class="controls">
+            <button class="btn btn-primary btn-sm" id="v1next"><i data-lucide="step-forward"></i> Langkah berikutnya</button>
+            <button class="btn btn-ghost btn-sm" id="v1auto"><i data-lucide="play"></i> Putar otomatis</button>
+            <button class="btn btn-ghost btn-sm" id="v1reset"><i data-lucide="rotate-ccw"></i> Ulang</button>
+          </div>
+          <div class="bars" id="v1bars"></div>
+          <div class="step-note" id="v1note">Tekan <b>Langkah berikutnya</b> untuk melihat model menebak.</div>
+        </div>
+        <div class="viz-foot">Angka peluang di sini ilustrasi, bukan dari model sungguhan — tapi polanya sama.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Perhatikan token &lt;akhir&gt;</div>
+        <p>Model juga belajar menebak kapan harus <strong>berhenti</strong>. Ada token khusus (sering disebut <em>end-of-sequence</em>) — begitu itu terpilih, generasi selesai.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 01</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Kapan model paling yakin?</h3>
+        <p>Jalankan visualisasi sampai selesai. Di langkah mana peluang kandidat teratas <strong>paling tinggi</strong>, dan di langkah mana <strong>paling tersebar</strong>? Coba jelaskan kenapa.</p>
+        <details class="hint"><summary>Petunjuk kalau mentok</summary>
+          <div class="hint-body">Setelah "buah-buahan", hampir pasti kalimat ditutup titik — pilihannya sempit. Sebaliknya setelah "membeli", ada banyak barang yang masuk akal dibeli di pasar, jadi peluangnya tersebar.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 2 ================= -->
+  <section class="bab" id="bab2">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 02</span>
+        <h2>Token — <span class="hl">"huruf" versi LLM</span></h2>
+        <p class="bab-lead">LLM tidak membaca huruf, juga tidak persis membaca kata. Ia membaca <strong>token</strong>: potongan teks yang ukurannya di antara keduanya.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan <strong>apa itu token</strong> dan kenapa kata panjang bisa terpecah.</li>
+        <li>Memperkirakan kenapa <strong>bahasa Indonesia sering butuh lebih banyak token</strong> daripada bahasa Inggris.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Sebelum masuk ke model, teks dipotong oleh <span class="term">tokenizer</span>. Kata yang sering muncul biasanya jadi satu token utuh. Kata yang jarang atau panjang dipecah jadi beberapa potongan — misalnya imbuhan dan kata dasarnya.</p>
+        <p>Setiap token lalu diganti dengan sebuah <strong>nomor ID</strong>. Jadi, bagi model, kalimatmu sebenarnya adalah deretan angka. Token juga jadi "satuan hitung": batas panjang input dan biaya API dihitung per token.</p>
+      </div>
+
+      <div class="viz" id="v2">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Tokenizer mainan — ketik apa saja</span></div>
+        <div class="viz-body">
+          <textarea id="v2in" rows="3">Mahasiswa itu sedang mempelajari kecerdasan buatan di perpustakaan.</textarea>
+          <div class="presets">
+            <button class="btn btn-ghost btn-sm" data-t="Mahasiswa itu sedang mempelajari kecerdasan buatan di perpustakaan."><i data-lucide="languages"></i> Indonesia</button>
+            <button class="btn btn-ghost btn-sm" data-t="The student is learning about artificial intelligence in the library."><i data-lucide="languages"></i> Inggris (kalimat sama)</button>
+            <button class="btn btn-ghost btn-sm" data-t="Pertanggungjawabannya diperdengarkan pada tahun 2026!"><i data-lucide="ruler"></i> Kata panjang + angka</button>
+          </div>
+          <div class="controls" style="margin:12px 0 0">
+            <label><input type="checkbox" id="v2ids"> Tampilkan nomor ID</label>
+          </div>
+          <div class="tok-out" id="v2out"></div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">Karakter</div><div class="v" id="v2c">0</div></div>
+            <div class="stat"><div class="k">Kata</div><div class="v" id="v2w">0</div></div>
+            <div class="stat"><div class="k">Token</div><div class="v" id="v2t">0</div></div>
+            <div class="stat"><div class="k">Token / kata</div><div class="v" id="v2r">0</div></div>
+          </div>
+        </div>
+        <div class="viz-foot">Ini tokenizer sederhana buatan sendiri (memotong imbuhan &amp; kata panjang) untuk ilustrasi. Tokenizer asli seperti BPE belajar potongannya dari data, tapi idenya mirip. Titik abu-abu (·) menandai spasi yang ikut menempel di token.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Kenapa ini penting?</div>
+        <p>Karena tokenizer kebanyakan dilatih dengan data berbahasa Inggris, kata bahasa Indonesia lebih sering terpecah. Akibatnya teks Indonesia <strong>memakan lebih banyak token</strong> — lebih mahal dan lebih cepat memenuhi batas panjang. Ini juga sebabnya LLM kadang kesulitan menghitung huruf dalam sebuah kata: ia tidak "melihat" hurufnya satu per satu.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 02</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Adu hemat token</h3>
+        <p>Bandingkan tombol <strong>Indonesia</strong> dan <strong>Inggris</strong>. Mana yang butuh token lebih banyak? Lalu ketik <strong>nama lengkapmu</strong> dan lihat jadi berapa token.</p>
+        <details class="hint"><summary>Petunjuk kalau mentok</summary>
+          <div class="hint-body">Perhatikan kolom "Token / kata". Kata berimbuhan seperti <em>mempelajari</em> terpecah jadi <em>mem + pelajar + i</em>, sedangkan kata Inggris umum seperti <em>learning</em> sering cukup satu token.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 3 ================= -->
+  <section class="bab" id="bab3">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 03</span>
+        <h2>Embedding — <span class="hl">makna sebagai koordinat</span></h2>
+        <p class="bab-lead">Nomor ID token tidak punya makna. Agar bisa "berpikir", model mengubah setiap token menjadi <strong>deretan angka (vektor)</strong> yang menyimpan maknanya.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan <strong>embedding</strong> sebagai posisi kata dalam "ruang makna".</li>
+        <li>Memahami kenapa kata yang <strong>maknanya mirip letaknya berdekatan</strong> — dan bagaimana arah pun punya arti.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Bayangkan sebuah peta. Setiap kata punya koordinat. Selama training, model menggeser-geser koordinat ini sehingga kata yang dipakai dalam konteks mirip (<em>kucing</em> dan <em>anjing</em>) berakhir <strong>berdekatan</strong>.</p>
+        <p>Model sungguhan memakai ratusan sampai ribuan dimensi, bukan 2. Tapi idenya bisa dilihat di peta 2D di bawah. Klik sebuah kata untuk melihat tetangga terdekatnya.</p>
+      </div>
+
+      <div class="viz" id="v3">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Peta makna (disederhanakan jadi 2 dimensi)</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <button class="btn btn-primary btn-sm" id="v3analogy"><i data-lucide="sparkles"></i> Coba analogi: raja − pria + wanita</button>
+            <button class="btn btn-ghost btn-sm" id="v3clear"><i data-lucide="eraser"></i> Bersihkan</button>
+          </div>
+          <div class="emb-wrap"><svg class="emb-svg" id="v3svg" viewBox="0 0 600 400" role="img" aria-label="Peta embedding kata dalam dua dimensi"></svg></div>
+          <div class="emb-info" id="v3info">Klik salah satu titik kata.</div>
+        </div>
+        <div class="viz-foot">Posisi kata disusun manual untuk ilustrasi; embedding asli dipelajari model dari data.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Arah juga bermakna</div>
+        <p>Selisih posisi <em>pria → wanita</em> kira-kira sama dengan <em>raja → ratu</em>. Artinya ruang embedding menyimpan konsep seperti "gender" sebagai sebuah <strong>arah</strong>. Embedding juga yang dipakai di pencarian semantik dan RAG (dibahas di modul berikutnya).</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 03</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Di mana tempat "gajah"?</h3>
+        <p>Klik <strong>durian</strong> dan <strong>motor</strong>, amati tetangganya. Lalu bayangkan kata <strong>gajah</strong> dan <strong>pesawat</strong> ditambahkan ke peta — kira-kira akan diletakkan di dekat kelompok mana?</p>
+        <details class="hint"><summary>Petunjuk kalau mentok</summary>
+          <div class="hint-body">"Gajah" sering muncul di kalimat yang sama seperti hewan lain (makan, hutan, kebun binatang) → dekat kelompok hewan. "Pesawat" muncul bersama kata perjalanan → dekat kelompok kendaraan.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 4 ================= -->
+  <section class="bab" id="bab4">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 04</span>
+        <h2>Attention — <span class="hl">kata saling melirik</span></h2>
+        <p class="bab-lead">Kata "ia" bisa berarti siapa saja. Model memahaminya dengan <strong>memperhatikan kata-kata lain</strong> di kalimat. Mekanisme ini disebut <strong>attention</strong>, jantung dari arsitektur <em>Transformer</em>.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan <strong>attention</strong> sebagai cara setiap token mengambil informasi dari token lain.</li>
+        <li>Memahami bahwa di LLM, setiap token <strong>hanya bisa melihat ke belakang</strong> (ke token sebelumnya).</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Setelah jadi embedding, setiap token "bertanya" ke token-token sebelumnya: <em>siapa yang relevan buatku?</em> Token yang relevan mendapat <strong>bobot</strong> besar, dan informasinya dicampurkan ke token tersebut. Dengan begitu, makna "ia" diperkaya oleh kata yang dirujuknya.</p>
+        <p>Di LLM jenis GPT, token hanya boleh melirik ke <strong>kiri</strong> — ke token yang sudah ada. Wajar, karena saat menebak kata berikutnya, masa depan memang belum ditulis.</p>
+      </div>
+
+      <div class="viz" id="v4">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Klik sebuah kata untuk melihat ke mana ia "melirik"</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <div class="seg" id="v4seg">
+              <button class="on" data-s="0">…karena ia terlalu <b>lelah</b></button>
+              <button data-s="1">…karena ia terlalu <b>ramai</b></button>
+            </div>
+          </div>
+          <div class="attn-scroll"><div class="attn-inner" id="v4inner">
+            <svg class="attn-svg" id="v4svg"></svg>
+            <div class="attn-row" id="v4row"></div>
+          </div></div>
+          <div class="step-note" id="v4note"></div>
+        </div>
+        <div class="viz-foot">Tinggi batang ungu = bobot attention. Bobot di sini disusun manual untuk ilustrasi. Model asli punya banyak "kepala" attention di banyak lapisan, masing-masing melirik dengan pola berbeda.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Insight menarik</div>
+        <p>Saat model membaca "ia", ia <strong>belum tahu</strong> apakah yang dimaksud kucing atau jalan — perhatiannya terbagi. Kepastian baru muncul saat kata <em>lelah</em> atau <em>ramai</em> datang dan melirik balik ke kata yang cocok.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 04</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Level 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Detektif rujukan</h3>
+        <p>Pilih kalimat <strong>lelah</strong>, klik kata terakhir. Lalu ganti ke <strong>ramai</strong> dan klik lagi. Kata apa yang paling dilirik di masing-masing kalimat? Kenapa kata "ia" sendiri tidak berubah?</p>
+        <details class="hint"><summary>Petunjuk kalau mentok</summary>
+          <div class="hint-body">"Lelah" cocok untuk makhluk hidup → melirik <em>Kucing</em>. "Ramai" cocok untuk tempat → melirik <em>jalan</em>. Token "ia" tidak berubah karena ia tidak bisa melihat kata sesudahnya (hanya melihat ke kiri).</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 5 ================= -->
+  <section class="bab" id="bab5">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 05</span>
+        <h2>Temperature — <span class="hl">tombol kreativitas</span></h2>
+        <p class="bab-lead">Model menghasilkan <strong>peluang</strong> untuk setiap kandidat token. Token mana yang akhirnya dipilih? Di sinilah <strong>sampling</strong> dan <strong>temperature</strong> berperan.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan kenapa pertanyaan yang sama bisa menghasilkan <strong>jawaban berbeda</strong>.</li>
+        <li>Tahu efek <strong>temperature</strong> dan <strong>top-k</strong>, dan kapan sebaiknya rendah atau tinggi.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Model tidak selalu mengambil kandidat teratas. Biasanya ia <strong>mengundi</strong> sesuai peluangnya — seperti melempar dadu yang sisi-sisinya tidak sama besar. Dua pengaturan populer:</p>
+        <ul>
+          <li><span class="term">temperature</span> — rendah (≈0) membuat yang teratas makin dominan: jawaban stabil dan konsisten. Tinggi (&gt;1) membuat peluang makin rata: jawaban lebih variatif, tapi juga lebih berisiko ngawur.</li>
+          <li><span class="term">top-k</span> — hanya <em>k</em> kandidat teratas yang boleh diundi; sisanya dibuang.</li>
+        </ul>
+      </div>
+
+      <div class="viz" id="v5">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Geser slider, lalu ambil sampel</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Temperature <input type="range" id="v5temp" min="0.05" max="2" step="0.05" value="1"><span class="val" id="v5tv">1.00</span></label>
+            <label>Top-k <input type="range" id="v5k" min="1" max="10" step="1" value="10"><span class="val" id="v5kv">10</span></label>
+          </div>
+          <div class="bars" id="v5bars"></div>
+          <div class="controls" style="margin:16px 0 0">
+            <button class="btn btn-primary btn-sm" id="v5one"><i data-lucide="dices"></i> Ambil 1 sampel</button>
+            <button class="btn btn-ghost btn-sm" id="v5many"><i data-lucide="layers"></i> Ambil 20 sampel</button>
+            <button class="btn btn-ghost btn-sm" id="v5clr"><i data-lucide="eraser"></i> Bersihkan</button>
+          </div>
+          <div class="samp-out"><span class="ctx">Hari ini cuacanya sangat</span> <b id="v5last" style="color:var(--primary-deep)">…</b></div>
+          <div class="samp-chips" id="v5chips"></div>
+        </div>
+        <div class="viz-foot">Rumus yang dipakai: peluang = softmax(logit / temperature). Logit kandidat diisi manual untuk ilustrasi.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Ini juga menjelaskan "halusinasi"</div>
+        <p>Model memilih token yang <strong>terdengar masuk akal</strong>, bukan yang sudah dicek kebenarannya. Kalau ia tidak tahu jawabannya, ia tetap akan menghasilkan sesuatu yang terdengar meyakinkan. Karena itu, untuk fakta penting, selalu verifikasi.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 05</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Si kaku vs si nyeleneh</h3>
+        <p>Set temperature ke <strong>0.1</strong>, ambil 20 sampel. Lalu set ke <strong>1.8</strong> dan ambil 20 sampel lagi. Berapa kali muncul kata aneh seperti <em>pedas</em> atau <em>biru</em>? Kalau kamu membuat chatbot untuk menjawab soal matematika, temperature mana yang kamu pilih?</p>
+        <details class="hint"><summary>Petunjuk kalau mentok</summary>
+          <div class="hint-body">Tugas yang punya satu jawaban benar (matematika, ekstraksi data) cocok dengan temperature rendah. Tugas kreatif (puisi, ide nama) cocok dengan temperature lebih tinggi. Bonus: set top-k ke 1 — ini sama dengan selalu memilih yang teratas (<em>greedy</em>).</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 6 ================= -->
+  <section class="bab" id="bab6">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 06</span>
+        <h2>Context window — <span class="hl">memori jangka pendek</span></h2>
+        <p class="bab-lead">LLM tidak punya ingatan di antara pesan. Setiap kali menjawab, ia membaca ulang percakapan — tapi hanya sebanyak yang muat di <strong>context window</strong>.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan apa itu <strong>context window</strong> dan kenapa diukur dalam token.</li>
+        <li>Memahami kenapa chatbot bisa <strong>"lupa"</strong> hal yang kamu katakan di awal percakapan panjang.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Setiap model punya batas maksimal token yang bisa dibaca sekaligus — dari ribuan sampai ratusan ribu token, bahkan lebih. Seluruh percakapan (pesanmu + jawaban model) dikirim ulang setiap giliran. Kalau percakapan melebihi batas, bagian paling lama biasanya <strong>dipotong</strong>, dan model tidak bisa lagi melihatnya.</p>
+      </div>
+
+      <div class="viz" id="v6">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Persempit jendelanya — kapan model lupa namamu?</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Ukuran context window <input type="range" id="v6w" min="10" max="150" step="1"><span class="val" id="v6wv"></span> token</label>
+          </div>
+          <div class="strip" id="v6strip" aria-hidden="true"></div>
+          <div style="font-size:12.5px;color:var(--text-3)">Satu kotak = satu token · <span style="color:var(--primary)">■</span> pesanmu · <span style="color:var(--violet)">■</span> jawaban model · <span style="color:var(--border-strong)">■</span> terpotong</div>
+          <div class="chat" id="v6chat"></div>
+        </div>
+        <div class="viz-foot">Jumlah token dihitung dengan tokenizer mainan dari Bab 2. Context window model sungguhan jauh lebih besar, tapi prinsipnya sama.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 06</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Level 2 · Sedang</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Batas ingatan</h3>
+        <p>Cari ukuran jendela <strong>terkecil</strong> yang masih membuat model ingat namamu. Lalu pikirkan: kalau kamu membuat chatbot untuk percakapan sangat panjang, trik apa yang bisa dipakai supaya informasi penting tidak hilang?</p>
+        <details class="hint"><summary>Petunjuk kalau mentok</summary>
+          <div class="hint-body">Beberapa trik yang dipakai di dunia nyata: meringkas percakapan lama lalu menyisipkan ringkasannya, menyimpan fakta penting (seperti nama) di <em>system prompt</em>, atau menyimpan riwayat di database lalu mengambil bagian yang relevan saja (ide dasar RAG).</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 7 ================= -->
+  <section class="bab" id="bab7">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 07</span>
+        <h2>Dari model mentah <span class="hl">menjadi asisten</span></h2>
+        <p class="bab-lead">Model yang hanya pandai menebak kata belum tentu pandai <strong>menjawab</strong>. Ada beberapa tahap training sampai ia bisa diajak mengobrol.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menyebutkan <strong>tiga tahap</strong> utama: pretraining, instruction tuning, dan preference tuning.</li>
+        <li>Menjelaskan perbedaan <strong>base model</strong> dan <strong>model asisten</strong> (chat model).</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Training pada dasarnya mengulang satu siklus jutaan kali: model menebak token berikutnya, tebakannya dibandingkan dengan jawaban asli, lalu <strong>parameter</strong> (bobot) model sedikit disesuaikan agar tebakan berikutnya lebih baik. Yang membedakan tiap tahap adalah <strong>data apa</strong> yang dipakai.</p>
+      </div>
+
+      <div class="viz" id="v7">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Pertanyaan sama, tiga tahap berbeda</span></div>
+        <div class="viz-body">
+          <div class="stages" id="v7stages">
+            <button class="stage on" data-i="0"><small>Tahap 1</small><b>Pretraining</b></button>
+            <button class="stage" data-i="1"><small>Tahap 2</small><b>Instruction tuning</b></button>
+            <button class="stage" data-i="2"><small>Tahap 3</small><b>Preference tuning</b></button>
+          </div>
+          <div class="stage-detail">
+            <div class="panel"><div class="k">Belajar dari</div><div id="v7data"></div></div>
+            <div class="panel"><div class="k">Ditanya: "Apa ibu kota Jepang?"</div><pre id="v7out"></pre></div>
+          </div>
+        </div>
+        <div class="viz-foot">Contoh jawaban dibuat untuk menggambarkan perilaku khas tiap tahap.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Base model bukan model "rusak"</div>
+        <p>Base model hanya meneruskan teks seperti dokumen di internet — makanya pertanyaan dilanjutkan dengan pertanyaan lain, seperti di lembar soal. Tahap berikutnya mengajarinya <strong>format percakapan</strong> dan <strong>preferensi manusia</strong>: membantu, jujur, dan aman.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 07</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Level 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
+        <h3>Jelaskan ke temanmu</h3>
+        <p>Tanpa melihat halaman ini, tulis 3–5 kalimat yang menjelaskan <strong>apa yang terjadi saat kamu mengirim pesan ke chatbot</strong>, dari teks diketik sampai jawabannya muncul. Gunakan minimal 4 istilah: token, embedding, attention, temperature, context window.</p>
+        <details class="hint"><summary>Contoh jawaban</summary>
+          <div class="hint-body">"Pesanku dan riwayat obrolan (selama muat di context window) dipotong jadi token. Tiap token diubah jadi embedding, lalu lewat banyak lapisan attention supaya tiap token paham konteksnya. Di ujung, model menghitung peluang token berikutnya, memilih satu sesuai temperature, menempelkannya, dan mengulang sampai muncul token akhir."</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RANGKUMAN ================= -->
+  <section class="bab" id="rangkuman">
+    <div class="container">
+      <span class="bab-num">Rangkuman</span>
+      <h2>Satu gambar utuh</h2>
+      <p class="bab-lead">Teks → <strong>token</strong> → <strong>embedding</strong> → lapisan <strong>attention</strong> (berkali-kali) → <strong>peluang</strong> token berikutnya → <strong>sampling</strong> → tempel, ulangi. Semua dibatasi <strong>context window</strong>, dan perilakunya dibentuk oleh <strong>tahapan training</strong>.</p>
+      <div class="recap">
+        <div><b>Next-token prediction</b>LLM menebak potongan berikutnya, berulang-ulang.</div>
+        <div><b>Token</b>Satuan baca model; kata panjang bisa terpecah.</div>
+        <div><b>Embedding</b>Makna disimpan sebagai posisi dalam ruang vektor.</div>
+        <div><b>Attention</b>Tiap token mengambil konteks dari token sebelumnya.</div>
+        <div><b>Temperature</b>Mengatur seberapa "berani" model memilih kandidat.</div>
+        <div><b>Context window</b>Batas teks yang bisa dilihat sekaligus.</div>
+      </div>
+      <div style="margin-top:36px" class="pager">
+        <a href="../"><small>Kembali</small><strong><i data-lucide="arrow-left"></i> Daftar modul</strong></a>
+        <a href="../" style="text-align:right"><small>Berikutnya (segera)</small><strong>Prompting yang Efektif <i data-lucide="arrow-right"></i></strong></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container">Bagian dari seri <a href="../">Belajar LLM</a> oleh <a href="/">Rizal Setya Perdana</a>.</div>
+  </footer>
+</main>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../assets/llm.js"></script>
+<script>
+/* =====================================================
+   BAB 1 — Generasi autoregressive
+   ===================================================== */
+(function () {
+  const PROMPT = 'Saya pergi ke pasar untuk membeli';
+  const STEPS = [
+    { c: [[' sayur', .34], [' ikan', .22], [' buah', .18], [' beras', .12], [' baju', .08], [' mobil', .01]], pick: 0,
+      note: 'Banyak barang masuk akal dibeli di pasar, jadi peluangnya <b>tersebar</b>. "mobil" kecil sekali — jarang orang membeli mobil di pasar.' },
+    { c: [[' dan', .41], ['.', .25], [' segar', .20], [' untuk', .09], [' yang', .05]], pick: 0,
+      note: 'Model sekarang melihat "…membeli sayur". Kata sambung <b>dan</b> paling mungkin.' },
+    { c: [[' buah', .38], [' ikan', .27], [' bumbu', .17], [' daging', .12], [' telur', .06]], pick: 0,
+      note: 'Setelah "sayur dan", kandidatnya barang belanjaan lain.' },
+    { c: [['-buahan', .44], ['.', .33], [' segar', .13], [' untuk', .07], [' yang', .03]], pick: 0,
+      note: 'Token tidak harus satu kata utuh: <b>-buahan</b> adalah potongan kata (lihat Bab 2).' },
+    { c: [['.', .71], [' segar', .12], [' untuk', .09], [' di', .05], [',', .03]], pick: 0,
+      note: 'Kalimat sudah lengkap — model <b>sangat yakin</b> titik datang berikutnya.' },
+    { c: [['<akhir>', .74], [' Saya', .13], [' Lalu', .08], [' Di', .05]], pick: 0,
+      note: 'Token <b>&lt;akhir&gt;</b> terpilih → generasi selesai.' }
+  ];
+  const textEl = document.getElementById('v1text'), bars = document.getElementById('v1bars'),
+        note = document.getElementById('v1note'), next = document.getElementById('v1next'),
+        auto = document.getElementById('v1auto'), sts = document.querySelectorAll('#v1 .st');
+  let step = 0, gen = [], busy = false, autoOn = false;
+
+  function renderText(fresh) {
+    textEl.innerHTML = '<span class="prompt">' + PROMPT + '</span>' + gen.map((t, i) => {
+      if (t === '<akhir>') return '<span class="eos">&lt;akhir&gt;</span>';
+      return '<span class="new' + (fresh && i === gen.length - 1 ? ' fresh' : '') + '">' + t + '</span>';
+    }).join('');
+  }
+  function light(i) { sts.forEach((s, j) => s.classList.toggle('on', j === i)); }
+  const wait = ms => LLM.reducedMotion ? Promise.resolve() : LLM.sleep(ms);
+
+  async function doStep() {
+    if (busy || step >= STEPS.length) return;
+    busy = true; next.disabled = true;
+    const s = STEPS[step];
+    light(0); await wait(450);
+    light(1); bars.innerHTML = ''; note.innerHTML = 'Model membaca seluruh teks dan menghitung…'; await wait(600);
+    light(2);
+    LLM.renderBars(bars, s.c.map(([l, p]) => ({ label: l.trim() || l, p })));
+    await wait(900);
+    light(3);
+    LLM.renderBars(bars, s.c.map(([l, p], i) => ({ label: l.trim() || l, p, cls: i === s.pick ? 'chosen' : 'muted' })));
+    gen.push(s.c[s.pick][0]); renderText(true);
+    note.innerHTML = s.note;
+    step++; busy = false;
+    if (step >= STEPS.length) { next.disabled = true; auto.disabled = true; light(-1); }
+    else next.disabled = false;
+  }
+  async function playAll() {
+    if (autoOn) return; autoOn = true; auto.disabled = true;
+    while (step < STEPS.length && autoOn) { await doStep(); await wait(1100); }
+    autoOn = false;
+  }
+  function reset() {
+    autoOn = false; step = 0; gen = []; busy = false;
+    next.disabled = false; auto.disabled = false; bars.innerHTML = ''; light(-1);
+    note.innerHTML = 'Tekan <b>Langkah berikutnya</b> untuk melihat model menebak.'; renderText();
+  }
+  next.onclick = doStep; auto.onclick = playAll;
+  document.getElementById('v1reset').onclick = reset;
+  reset();
+})();
+
+/* =====================================================
+   BAB 2 — Tokenizer mainan (dipakai juga di Bab 6)
+   ===================================================== */
+const ToyTok = (function () {
+  const COMMON = new Set(('the a an is are was were of and to in on for with that this it be as at by from or not you i we they he she my your what how why can will do does have has about student learning artificial intelligence library ' +
+    'yang dan di ke dari ini itu saya kamu aku kita kami dia ia untuk dengan adalah akan tidak bisa ada pada juga atau sudah belum sangat lebih apa siapa mana nama hari halo oke eh tahun sedang buat').split(' '));
+  const PREFIX = ['memper', 'meng', 'meny', 'mem', 'men', 'me', 'ber', 'ter', 'per', 'pe', 'di', 'ke', 'se'];
+  const SUFFIX = ['kan', 'nya', 'lah', 'kah', 'an', 'i'];
+
+  function splitWord(w) {
+    const lw = w.toLowerCase();
+    if (lw.length <= 4 || COMMON.has(lw)) return [w];
+    const pres = []; let suf = '', stem = w;
+    for (let round = 0; round < 2; round++) { // maksimal 2 awalan, mis. di + per
+      const l = stem.toLowerCase(), p = (round ? ['per'] : PREFIX).find(p => l.startsWith(p) && l.length - p.length >= 4);
+      if (!p) break; pres.push(stem.slice(0, p.length)); stem = stem.slice(p.length);
+    }
+    const ls = stem.toLowerCase();
+    for (const s of SUFFIX) if (ls.endsWith(s) && ls.length - s.length >= 4) { suf = stem.slice(-s.length); stem = stem.slice(0, -s.length); break; }
+    const out = [];
+    out.push(...pres);
+    if (stem.length <= 7) out.push(stem);
+    else { for (let i = 0; i < stem.length; i += 4) out.push(stem.slice(i, i + 4)); if (out[out.length - 1].length < 2) { const l = out.pop(); out[out.length - 1] += l; } }
+    if (suf) out.push(suf);
+    return out;
+  }
+  function tokenize(text) {
+    const parts = text.match(/\s*[A-Za-zÀ-ÿ]+|\s*\d+|\s*[^\sA-Za-zÀ-ÿ\d]|\s+/g) || [];
+    const out = [];
+    for (const p of parts) {
+      const lead = p.match(/^\s*/)[0], core = p.slice(lead.length);
+      if (!core) { out.push(p); continue; }
+      let pieces;
+      if (/^\d+$/.test(core)) { pieces = []; for (let i = 0; i < core.length; i += 3) pieces.push(core.slice(i, i + 3)); }
+      else if (/^[A-Za-zÀ-ÿ]+$/.test(core)) pieces = splitWord(core);
+      else pieces = [core];
+      pieces[0] = lead + pieces[0];
+      out.push(...pieces);
+    }
+    return out;
+  }
+  function id(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return 100 + ((h >>> 0) % 49900); }
+  return { tokenize, id };
+})();
+
+(function () {
+  const inp = document.getElementById('v2in'), out = document.getElementById('v2out'), ids = document.getElementById('v2ids');
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function render() {
+    const text = inp.value, toks = ToyTok.tokenize(text);
+    out.innerHTML = toks.map((t, i) => {
+      const shown = esc(t).replace(/\n/g, '↵').replace(/^ +/, m => '<span class="sp">' + '·'.repeat(m.length) + '</span>');
+      return '<span class="tok c' + (i % 6) + '">' + shown + (ids.checked ? '<sub>' + ToyTok.id(t) + '</sub>' : '') + '</span>';
+    }).join('') || '<span style="color:var(--text-3)">Ketik sesuatu…</span>';
+    const words = (text.match(/\S+/g) || []).length;
+    document.getElementById('v2c').textContent = text.length;
+    document.getElementById('v2w').textContent = words;
+    document.getElementById('v2t').textContent = toks.length;
+    document.getElementById('v2r').textContent = words ? (toks.length / words).toFixed(2) : '0';
+  }
+  inp.addEventListener('input', render); ids.addEventListener('change', render);
+  document.querySelectorAll('#v2 .presets button').forEach(b => b.onclick = () => { inp.value = b.dataset.t; render(); });
+  render();
+})();
+
+/* =====================================================
+   BAB 3 — Peta embedding 2D
+   ===================================================== */
+(function () {
+  const G = {
+    hewan: { col: '#ff6b3d', label: 'Hewan', at: [40, 32] },
+    buah: { col: '#2bb3a3', label: 'Buah', at: [400, 32] },
+    kendaraan: { col: '#4ea3e6', label: 'Kendaraan', at: [40, 252] },
+    orang: { col: '#8b6cf6', label: 'Orang', at: [372, 228] }
+  };
+  const W = [
+    ['kucing', 90, 85, 'hewan'], ['anjing', 145, 72, 'hewan'], ['harimau', 78, 138, 'hewan'], ['singa', 135, 150, 'hewan'], ['ayam', 190, 115, 'hewan'],
+    ['apel', 430, 80, 'buah'], ['jeruk', 488, 108, 'buah'], ['mangga', 440, 135, 'buah'], ['pisang', 510, 68, 'buah'], ['durian', 530, 148, 'buah'],
+    ['mobil', 115, 292, 'kendaraan'], ['motor', 168, 315, 'kendaraan'], ['bus', 88, 345, 'kendaraan'], ['sepeda', 182, 360, 'kendaraan'], ['kereta', 55, 300, 'kendaraan'],
+    ['raja', 400, 268, 'orang'], ['pria', 510, 268, 'orang'], ['ratu', 400, 348, 'orang'], ['wanita', 510, 348, 'orang']
+  ];
+  const svg = document.getElementById('v3svg'), info = document.getElementById('v3info');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const MAXD = Math.hypot(600, 400);
+
+  svg.innerHTML = '<defs>' + ['#ff6b3d', '#8b6cf6', '#2bb3a3'].map((c, i) =>
+    `<marker id="ar${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>';
+  for (const k in G) { const t = el('text', { x: G[k].at[0], y: G[k].at[1], class: 'grp' }); t.textContent = G[k].label; svg.appendChild(t); }
+  const lines = el('g', {}); svg.appendChild(lines);
+  const pts = W.map(([w, x, y, g]) => {
+    const gr = el('g', { class: 'pt', tabindex: 0, role: 'button', 'aria-label': w });
+    gr.appendChild(el('circle', { cx: x, cy: y, r: 7, fill: G[g].col }));
+    const t = el('text', { x: x + 11, y: y + 4 }); t.textContent = w; gr.appendChild(t);
+    gr.addEventListener('click', () => select(w));
+    gr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(w); } });
+    svg.appendChild(gr); return { w, x, y, g, node: gr };
+  });
+
+  function clear() { lines.innerHTML = ''; pts.forEach(p => p.node.classList.remove('sel', 'dim')); info.innerHTML = 'Klik salah satu titik kata.'; }
+  function select(w) {
+    clear();
+    const p = pts.find(q => q.w === w);
+    const nb = pts.filter(q => q !== p).map(q => ({ q, d: Math.hypot(q.x - p.x, q.y - p.y) })).sort((a, b) => a.d - b.d).slice(0, 3);
+    pts.forEach(q => q.node.classList.add('dim'));
+    p.node.classList.remove('dim'); p.node.classList.add('sel');
+    nb.forEach(({ q }) => { q.node.classList.remove('dim'); lines.appendChild(el('line', { x1: p.x, y1: p.y, x2: q.x, y2: q.y, class: 'nb-line' })); });
+    const far = pts.filter(q => q !== p).reduce((a, q) => Math.hypot(q.x - p.x, q.y - p.y) > Math.hypot(a.x - p.x, a.y - p.y) ? q : a);
+    info.innerHTML = `Tetangga terdekat <b>${w}</b>: ` + nb.map(({ q, d }) => `<b>${q.w}</b> (kedekatan ${(1 - d / MAXD).toFixed(2)})`).join(', ') +
+      `.<br>Paling jauh: <b>${far.w}</b> — maknanya memang tidak berhubungan.`;
+  }
+  function arrow(x1, y1, x2, y2, c, mi, dash) {
+    const ln = el('line', { x1, y1, x2, y2, stroke: c, class: 'vec', 'marker-end': `url(#ar${mi})` });
+    if (dash) ln.setAttribute('stroke-dasharray', '6 5');
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (!LLM.reducedMotion) {
+      ln.style.strokeDasharray = dash ? '' : len; ln.style.strokeDashoffset = dash ? '' : len;
+      ln.animate(dash ? [{ opacity: 0 }, { opacity: 1 }] : [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 900, fill: 'forwards', easing: 'ease-out' });
+    }
+    lines.appendChild(ln);
+  }
+  async function analogy() {
+    clear();
+    const g = n => pts.find(p => p.w === n);
+    const raja = g('raja'), pria = g('pria'), wanita = g('wanita'), ratu = g('ratu');
+    pts.forEach(q => q.node.classList.toggle('dim', !['raja', 'pria', 'wanita', 'ratu'].includes(q.w)));
+    const wait = ms => LLM.reducedMotion ? Promise.resolve() : LLM.sleep(ms);
+    info.innerHTML = '<span class="step-n">1</span> Arah dari <b>pria</b> ke <b>wanita</b> = konsep "gender".';
+    arrow(pria.x, pria.y + 9, wanita.x, wanita.y - 10, '#8b6cf6', 1);
+    await wait(1400);
+    info.innerHTML = '<span class="step-n">2</span> Mulai dari <b>raja</b>, geser dengan arah yang <b>sama</b>…';
+    arrow(raja.x, raja.y + 9, ratu.x, ratu.y - 10, '#ff6b3d', 0);
+    await wait(1200);
+    ratu.node.classList.add('sel');
+    info.innerHTML = '<span class="step-n">3</span> …kita mendarat di dekat <b>ratu</b>! Jadi <code>raja − pria + wanita ≈ ratu</code>. Arah dalam ruang embedding membawa makna.';
+  }
+  document.getElementById('v3analogy').onclick = analogy;
+  document.getElementById('v3clear').onclick = clear;
+})();
+
+/* =====================================================
+   BAB 4 — Attention (causal)
+   ===================================================== */
+(function () {
+  const BASE = ['Kucing', 'itu', 'tidak', 'menyeberang', 'jalan', 'karena', 'ia', 'terlalu'];
+  const SENT = [BASE.concat('lelah'), BASE.concat('ramai')];
+  // bobot khusus: indeks token -> {indeks target: bobot}; sisa massa dibagi rata ke token sebelumnya
+  const SPECIAL = [
+    { 1: { 0: .6, 1: .3 }, 3: { 0: .35, 3: .25, 2: .2 }, 4: { 3: .5, 4: .25 }, 6: { 0: .36, 4: .30, 6: .12, 5: .08 }, 7: { 6: .3, 7: .3 }, 8: { 0: .42, 6: .25, 7: .12, 8: .08 } },
+    { 1: { 0: .6, 1: .3 }, 3: { 0: .35, 3: .25, 2: .2 }, 4: { 3: .5, 4: .25 }, 6: { 0: .36, 4: .30, 6: .12, 5: .08 }, 7: { 6: .3, 7: .3 }, 8: { 4: .48, 6: .2, 7: .1, 8: .08 } }
+  ];
+  const NOTES = {
+    6: 'Saat membaca <b>ia</b>, perhatian <b>terbagi</b> antara "Kucing" dan "jalan" — model belum bisa memastikan.',
+    8: ['<b>lelah</b> melirik kuat ke <b>Kucing</b> (dan "ia") — yang bisa lelah adalah makhluk hidup.',
+        '<b>ramai</b> melirik kuat ke <b>jalan</b> — yang bisa ramai adalah tempat.']
+  };
+  let s = 0, sel = 8;
+  const row = document.getElementById('v4row'), svg = document.getElementById('v4svg'), inner = document.getElementById('v4inner'), note = document.getElementById('v4note');
+
+  function weights(si, i) {
+    const sp = SPECIAL[si][i] || { [i]: .4, [i - 1]: .3 };
+    const w = new Array(i + 1).fill(0);
+    let used = 0;
+    for (const k in sp) if (+k >= 0 && +k <= i) { w[k] = sp[k]; used += sp[k]; }
+    const free = w.map((v, k) => k).filter(k => !(k in sp));
+    if (free.length) free.forEach(k => w[k] = (1 - used) / free.length);
+    const sum = w.reduce((a, b) => a + b, 0);
+    return w.map(v => v / sum);
+  }
+  function build() {
+    row.innerHTML = SENT[s].map((t, i) => `<div class="attn-tok" data-i="${i}"><button>${t}</button><div class="wbar"><i style="height:0"></i></div><div class="wpct"></div></div>`).join('');
+    row.querySelectorAll('.attn-tok').forEach(d => d.querySelector('button').onclick = () => { sel = +d.dataset.i; draw(); });
+    draw();
+  }
+  function draw() {
+    const w = weights(s, sel), toks = row.querySelectorAll('.attn-tok');
+    toks.forEach((d, i) => {
+      d.classList.toggle('sel', i === sel); d.classList.toggle('future', i > sel);
+      const v = i <= sel ? w[i] : 0;
+      d.querySelector('i').style.height = (v * 100) + '%';
+      d.querySelector('.wpct').textContent = i <= sel ? Math.round(v * 100) + '%' : '';
+    });
+    // busur
+    const base = inner.getBoundingClientRect(), H = 96;
+    const cx = d => { const r = d.querySelector('button').getBoundingClientRect(); return r.left - base.left + r.width / 2; };
+    const x0 = cx(toks[sel]);
+    svg.setAttribute('viewBox', `0 0 ${inner.scrollWidth} ${H}`);
+    svg.style.width = inner.scrollWidth + 'px';
+    svg.innerHTML = w.map((v, i) => {
+      if (i === sel || v < .02) return '';
+      const x1 = cx(toks[i]), h = Math.min(H - 8, 24 + Math.abs(x0 - x1) * .22);
+      return `<path d="M${x0} ${H} Q ${(x0 + x1) / 2} ${H - h * 2 + 10} ${x1} ${H}" fill="none" stroke="#8b6cf6" stroke-linecap="round" stroke-width="${(1 + v * 14).toFixed(1)}" opacity="${(.25 + v * 1.4).toFixed(2)}"/>`;
+    }).join('');
+    const n = NOTES[sel];
+    note.innerHTML = n ? (Array.isArray(n) ? n[s] : n) :
+      `Token <b>${SENT[s][sel]}</b> hanya bisa melirik ${sel === 0 ? 'dirinya sendiri (belum ada token sebelumnya)' : 'token di sebelah kirinya'}. Kata yang pudar ada di "masa depan" dan tidak terlihat.`;
+  }
+  document.querySelectorAll('#v4seg button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#v4seg button').forEach(x => x.classList.toggle('on', x === b));
+    s = +b.dataset.s; build();
+  });
+  window.addEventListener('resize', draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  build();
+})();
+
+/* =====================================================
+   BAB 5 — Temperature & top-k
+   ===================================================== */
+(function () {
+  const C = [['cerah', 3.2], ['panas', 2.9], ['dingin', 2.1], ['mendung', 1.9], ['bagus', 1.6], ['buruk', 1.2], ['bersahabat', .8], ['aneh', .2], ['pedas', -1.0], ['biru', -1.6]];
+  const T = document.getElementById('v5temp'), K = document.getElementById('v5k'), bars = document.getElementById('v5bars'),
+        chips = document.getElementById('v5chips'), last = document.getElementById('v5last');
+  function probs() {
+    const t = +T.value, k = +K.value;
+    const p = LLM.softmax(C.map(c => c[1]), t).map((v, i) => i < k ? v : 0);
+    const s = p.reduce((a, b) => a + b, 0);
+    return p.map(v => v / s);
+  }
+  function render(hi) {
+    document.getElementById('v5tv').textContent = (+T.value).toFixed(2);
+    document.getElementById('v5kv').textContent = K.value;
+    const p = probs();
+    LLM.renderBars(bars, C.map((c, i) => ({ label: c[0], p: p[i], cls: i === hi ? 'chosen' : (p[i] === 0 ? 'muted' : '') })));
+  }
+  function take(n) {
+    const p = probs(); let i;
+    for (let r = 0; r < n; r++) {
+      i = LLM.sample(p);
+      const sp = document.createElement('span'); sp.textContent = C[i][0]; chips.prepend(sp);
+    }
+    while (chips.children.length > 60) chips.lastChild.remove();
+    last.textContent = C[i][0] + '.'; render(i);
+  }
+  T.oninput = () => render(); K.oninput = () => render();
+  document.getElementById('v5one').onclick = () => take(1);
+  document.getElementById('v5many').onclick = () => take(20);
+  document.getElementById('v5clr').onclick = () => { chips.innerHTML = ''; last.textContent = '…'; render(); };
+  render();
+})();
+
+/* =====================================================
+   BAB 6 — Context window
+   ===================================================== */
+(function () {
+  const M = [
+    ['kamu', 'Halo! Nama saya Dita, saya mahasiswa informatika.'],
+    ['llm', 'Halo Dita! Senang berkenalan. Ada yang bisa saya bantu?'],
+    ['kamu', 'Tolong jelaskan apa itu algoritma sorting.'],
+    ['llm', 'Sorting adalah cara mengurutkan data, misalnya dari kecil ke besar. Contohnya bubble sort dan merge sort.'],
+    ['kamu', 'Mana yang lebih cepat?'],
+    ['llm', 'Untuk data besar, merge sort umumnya jauh lebih cepat daripada bubble sort.'],
+    ['kamu', 'Oke, terima kasih banyak.'],
+    ['llm', 'Sama-sama! Semoga lancar kuliahnya.'],
+    ['kamu', 'Eh, ngomong-ngomong, siapa nama saya?']
+  ].map(([who, text]) => ({ who, text, n: ToyTok.tokenize(text).length }));
+  const total = M.reduce((a, m) => a + m.n, 0);
+  const W = document.getElementById('v6w'), chat = document.getElementById('v6chat'), strip = document.getElementById('v6strip');
+  W.max = total + 10; W.value = total + 5;
+
+  function render() {
+    const w = +W.value; document.getElementById('v6wv').textContent = w;
+    // hitung dari pesan terbaru ke belakang; pesan yang tidak muat utuh dianggap terpotong
+    let left = w; const vis = new Array(M.length).fill(false);
+    for (let i = M.length - 1; i >= 0; i--) { if (M[i].n <= left) { vis[i] = true; left -= M[i].n; } else break; }
+    let html = '', sq = '';
+    M.forEach((m, i) => {
+      html += `<div class="msg ${m.who}${vis[i] ? '' : ' lost'}">${m.text}<span class="n">${m.n} tok</span></div>`;
+      sq += `<i class="${vis[i] ? m.who : 'lost'}"></i>`.repeat(m.n);
+    });
+    const remembers = vis[0];
+    html += `<div class="msg llm answer">${remembers ? 'Nama kamu <b>Dita</b>!' : 'Hmm, saya tidak menemukan nama kamu di percakapan yang bisa saya lihat. Boleh sebutkan lagi?'}</div>`;
+    chat.innerHTML = html; strip.innerHTML = sq;
+  }
+  W.oninput = render; render();
+})();
+
+/* =====================================================
+   BAB 7 — Tahapan training
+   ===================================================== */
+(function () {
+  const S = [
+    { data: '<p><b>Triliunan token</b> teks dari web, buku, artikel, dan kode. Tugasnya hanya menebak token berikutnya.</p><p style="margin-top:8px">Hasilnya: <b>base model</b> — tahu banyak hal, tapi berperilaku seperti "melanjutkan dokumen".</p>',
+      out: 'Apa ibu kota Korea Selatan?\nApa ibu kota Tiongkok?\nApa ibu kota Thailand?\n\nKunci jawaban ada di halaman 45.' },
+    { data: '<p><b>Puluhan sampai ratusan ribu contoh</b> pasangan instruksi → jawaban yang ditulis manusia:</p><p style="margin-top:8px;font-family:var(--mono);font-size:12.5px">Pengguna: Terjemahkan "terima kasih" ke bahasa Inggris.<br>Asisten: "Thank you."</p>',
+      out: 'Ibu kota Jepang adalah Tokyo.' },
+    { data: '<p>Manusia (atau AI lain) <b>membandingkan dua jawaban</b> lalu memilih yang lebih baik. Model belajar menyukai jawaban yang membantu, jujur, dan aman (misalnya lewat RLHF).</p><div class="pref"><div class="win"><i data-lucide="circle-check"></i> "Ibu kota Jepang adalah Tokyo…"</div><div>"Tokyo lah, masa gitu aja nggak tahu."</div></div>',
+      out: 'Ibu kota Jepang adalah Tokyo. Selain pusat pemerintahan, Tokyo juga salah satu kota terbesar di dunia. Ada hal lain tentang Jepang yang ingin kamu ketahui?' }
+  ];
+  const data = document.getElementById('v7data'), out = document.getElementById('v7out'), btns = document.querySelectorAll('#v7stages .stage');
+  let run = 0;
+  async function show(i) {
+    btns.forEach((b, j) => b.classList.toggle('on', j === i));
+    data.innerHTML = S[i].data; LLM.icons();
+    const my = ++run, txt = S[i].out;
+    if (LLM.reducedMotion) { out.innerHTML = '<span class="typed"></span>'; out.firstChild.textContent = txt; return; }
+    out.innerHTML = '<span class="typed"></span>'; const span = out.firstChild;
+    const parts = txt.match(/\s*\S+/g);
+    for (const p of parts) { if (my !== run) return; span.textContent += p; await LLM.sleep(70 + Math.random() * 60); }
+  }
+  btns.forEach((b, i) => b.onclick = () => show(i));
+  // mulai animasi saat bab terlihat
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { show(0); io.disconnect(); } }, { threshold: .3 });
+  io.observe(document.getElementById('v7'));
+})();
+</script>
+</body>
+</html>

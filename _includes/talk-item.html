@@ -1,0 +1,9 @@
+{% assign t = include.t %}
+{% assign m = t.date | split: "/" | first | plus: 0 | minus: 1 %}
+<li class="grant-item">
+  <span class="grant-year">{% if m >= 0 %}{{ include.months[m] }}{% endif %}</span>
+  <div class="grant-body">
+    <div class="grant-title">{{ t.title }}</div>
+    <div class="grant-meta">{{ t.event }}</div>
+  </div>
+</li>

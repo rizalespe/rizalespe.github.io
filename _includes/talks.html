@@ -1,30 +1,31 @@
 {% assign talks = site.data.data.talks %}
 {% if talks %}
-<section class="section publications-section">
+{% assign months = "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec" | split: "," %}
+{% assign collapse = 4 %}
+<section class="section grants-section talks-section">
 
   <h2 class="section-title">
     <span class="fa-stack fa-xs">
       <i class="fas fa-circle fa-stack-2x"></i>
-      <i class="fas fa-file-alt fa-stack-1x fa-inverse"></i>
+      <i class="fas fa-microphone fa-stack-1x fa-inverse"></i>
     </span>
     {{ talks.title }}
   </h2>
 
-  {% if talks.intro %}
-  <div class="intro">
-    {{ talks.intro | markdownify }}
-  </div><!--//intro-->
+  {% assign years = talks.talk | group_by_exp: "t", "t.date | split: '/' | last" %}
+  {% for year in years %}
+  <h3 class="grant-group">{{ year.name }} <span class="grant-count">({{ year.items | size }})</span></h3>
+  <ul class="grant-list">
+    {% for t in year.items limit: collapse %}{% include talk-item.html t=t months=months %}{% endfor %}
+  </ul>
+  {% if year.items.size > collapse %}
+  <details class="grant-more">
+    <summary>Show {{ year.items.size | minus: collapse }} more</summary>
+    <ul class="grant-list">
+      {% for t in year.items offset: collapse %}{% include talk-item.html t=t months=months %}{% endfor %}
+    </ul>
+  </details>
   {% endif %}
-
-  {% for talk in talks.talk %}
-  <div class="item">
-    {% if talk.title %}
-      <li><b>{{ talk.title }}</b><br/><i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ talk.event }}</i> ({{ talk.date }})</li>
-    {% else %}
-      <li>{{ talk.title }}</li>
-    {% endif %}
-
-  </div><!--//item-->
   {% endfor %}
 
 </section><!--//section-->

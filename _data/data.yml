@@ -230,6 +230,26 @@ blog_posts:
         
 
 
+learn:
+    title: Learn with Me
+    intro: "Bahan belajar berbahasa Indonesia yang saya tulis: pelan-pelan, banyak visual, langsung praktik."
+    items:
+      - title: "Belajar LLM"
+        link: "/llm/"
+        icon: "fas fa-brain"
+        level: "Seri"
+        desc: "Memahami Large Language Model dari nol, lengkap dengan visualisasi dan animasi interaktif."
+      - title: "LangGraph 101"
+        link: "/langgraph-101/"
+        icon: "fas fa-project-diagram"
+        level: "Pemula"
+        desc: "Pahami konsep LangGraph, langsung praktik, dan bangun agent pertamamu."
+      - title: "Dashboard dari Google Sheets"
+        link: "/sheet-based-dasboard/"
+        icon: "fas fa-chart-bar"
+        level: "Panduan"
+        desc: "Membuat dashboard sederhana dengan Google Sheets sebagai sumber data."
+
 grants:
     title: Research &amp; Community Service Grants
     groups:

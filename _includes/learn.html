@@ -1,0 +1,29 @@
+{% assign learn = site.data.data.learn %}
+{% if learn %}
+<section class="section learn-section">
+
+  <h2 class="section-title">
+    <span class="fa-stack fa-xs">
+      <i class="fas fa-circle fa-stack-2x"></i>
+      <i class="fas fa-graduation-cap fa-stack-1x fa-inverse"></i>
+    </span>
+    {{ learn.title }}
+  </h2>
+
+  {% if learn.intro %}<p class="learn-intro">{{ learn.intro }}</p>{% endif %}
+
+  <div class="learn-cards">
+    {% for item in learn.items %}
+    <a class="learn-card" href="{{ item.link | relative_url }}" target="_blank" rel="noopener">
+      <span class="learn-icon"><i class="{{ item.icon | default: 'fas fa-book-open' }}"></i></span>
+      <span class="learn-body">
+        <span class="learn-title">{{ item.title }}{% if item.level %} <span class="learn-level">{{ item.level }}</span>{% endif %}</span>
+        <span class="learn-desc">{{ item.desc }}</span>
+      </span>
+      <i class="fas fa-chevron-right learn-arrow"></i>
+    </a>
+    {% endfor %}
+  </div>
+
+</section><!--//section-->
+{% endif %}
