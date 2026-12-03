@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KV Cache | Belajar LLM</title>
+<meta name="description" content="Bagaimana KV cache membuat LLM menulis jauh lebih cepat: prefill dan decode, menghitung ukuran cache, GQA, PagedAttention, dan prefix caching, dijelaskan dalam bahasa Indonesia dengan visualisasi interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/llm.css">
+<style>
+  /* ---- umum ---- */
+  .panel { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+  .panel .k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .seg { display: inline-flex; background: var(--bg2); border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .note { font-size: 14px; color: var(--text-2); margin-top: 12px; min-height: 1.6em; }
+  .note b { color: var(--text); }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-2); margin: 10px 0 4px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .chk input { accent-color: var(--primary); width: 16px; height: 16px; }
+  .sub-title { font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .1em; margin: 20px 0 8px; }
+  .prose .eq, .eq { display: block; font-family: var(--mono); font-size: 13.5px; background: var(--bg2); border-radius: 10px; padding: 10px 14px; margin: 12px 0; color: var(--text); overflow-x: auto; }
+
+  /* warna status sel */
+  .c-rc { background: var(--primary-soft); border-color: var(--primary) !important; color: var(--primary-deep); }
+  .c-ca { background: var(--mint-soft); border-color: #9fd9cf !important; color: var(--mint-deep); }
+  .c-out { background: var(--surface); border: 2px dashed var(--violet) !important; color: var(--violet-deep); font-weight: 700; }
+
+  /* ---- Bab 1: grid langkah ---- */
+  .steps-grid { display: flex; flex-direction: column; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
+  .sg-row { display: grid; grid-template-columns: 74px repeat(9, minmax(58px, 1fr)); gap: 4px; align-items: center; animation: rowin .35s ease-out; }
+  .sg-row .lab { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .sg-row .cell { font-family: var(--mono); font-size: 11.5px; text-align: center; padding: 5px 2px; border-radius: 6px; border: 1px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @keyframes rowin { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* ---- Bab 2: tabel cache ---- */
+  .kv-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  table.kv { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.kv th { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); text-align: left; padding: 4px 6px; }
+  table.kv td { padding: 5px 6px; border-top: 1px solid var(--border); }
+  table.kv td.w { font-family: var(--mono); font-weight: 600; }
+  table.kv tr.new td { background: var(--gold-soft); }
+  .vec { display: inline-flex; gap: 2px; }
+  .vec i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+  .qbox { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 10px; color: var(--text-2); }
+  .empty { font-size: 13px; color: var(--text-3); padding: 10px 6px; }
+
+  /* ---- Bab 3: timeline ---- */
+  .timeline { display: flex; height: 38px; border-radius: 10px; overflow: hidden; background: var(--bg2); margin: 6px 0 4px; }
+  .timeline div { height: 100%; transition: width .45s cubic-bezier(.2,.8,.2,1); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; }
+  .timeline .pf { background: var(--violet); }
+  .timeline .dc { background: repeating-linear-gradient(90deg, var(--primary) 0 6px, var(--primary-deep) 6px 7px); }
+
+  /* ---- Bab 4: memori ---- */
+  .mem { position: relative; height: 40px; background: var(--bg2); border-radius: 10px; overflow: hidden; display: flex; margin: 8px 0 4px; }
+  .mem div { height: 100%; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+  .mem .w { background: var(--violet); }
+  .mem .kvb { background: var(--primary); }
+  .mem .cap { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--text); transition: left .45s; }
+  .mem .cap::after { content: attr(data-l); position: absolute; top: 2px; left: 6px; font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .fit { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .fit.ok { background: var(--mint-soft); color: var(--mint-deep); }
+  .fit.no { background: var(--rose-soft); color: #b03a64; }
+  .cfg { font-family: var(--mono); font-size: 12.5px; color: var(--text-2); margin: 4px 0 12px; }
+
+  /* ---- Bab 5: heads ---- */
+  .heads-svg { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
+  .heads-svg text { font-family: Inter, sans-serif; font-size: 11px; fill: var(--text-3); font-weight: 600; }
+  .heads-svg line { stroke: var(--border-strong); stroke-width: 1.5; }
+
+  /* ---- Bab 6: paged ---- */
+  .memgrid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+  .memgrid i { aspect-ratio: 1; border-radius: 3px; background: var(--bg2); display: block; transition: background .25s; }
+  .memgrid i.res { background: repeating-linear-gradient(45deg, var(--bg2) 0 3px, var(--border-strong) 3px 5px); }
+  .r0 { background: #ff8a5a !important; } .r1 { background: #2bb3a3 !important; } .r2 { background: #8b6cf6 !important; }
+  .r3 { background: #f5b73c !important; } .r4 { background: #4ea3e6 !important; } .r5 { background: #ef5d8a !important; }
+  .queue { font-size: 13px; color: var(--text-2); margin-top: 10px; }
+
+  /* ---- Bab 7: prefix ---- */
+  .preq { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; margin: 6px 0; font-size: 13px; }
+  .preq .lab { font-weight: 700; color: var(--text-2); }
+  .pbar { display: flex; height: 26px; border-radius: 7px; overflow: hidden; background: var(--bg2); }
+  .pbar div { height: 100%; display: flex; align-items: center; padding-left: 8px; font-size: 11.5px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; transition: width .45s, background .3s; }
+  .pbar .sys { background: var(--violet); }
+  .pbar .sys.hit { background: repeating-linear-gradient(45deg, var(--mint-soft) 0 6px, #bfe8e0 6px 12px); color: var(--mint-deep); }
+  .pbar .q { background: var(--primary); }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; margin: 18px 0; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: var(--bg2); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
+  table.cmp td:first-child { font-weight: 700; }
+  .tbl-wrap { overflow-x: auto; }
+
+  @media (max-width: 760px) {
+    .kv-wrap { grid-template-columns: 1fr; }
+    .memgrid { gap: 2px; }
+    .preq { grid-template-columns: 70px 1fr; }
+  }
+</style>
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-logo" href="../"><span class="dot"></span> Belajar LLM</a>
+    <nav class="sb-nav">
+      <div class="sb-group">
+        <div class="sb-group-title">Modul 04 · KV Cache</div>
+        <a class="sb-link" href="#mulai"><span class="num">00</span> Kenapa perlu?</a>
+        <a class="sb-link" href="#bab1"><span class="num">01</span> Kerja yang diulang</a>
+        <a class="sb-link" href="#bab2"><span class="num">02</span> Apa yang disimpan</a>
+        <a class="sb-link" href="#bab3"><span class="num">03</span> Prefill dan decode</a>
+        <a class="sb-link" href="#bab4"><span class="num">04</span> Ukuran cache</a>
+        <a class="sb-link" href="#bab5"><span class="num">05</span> Mengecilkan cache</a>
+        <a class="sb-link" href="#bab6"><span class="num">06</span> PagedAttention</a>
+        <a class="sb-link" href="#bab7"><span class="num">07</span> Prefix caching</a>
+        <a class="sb-link" href="#rangkuman"><span class="num"><i data-lucide="check"></i></span> Rangkuman</a>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-title">Navigasi</div>
+        <a class="sb-link" href="../evaluasi/"><span class="num"><i data-lucide="arrow-left"></i></span> Modul 03</a>
+        <a class="sb-link" href="../"><span class="num"><i data-lucide="layout-grid"></i></span> Semua modul</a>
+      </div>
+    </nav>
+  </aside>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="mulai">
+    <div class="container">
+      <div class="hero-pill"><span class="tag">Modul 04</span> <em>KV Cache</em> · ~55 menit</div>
+      <h1>Mengapa LLM tidak perlu<br><span class="hl">membaca ulang semuanya?</span></h1>
+      <p class="lead">Di Modul 01 kita melihat LLM menulis satu token demi satu token. Jika setiap token baru mengharuskan model memproses ulang seluruh teks dari awal, jawaban panjang akan terasa sangat lambat. Triknya bernama <em>KV cache</em>: simpan hasil hitungan lama, pakai lagi untuk token berikutnya. Trik sederhana ini membawa konsekuensi besar pada kecepatan, memori GPU, dan biaya.</p>
+      <div class="outcome" style="background:var(--surface)">
+        <ul>
+          <li><strong>Menjelaskan</strong> apa yang disimpan <em>KV cache</em> dan mengapa penyimpanan itu aman dilakukan.</li>
+          <li><strong>Membedakan</strong> tahap <em>prefill</em> dan <em>decode</em>, serta dampaknya pada waktu tunggu.</li>
+          <li><strong>Menghitung</strong> ukuran <em>KV cache</em> sebuah model dan memperkirakan apakah muat di GPU.</li>
+          <li><strong>Mengenali</strong> teknik penghematan: GQA, kuantisasi, PagedAttention, dan <em>prefix caching</em>.</li>
+        </ul>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#bab1">Mulai Bab 1 <i data-lucide="arrow-right"></i></a>
+        <a class="btn btn-ghost" href="../fundamental/#bab4">Ingat lagi <em>attention</em></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 1 ================= -->
+  <section class="bab" id="bab1">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 01</span>
+        <h2>Tanpa <em>cache</em>, <span class="hl">kerja yang sama diulang terus</span></h2>
+        <p class="bab-lead">Setiap kali menebak token berikutnya, model perlu "melihat" semua token sebelumnya. Pertanyaannya: apakah semua token lama itu harus dihitung ulang dari nol?</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan mengapa generasi tanpa <em>cache</em> menjadi <strong>semakin lambat</strong> seiring panjang teks.</li>
+        <li>Membandingkan <strong>jumlah token yang diproses</strong> dengan dan tanpa <em>KV cache</em>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Bayangkan kamu menulis karangan dan, setiap kali hendak menambah satu kata, kamu membaca ulang seluruh karangan dari kalimat pertama. Untuk karangan pendek tidak masalah. Untuk karangan sepuluh halaman, kamu akan menghabiskan sebagian besar waktu untuk membaca ulang.</p>
+        <p>Model tanpa <em>cache</em> bekerja seperti itu. Pada langkah ke-100, model memproses ulang 100 token. Pada langkah ke-1.000, model memproses ulang 1.000 token. Padahal hasil hitungan untuk token-token lama <strong>tidak berubah</strong> dari langkah ke langkah. Dengan <em>KV cache</em>, hasil itu disimpan, sehingga di setiap langkah model cukup memproses <strong>satu token terbaru</strong>.</p>
+      </div>
+
+      <div class="viz" id="v1">
+        <div class="viz-head"><span class="badge">Animasi</span><span class="title">Langkah demi langkah: <em>prompt</em> "Saya pergi ke pasar"</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <div class="seg" id="v1mode"><button data-m="0" class="on">Tanpa <em>cache</em></button><button data-m="1">Dengan <em>KV cache</em></button></div>
+            <button class="btn btn-primary btn-sm" id="v1step"><i data-lucide="step-forward"></i> Langkah</button>
+            <button class="btn btn-ghost btn-sm" id="v1auto"><i data-lucide="play"></i> Otomatis</button>
+            <button class="btn btn-ghost btn-sm" id="v1reset"><i data-lucide="rotate-ccw"></i> Ulang</button>
+          </div>
+          <div class="steps-grid" id="v1grid"></div>
+          <div class="legend">
+            <span><i class="c-rc" style="border:1px solid"></i> Diproses di langkah ini</span>
+            <span><i class="c-ca" style="border:1px solid"></i> Diambil dari <em>cache</em></span>
+            <span><i class="c-out"></i> Token yang dihasilkan</span>
+          </div>
+          <div class="stat-row" id="v1stats"></div>
+        </div>
+        <div class="viz-foot">Baris pertama adalah tahap <em>prefill</em>: keempat token <em>prompt</em> diproses sekaligus. Bab 3 membahasnya lebih jauh.</div>
+      </div>
+
+      <div class="viz" id="v1b">
+        <div class="viz-head"><span class="badge">Kalkulator</span><span class="title">Bagaimana dengan jawaban yang panjang?</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Panjang <em>prompt</em> <input type="range" id="v1p" min="0" max="5" value="2"><span class="val" id="v1pv"></span></label>
+            <label>Panjang jawaban <input type="range" id="v1n" min="0" max="5" value="2"><span class="val" id="v1nv"></span></label>
+          </div>
+          <div class="stat-row" id="v1bstats"></div>
+        </div>
+        <div class="viz-foot">Tanpa <em>cache</em>, jumlah kerja tumbuh kuadratik terhadap panjang jawaban. Dengan <em>cache</em>, jumlahnya tumbuh linear.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 01</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Hitung penghematannya</h3>
+        <p>Jalankan animasi sampai selesai pada kedua mode. Berapa token yang diproses tanpa <em>cache</em>, dan berapa dengan <em>cache</em>? Lalu, di kalkulator, atur jawaban menjadi 4.000 token. Kira-kira berapa kali lipat penghematannya?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Pada animasi: tanpa <em>cache</em> 4 + 5 + 6 + 7 + 8 = 30 token, dengan <em>cache</em> 4 + 1 + 1 + 1 + 1 = 8 token. Untuk jawaban yang sangat panjang, penghematannya bisa ratusan hingga ribuan kali lipat, karena tanpa <em>cache</em> setiap langkah memproses ulang semua token yang sudah ada.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 2 ================= -->
+  <section class="bab" id="bab2">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 02</span>
+        <h2><em>Key</em> dan <em>value</em>: <span class="hl">apa yang sebenarnya disimpan</span></h2>
+        <p class="bab-lead">Namanya <em>KV cache</em> karena yang disimpan adalah dua hal: <strong><em>key</em> (K)</strong> dan <strong><em>value</em> (V)</strong>. Untuk memahaminya, kita lihat lagi cara kerja <em>attention</em>.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan peran <strong><em>query</em>, <em>key</em>, dan <em>value</em></strong> dalam <em>attention</em>.</li>
+        <li>Menjelaskan mengapa <strong>K dan V disimpan</strong>, sedangkan Q tidak.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Di <a href="../fundamental/#bab4">Bab 4 Modul 01</a>, kita melihat setiap token "melirik" token-token sebelumnya. Di balik layar, setiap token diubah menjadi tiga vektor:</p>
+        <ul>
+          <li><strong><em>Query</em> (Q)</strong>: pertanyaan yang dibawa token ini, misalnya "saya kata kerja, siapa pelakunya?".</li>
+          <li><strong><em>Key</em> (K)</strong>: label yang dipasang token ini agar bisa ditemukan oleh token lain.</li>
+          <li><strong><em>Value</em> (V)</strong>: isi informasi yang diberikan token ini jika dilirik.</li>
+        </ul>
+        <p>Token baru mencocokkan Q miliknya dengan K semua token sebelumnya. Semakin cocok, semakin besar porsi V token itu yang diambil. Karena model hanya boleh melihat ke belakang (<em>causal attention</em>), K dan V token lama <strong>tidak pernah berubah</strong> ketika token baru datang. Itulah yang membuat K dan V aman disimpan. Q token lama tidak diperlukan lagi, karena Q hanya dipakai oleh token yang sedang menebak.</p>
+      </div>
+
+      <div class="viz" id="v2">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Isi <em>KV cache</em> bertambah satu baris setiap token</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <button class="btn btn-primary btn-sm" id="v2add"><i data-lucide="plus"></i> Tambah token berikutnya</button>
+            <button class="btn btn-ghost btn-sm" id="v2reset"><i data-lucide="rotate-ccw"></i> Ulang</button>
+          </div>
+          <div class="kv-wrap">
+            <div>
+              <div class="sub-title" style="margin-top:0"><em>KV cache</em> (satu <em>layer</em>, satu <em>head</em>)</div>
+              <table class="kv"><thead><tr><th>Token</th><th>K</th><th>V</th></tr></thead><tbody id="v2tbody"></tbody></table>
+            </div>
+            <div>
+              <div class="sub-title" style="margin-top:0">Lirikan token terbaru</div>
+              <div class="qbox" id="v2q"></div>
+              <div class="bars" id="v2bars"></div>
+            </div>
+          </div>
+          <div class="note" id="v2note"></div>
+        </div>
+        <div class="viz-foot">Kotak warna mewakili angka-angka di dalam vektor. Model sungguhan memakai vektor berisi 64 sampai 128 angka per <em>head</em>, dan semua ini terjadi di setiap <em>layer</em>.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Jangan tertukar</div>
+        <p><em>KV cache</em> bukan "ingatan" model tentang percakapan lama, dan bukan pula <em>cache</em> jawaban. Isinya hanya hasil hitungan antara untuk teks yang sedang diproses. Begitu permintaan selesai, <em>cache</em> ini biasanya dibuang, kecuali dipakai ulang dengan teknik di Bab 7.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 02</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Bagaimana jika model boleh melihat ke depan?</h3>
+        <p>Beberapa model, seperti BERT, memakai <em>attention</em> dua arah: setiap token boleh melirik token sesudahnya juga. Apakah <em>KV cache</em> masih bisa dipakai jika model seperti itu dipaksa menghasilkan teks token demi token? Jelaskan alasannya.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Tidak bisa dengan aman. Jika token lama boleh melirik token baru, maka K dan V token lama (di <em>layer</em> berikutnya) ikut berubah setiap kali token baru datang. Hasil hitungan lama menjadi basi, sehingga semuanya harus dihitung ulang. <em>KV cache</em> bekerja justru karena <em>causal attention</em> menjamin masa lalu tidak terpengaruh masa depan.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 3 ================= -->
+  <section class="bab" id="bab3">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 03</span>
+        <h2><em>Prefill</em> dan <em>decode</em>: <span class="hl">dua tahap, dua karakter</span></h2>
+        <p class="bab-lead">Dengan adanya <em>KV cache</em>, setiap permintaan ke LLM terbagi menjadi dua tahap yang sifatnya sangat berbeda.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Membedakan tahap <strong><em>prefill</em></strong> dan <strong><em>decode</em></strong>.</li>
+        <li>Menjelaskan <strong>TTFT</strong> (waktu sampai token pertama) dan kecepatan menulis token.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p><strong><em>Prefill</em></strong>: seluruh <em>prompt</em> diproses <strong>sekaligus secara paralel</strong> untuk mengisi <em>KV cache</em>, lalu token pertama dihasilkan. GPU sangat pandai mengerjakan banyak hitungan sekaligus, sehingga tahap ini cepat per tokennya. Lama tahap ini menentukan <strong>TTFT</strong> (<em>time to first token</em>), yaitu berapa lama pengguna menunggu sebelum huruf pertama muncul.</p>
+        <p><strong><em>Decode</em></strong>: token-token berikutnya dihasilkan <strong>satu per satu</strong>. Di setiap langkah, GPU harus membaca seluruh bobot model dan seluruh <em>KV cache</em> dari memori, hanya untuk menghasilkan satu token. Hitungannya sedikit, tetapi pembacaan memorinya banyak. Karena itu tahap ini dibatasi oleh <strong>kecepatan memori</strong>, bukan kecepatan hitung, dan terasa jauh lebih lambat per tokennya.</p>
+      </div>
+
+      <div class="viz" id="v3">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Linimasa satu permintaan</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Panjang <em>prompt</em> <input type="range" id="v3p" min="0" max="6" value="2"><span class="val" id="v3pv"></span></label>
+            <label>Panjang jawaban <input type="range" id="v3n" min="0" max="5" value="2"><span class="val" id="v3nv"></span></label>
+          </div>
+          <div class="timeline" id="v3tl"><div class="pf"></div><div class="dc"></div></div>
+          <div class="legend"><span><i style="background:var(--violet)"></i> <em>Prefill</em> (paralel)</span><span><i style="background:var(--primary)"></i> <em>Decode</em> (satu token per langkah)</span></div>
+          <div class="stat-row" id="v3stats"></div>
+          <div class="note" id="v3note"></div>
+        </div>
+        <div class="viz-foot">Angka kecepatan ilustrasi: <em>prefill</em> 4.000 token per detik dan <em>decode</em> 40 token per detik. Angka nyata bergantung pada model, GPU, dan beban server.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Yang menarik</div>
+        <p>Karena <em>decode</em> lebih banyak menunggu memori daripada menghitung, server LLM biasanya melayani <strong>banyak pengguna sekaligus</strong> dalam satu <em>batch</em>. Bobot model dibaca sekali dan dipakai untuk menghasilkan token bagi semua pengguna itu. Masalahnya, setiap pengguna membawa <em>KV cache</em> masing-masing, dan di situlah memori mulai menipis. Bab berikutnya menghitung seberapa besar.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 03</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Mana yang lebih terasa?</h3>
+        <p>Atur <em>prompt</em> menjadi 16.000 token dan jawaban 10 token, lalu sebaliknya: <em>prompt</em> 100 token dan jawaban 1.000 token. Tahap mana yang mendominasi di masing-masing kasus? Contoh aplikasi nyata apa yang mirip dengan masing-masing kasus?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Kasus pertama didominasi <em>prefill</em>, mirip aplikasi yang membaca dokumen panjang lalu menjawab singkat, misalnya klasifikasi atau tanya jawab dokumen. Kasus kedua didominasi <em>decode</em>, mirip aplikasi menulis artikel atau membuat kode dari permintaan pendek.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 4 ================= -->
+  <section class="bab" id="bab4">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 04</span>
+        <h2>Menghitung <span class="hl">ukuran <em>KV cache</em></span></h2>
+        <p class="bab-lead"><em>KV cache</em> menukar hitungan dengan memori. Untuk percakapan panjang atau banyak pengguna sekaligus, memori yang dibutuhkan bisa melebihi ukuran model itu sendiri.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menghitung ukuran <em>KV cache</em> <strong>per token</strong> dari konfigurasi model.</li>
+        <li>Memperkirakan apakah sebuah konfigurasi <strong>muat di memori GPU</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Setiap token menyimpan satu K dan satu V, untuk setiap <em>head</em> K/V, di setiap <em>layer</em>. Jadi rumusnya:</p>
+        <span class="eq">ukuran = 2 (K dan V) × jumlah <em>layer</em> × jumlah <em>head</em> K/V × dimensi <em>head</em> × byte per angka × panjang konteks × jumlah pengguna</span>
+        <p>Ambil contoh Llama 2 7B: 32 <em>layer</em>, 32 <em>head</em>, dimensi <em>head</em> 128, disimpan dalam 16 bit (2 byte). Hasilnya sekitar 0,5 MB untuk <strong>setiap token</strong>. Konteks 4.096 token berarti 2 GB, dan itu baru untuk satu pengguna.</p>
+      </div>
+
+      <div class="viz" id="v4">
+        <div class="viz-head"><span class="badge">Kalkulator</span><span class="title">Apakah muat di GPU?</span></div>
+        <div class="viz-body">
+          <div class="controls"><div class="seg" id="v4model"></div></div>
+          <div class="cfg" id="v4cfg"></div>
+          <div class="controls">
+            <label>Panjang konteks <input type="range" id="v4ctx" min="0" max="7" value="2"><span class="val" id="v4ctxv"></span></label>
+            <label>Pengguna sekaligus <input type="range" id="v4b" min="0" max="6" value="0"><span class="val" id="v4bv"></span></label>
+          </div>
+          <div class="controls">
+            <span style="font-size:13px;font-weight:600;color:var(--text-2)">Presisi <em>cache</em></span>
+            <div class="seg" id="v4prec"><button data-b="2" class="on">16 bit</button><button data-b="1">8 bit</button><button data-b="0.5">4 bit</button></div>
+            <span style="font-size:13px;font-weight:600;color:var(--text-2)">Memori GPU</span>
+            <div class="seg" id="v4gpu"><button data-g="24">24 GB</button><button data-g="80" class="on">80 GB</button><button data-g="160">2 × 80 GB</button></div>
+          </div>
+          <div class="mem" id="v4mem"><div class="w"></div><div class="kvb"></div><span class="cap"></span></div>
+          <div class="legend"><span><i style="background:var(--violet)"></i> Bobot model (16 bit)</span><span><i style="background:var(--primary)"></i> <em>KV cache</em></span><span><i style="background:var(--text)"></i> Batas memori GPU</span></div>
+          <div class="stat-row" id="v4stats"></div>
+          <div class="note" id="v4note"></div>
+        </div>
+        <div class="viz-foot">Konfigurasi <em>layer</em>, <em>head</em> K/V, dan dimensi <em>head</em> mengikuti model aslinya. Perhitungan belum memasukkan memori tambahan untuk aktivasi dan sistem, dan panjang konteks di atas batas resmi model hanya untuk latihan berhitung.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 04</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
+        <h3>Bandingkan dua model yang mirip ukurannya</h3>
+        <p>Pilih Llama 2 7B dan Llama 3 8B dengan konteks 8.192 token dan 32 pengguna. Model mana yang muat di GPU 80 GB? Padahal Llama 3 8B justru punya bobot lebih besar. Lihat baris konfigurasinya: apa yang berbeda?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Llama 2 7B membutuhkan sekitar 128 GB <em>KV cache</em>, jauh melebihi kapasitas GPU. Llama 3 8B hanya butuh sekitar 32 GB, karena memakai 8 <em>head</em> K/V, bukan 32. Teknik berbagi <em>head</em> K/V ini disebut GQA, dan dibahas di bab berikutnya.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 5 ================= -->
+  <section class="bab" id="bab5">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 05</span>
+        <h2>Mengecilkan <em>cache</em>: <span class="hl">berbagi <em>key</em> dan <em>value</em></span></h2>
+        <p class="bab-lead">Karena <em>KV cache</em> begitu besar, para perancang model mencari cara menyimpan lebih sedikit tanpa banyak mengorbankan kualitas.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Membedakan <strong>MHA</strong>, <strong>GQA</strong>, dan <strong>MQA</strong>.</li>
+        <li>Mengenal teknik lain: <strong>kuantisasi <em>cache</em></strong>, <strong><em>sliding window</em></strong>, dan <strong>kompresi laten</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Satu <em>layer attention</em> biasanya punya banyak <em>head</em> yang bekerja paralel. Setiap <em>head</em> bisa fokus pada pola yang berbeda, misalnya satu <em>head</em> memperhatikan tata bahasa dan <em>head</em> lain memperhatikan rujukan kata ganti. Pada desain awal, yang disebut <strong>MHA</strong> (<em>multi-head attention</em>), setiap <em>head</em> punya Q, K, dan V sendiri.</p>
+        <p>Ternyata banyak <em>head</em> bisa <strong>berbagi K dan V yang sama</strong> sambil tetap memakai Q masing-masing, dan kualitasnya hampir tidak turun. Jika semua <em>head</em> berbagi satu pasang K/V, namanya <strong>MQA</strong> (<em>multi-query attention</em>). Jalan tengahnya, beberapa kelompok <em>head</em> berbagi satu pasang K/V, disebut <strong>GQA</strong> (<em>grouped-query attention</em>) dan dipakai oleh banyak model modern seperti Llama 3 dan Mistral.</p>
+      </div>
+
+      <div class="viz" id="v5">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Delapan <em>head query</em>, berapa pasang K/V?</span></div>
+        <div class="viz-body">
+          <div class="controls"><div class="seg" id="v5seg"><button data-k="8" class="on">MHA</button><button data-k="2">GQA</button><button data-k="1">MQA</button></div></div>
+          <svg class="heads-svg" id="v5svg" viewBox="0 0 600 190" role="img" aria-label="Hubungan head query dengan head key dan value"></svg>
+          <div class="stat-row" id="v5stats"></div>
+          <div class="note" id="v5note"></div>
+        </div>
+        <div class="viz-foot">Lingkaran atas adalah <em>head query</em>. Kotak bawah adalah pasangan K/V yang disimpan di <em>cache</em>.</div>
+      </div>
+
+      <h3 class="sub">Teknik penghematan lainnya</h3>
+      <div class="prose">
+        <ul>
+          <li><strong>Kuantisasi <em>cache</em></strong>: angka K dan V disimpan dalam 8 bit atau 4 bit, bukan 16 bit. Ukurannya turun separuh atau seperempat, dengan sedikit penurunan ketelitian. Coba opsi presisi di kalkulator Bab 4.</li>
+          <li><strong><em>Sliding window</em></strong>: model hanya menyimpan sejumlah token terakhir, misalnya 4.096 token, dan membuang yang lebih lama. Ukuran <em>cache</em> menjadi tetap, tetapi model tidak bisa melirik langsung ke teks yang sangat jauh di belakang.</li>
+          <li><strong>Membuang token yang jarang dilirik</strong>: beberapa metode hanya menyimpan token pertama dan token yang paling sering mendapat perhatian, karena sebagian besar token lain jarang dilirik lagi.</li>
+          <li><strong>Kompresi laten</strong>: DeepSeek memperkenalkan MLA (<em>multi-head latent attention</em>), yang memadatkan K dan V menjadi satu vektor kecil sebelum disimpan, lalu membukanya lagi saat dibutuhkan.</li>
+        </ul>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 05</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Pilih strategi</h3>
+        <p>Kamu menjalankan <em>chatbot</em> layanan pelanggan dengan ratusan pengguna sekaligus, dan percakapan jarang lebih dari 2.000 token. Kamu juga menjalankan asisten yang membaca kontrak hukum setebal 200 halaman untuk satu pengguna. Teknik penghematan mana yang paling cocok untuk masing-masing, dan teknik mana yang berisiko?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Untuk <em>chatbot</em>: pilih model ber-GQA dan kuantisasi <em>cache</em> 8 bit agar lebih banyak pengguna muat sekaligus. <em>Sliding window</em> 4.096 token pun aman karena percakapan pendek. Untuk kontrak hukum: <em>sliding window</em> berisiko, karena pasal di halaman awal bisa penting untuk pertanyaan di akhir. Lebih aman memakai GQA, kuantisasi yang hati-hati, dan GPU bermemori besar.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 6 ================= -->
+  <section class="bab" id="bab6">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 06</span>
+        <h2>PagedAttention: <span class="hl">menata memori seperti halaman buku</span></h2>
+        <p class="bab-lead">Masalah memori bukan hanya soal ukuran. Cara memori itu dibagi kepada banyak pengguna juga bisa membuat banyak ruang terbuang.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan mengapa pemesanan memori secara <strong>berurutan</strong> membuat banyak ruang terbuang.</li>
+        <li>Menjelaskan ide <strong>PagedAttention</strong>: memori dibagi menjadi blok kecil yang bisa tersebar.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Saat permintaan datang, server belum tahu berapa panjang jawabannya nanti. Cara lama adalah <strong>memesan satu ruang berurutan untuk panjang maksimal</strong>, misalnya 2.048 token, untuk setiap permintaan. Jika jawabannya ternyata hanya 300 token, sisanya terbuang. Ruang kosong di antara pesanan juga sulit dipakai oleh permintaan lain.</p>
+        <p><strong>PagedAttention</strong>, yang diperkenalkan oleh proyek vLLM pada 2023, meminjam ide memori virtual di sistem operasi. <em>KV cache</em> dipotong menjadi <strong>blok kecil</strong>, misalnya 16 token per blok. Blok baru diambil hanya ketika dibutuhkan, dan letaknya tidak harus berurutan. Makalah vLLM melaporkan sistem sebelumnya hanya memakai sekitar 20 sampai 40 persen memori <em>KV cache</em> untuk token sungguhan, sedangkan dengan PagedAttention pemborosannya hampir hilang. Hasilnya, jauh lebih banyak pengguna bisa dilayani dengan GPU yang sama.</p>
+      </div>
+
+      <div class="viz" id="v6">
+        <div class="viz-head"><span class="badge">Simulasi</span><span class="title">128 blok memori, permintaan berdatangan</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <div class="seg" id="v6mode"><button data-m="0" class="on">Pesan berurutan</button><button data-m="1">PagedAttention</button></div>
+            <button class="btn btn-primary btn-sm" id="v6add"><i data-lucide="plus"></i> Tambah permintaan</button>
+            <button class="btn btn-ghost btn-sm" id="v6reset"><i data-lucide="rotate-ccw"></i> Ulang</button>
+          </div>
+          <div class="memgrid" id="v6grid"></div>
+          <div class="legend"><span><i style="background:#ff8a5a"></i> Blok berisi token (warna per permintaan)</span><span><i style="background:repeating-linear-gradient(45deg,var(--bg2) 0 3px,var(--border-strong) 3px 5px)"></i> Dipesan tetapi kosong</span><span><i style="background:var(--bg2)"></i> Bebas</span></div>
+          <div class="stat-row" id="v6stats"></div>
+          <div class="queue" id="v6q"></div>
+        </div>
+        <div class="viz-foot">Setiap kotak mewakili satu blok <em>cache</em>. Pada mode berurutan, setiap permintaan memesan 40 blok (panjang maksimal), berapa pun panjang jawabannya nanti.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 06</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Berapa pengguna yang terlayani?</h3>
+        <p>Tambahkan sepuluh permintaan pada kedua mode. Berapa permintaan yang dilayani di masing-masing mode? Berapa persen memori yang benar-benar berisi token?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Mode berurutan hanya muat 3 permintaan, dan dari 120 blok yang dipesan hanya 50 yang berisi token (sekitar 42%). PagedAttention melayani 7 permintaan, dan setiap blok yang dipakai berisi token sungguhan. Semakin banyak permintaan dalam satu <em>batch</em>, semakin murah biaya per token.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 7 ================= -->
+  <section class="bab" id="bab7">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 07</span>
+        <h2><em>Prefix caching</em>: <span class="hl">jangan hitung ulang awalan yang sama</span></h2>
+        <p class="bab-lead">Banyak permintaan diawali teks yang persis sama: <em>system prompt</em>, dokumen panduan, atau contoh <em>few-shot</em>. Mengapa harus menghitung <em>KV cache</em>-nya berulang kali?</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan cara kerja <strong><em>prefix caching</em></strong> dan syaratnya.</li>
+        <li>Menyusun <em>prompt</em> agar <strong>bagian yang sama selalu di depan</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Ingat sifat <em>causal attention</em> di Bab 2: K dan V sebuah token hanya bergantung pada token-token sebelumnya. Jadi, jika dua permintaan punya awalan yang <strong>persis sama</strong>, <em>KV cache</em> untuk awalan itu juga persis sama. Server cukup menghitungnya sekali, menyimpannya, lalu memakai ulang untuk permintaan berikutnya. Yang perlu di-<em>prefill</em> hanya bagian yang berbeda.</p>
+        <p>Teknik ini tersedia di mesin inferensi seperti vLLM dan SGLang, dan juga ditawarkan penyedia API dengan nama <em>prompt caching</em>. Biasanya, token yang terbaca dari <em>cache</em> diproses lebih cepat dan ditagih jauh lebih murah. Syaratnya ketat: awalannya harus sama <strong>persis sampai token terakhir</strong>. Satu karakter berbeda di awal membuat semua yang sesudahnya tidak bisa dipakai ulang.</p>
+      </div>
+
+      <div class="viz" id="v7">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Tiga pertanyaan dengan <em>system prompt</em> yang sama</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Panjang <em>system prompt</em> <input type="range" id="v7s" min="0" max="4" value="2"><span class="val" id="v7sv"></span></label>
+            <label class="chk"><input type="checkbox" id="v7on" checked> <em>Prefix caching</em> aktif</label>
+            <label class="chk"><input type="checkbox" id="v7date"> Tanggal dan jam saat ini ditaruh di awal <em>system prompt</em></label>
+          </div>
+          <div id="v7rows"></div>
+          <div class="legend"><span><i style="background:var(--violet)"></i> <em>System prompt</em>, dihitung</span><span><i style="background:repeating-linear-gradient(45deg,var(--mint-soft) 0 4px,#bfe8e0 4px 8px)"></i> <em>System prompt</em>, dibaca dari <em>cache</em></span><span><i style="background:var(--primary)"></i> Pertanyaan pengguna</span></div>
+          <div class="stat-row" id="v7stats"></div>
+          <div class="note" id="v7note"></div>
+        </div>
+        <div class="viz-foot">Panjang batang sebanding dengan jumlah token. Pilihan "tanggal dan jam di awal" mensimulasikan <em>prompt</em> yang awalannya berubah di setiap permintaan.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 07</div>
+        <div class="mission-meta"><span class="meta-pill lvl-3">Tingkat 3 · Menantang</span><span class="meta-pill">~6 menit</span></div>
+        <h3>Susun ulang <em>prompt</em>-nya</h3>
+        <p>Sebuah aplikasi menyusun <em>prompt</em> dengan urutan: (1) nama dan riwayat pengguna, (2) tanggal dan jam saat ini, (3) aturan perilaku asisten sepanjang 3.000 token, (4) dokumen panduan produk sepanjang 10.000 token, (5) pertanyaan pengguna. Susun ulang urutannya agar <em>prefix caching</em> bekerja sebaik mungkin, dan jelaskan alasannya.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Taruh bagian yang paling jarang berubah di depan: (3) aturan perilaku, lalu (4) dokumen panduan. Keduanya sama untuk semua pengguna, sehingga 13.000 token bisa dipakai ulang. Setelah itu (1) data pengguna, yang sama untuk percakapan satu orang, lalu (2) tanggal dan jam, dan terakhir (5) pertanyaan. Prinsipnya: urutkan dari yang paling statis ke yang paling dinamis.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RANGKUMAN ================= -->
+  <section class="bab" id="rangkuman">
+    <div class="container">
+      <span class="bab-num">Rangkuman</span>
+      <h2>Tukar hitungan dengan memori, lalu hemat memorinya</h2>
+      <p class="bab-lead"><em>KV cache</em> menyimpan <em>key</em> dan <em>value</em> token lama agar setiap langkah <em>decode</em> cukup memproses satu token baru. Hasilnya generasi jauh lebih cepat, tetapi memori GPU menjadi sumber daya utama. Hampir semua optimasi inferensi modern berujung pada satu pertanyaan: <strong>bagaimana menyimpan <em>cache</em> ini dengan lebih hemat dan memakainya ulang sesering mungkin?</strong></p>
+
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <tr><th>Teknik</th><th>Masalah yang diatasi</th><th>Idenya</th><th>Contoh pemakaian</th></tr>
+          <tr><td><em>KV cache</em></td><td>Hitungan diulang di setiap langkah</td><td>Simpan K dan V token lama</td><td>Hampir semua LLM</td></tr>
+          <tr><td>GQA dan MQA</td><td><em>Cache</em> terlalu besar</td><td>Beberapa <em>head</em> berbagi K dan V</td><td>Llama 3, Mistral</td></tr>
+          <tr><td>Kuantisasi <em>cache</em></td><td><em>Cache</em> terlalu besar</td><td>Simpan dalam 8 atau 4 bit</td><td>vLLM, TensorRT-LLM</td></tr>
+          <tr><td><em>Sliding window</em></td><td>Konteks sangat panjang</td><td>Simpan hanya token terakhir</td><td>Mistral 7B versi awal</td></tr>
+          <tr><td>MLA</td><td><em>Cache</em> terlalu besar</td><td>Padatkan K dan V menjadi vektor laten</td><td>DeepSeek-V2 dan V3</td></tr>
+          <tr><td>PagedAttention</td><td>Memori terbuang karena dipesan berlebihan</td><td>Bagi <em>cache</em> menjadi blok kecil</td><td>vLLM</td></tr>
+          <tr><td><em>Prefix caching</em></td><td>Awalan yang sama dihitung berulang</td><td>Pakai ulang <em>cache</em> awalan</td><td>vLLM, SGLang, <em>prompt caching</em> di API</td></tr>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Bekal praktis</div>
+        <p>Sebagai pengguna API, kamu sudah bisa memanfaatkan modul ini hari ini. Taruh bagian <em>prompt</em> yang statis di depan agar <em>prompt caching</em> bekerja. Ingat bahwa <em>prompt</em> panjang memperlama TTFT, sedangkan jawaban panjang memperlama total waktu. Jika menjalankan model sendiri, pilih model ber-GQA dan mesin inferensi yang mendukung PagedAttention.</p>
+      </div>
+
+      <div style="margin-top:36px" class="pager">
+        <a href="../evaluasi/"><small>Sebelumnya</small><strong><i data-lucide="arrow-left"></i> Evaluasi LLM</strong></a>
+        <a href="../" style="text-align:right"><small>Kembali</small><strong>Daftar modul <i data-lucide="layout-grid"></i></strong></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container">Bagian dari seri <a href="../">Belajar LLM</a> oleh <a href="/">Rizal Setya Perdana</a>.</div>
+  </footer>
+</main>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../assets/llm.js"></script>
+<script>
+const wait = ms => LLM.reducedMotion ? Promise.resolve() : LLM.sleep(ms);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const num = x => Math.round(x).toLocaleString('id-ID');
+const stat = (k, v) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const segOn = (seg, btn) => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+
+/* ===== BAB 1: grid langkah ===== */
+(function () {
+  const T = ['Saya', 'pergi', 'ke', 'pasar', 'untuk', 'membeli', 'sayur', 'dan', 'buah'], P = 4, OUT = 5;
+  const grid = document.getElementById('v1grid'), modeSeg = document.getElementById('v1mode');
+  let mode = 0, step = 0, run = 0;
+  function render() {
+    let proc = 0, cached = 0, html = '';
+    for (let k = 1; k <= step; k++) {
+      const inLen = P + k - 1;
+      html += `<div class="sg-row"><span class="lab">${k === 1 ? 'Prefill' : 'Langkah ' + k}</span>`;
+      for (let j = 0; j < T.length; j++) {
+        let cls = '', txt = '';
+        if (j < inLen) {
+          const isRc = mode === 0 || k === 1 || j === inLen - 1;
+          cls = isRc ? 'c-rc' : 'c-ca'; txt = T[j];
+          isRc ? proc++ : cached++;
+        } else if (j === inLen) { cls = 'c-out'; txt = T[j]; }
+        html += `<span class="cell ${cls}">${txt}</span>`;
+      }
+      html += '</div>';
+    }
+    grid.innerHTML = html || '<div class="empty">Klik "Langkah" untuk mulai.</div>';
+    document.getElementById('v1stats').innerHTML = stat('Token dihasilkan', step + ' / ' + OUT) + stat('Token diproses', proc) + stat('Diambil dari <em>cache</em>', cached);
+  }
+  modeSeg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(modeSeg, b); mode = +b.dataset.m; render(); });
+  document.getElementById('v1step').onclick = () => { if (step < OUT) { step++; render(); } };
+  document.getElementById('v1reset').onclick = () => { run++; step = 0; render(); };
+  document.getElementById('v1auto').onclick = async () => {
+    const my = ++run; step = 0; render();
+    while (step < OUT) { await wait(700); if (my !== run) return; step++; render(); }
+  };
+  render();
+
+  // kalkulator
+  const PS = [100, 500, 1000, 2000, 4000, 8000], NS = [100, 500, 1000, 2000, 4000, 8000];
+  const pIn = document.getElementById('v1p'), nIn = document.getElementById('v1n');
+  function calc() {
+    const p = PS[+pIn.value], n = NS[+nIn.value];
+    document.getElementById('v1pv').textContent = num(p);
+    document.getElementById('v1nv').textContent = num(n);
+    const no = n * p + n * (n - 1) / 2, yes = p + (n - 1);
+    document.getElementById('v1bstats').innerHTML = stat('Tanpa <em>cache</em>', num(no) + ' token') + stat('Dengan <em>KV cache</em>', num(yes) + ' token') + stat('Lebih hemat', num(no / yes) + '×');
+  }
+  pIn.oninput = nIn.oninput = calc; calc();
+})();
+
+/* ===== BAB 2: isi KV cache ===== */
+(function () {
+  const T = ['Kucing', 'itu', 'tidur', 'di', 'atas', 'sofa'];
+  function vec(word, salt) {
+    let h = 2166136261;
+    for (const ch of word + salt) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    const out = [];
+    for (let i = 0; i < 4; i++) { h = Math.imul(h ^ (h >>> 13), 1274126177); out.push(((h >>> 0) % 2000) / 1000 - 1); }
+    return out;
+  }
+  const color = (x, hue) => `hsl(${hue} ${Math.round(40 + Math.abs(x) * 45)}% ${Math.round(88 - (x + 1) * 22)}%)`;
+  const sq = (v, hue) => `<span class="vec">${v.map(x => `<i style="background:${color(x, hue)}"></i>`).join('')}</span>`;
+  const tbody = document.getElementById('v2tbody'), bars = document.getElementById('v2bars');
+  let n = 0;
+  function render() {
+    tbody.innerHTML = n ? T.slice(0, n).map((w, i) => `<tr class="${i === n - 1 ? 'new' : ''}"><td class="w">${w}</td><td>${sq(vec(w, 'k'), 18)}</td><td>${sq(vec(w, 'v'), 168)}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="empty"><em>Cache</em> masih kosong.</td></tr>';
+    const q = document.getElementById('v2q'), note = document.getElementById('v2note');
+    if (!n) { q.innerHTML = ''; bars.innerHTML = ''; note.innerHTML = 'Klik "Tambah token berikutnya" untuk memproses token pertama.'; }
+    else {
+      const w = T[n - 1], qv = vec(w, 'q');
+      q.innerHTML = `Q milik <b>"${w}"</b> ${sq(qv, 262)} dicocokkan dengan K di <em>cache</em>`;
+      const logits = T.slice(0, n).map(t => vec(t, 'k').reduce((s, x, i) => s + x * qv[i], 0) * 1.8);
+      const p = LLM.softmax(logits);
+      const mx = p.indexOf(Math.max(...p));
+      LLM.renderBars(bars, T.slice(0, n).map((t, i) => ({ label: t, p: p[i], cls: i === mx ? 'chosen' : '' })));
+      note.innerHTML = n === 1
+        ? `Token <b>"${w}"</b> menghitung Q, K, dan V. K dan V-nya masuk ke <em>cache</em>. Q-nya dipakai sekali untuk <em>attention</em>, lalu dibuang.`
+        : `Hanya token <b>"${w}"</b> yang dihitung. ${n - 1} baris K dan V lainnya tinggal dibaca dari <em>cache</em>, tanpa dihitung ulang. ${n === T.length ? '<b>Kalimat selesai.</b>' : ''}`;
+    }
+    document.getElementById('v2add').disabled = n >= T.length;
+  }
+  document.getElementById('v2add').onclick = () => { if (n < T.length) { n++; render(); } };
+  document.getElementById('v2reset').onclick = () => { n = 0; render(); };
+  render();
+})();
+
+/* ===== BAB 3: prefill vs decode ===== */
+(function () {
+  const PS = [100, 500, 1000, 2000, 4000, 8000, 16000], NS = [10, 50, 100, 200, 500, 1000];
+  const PF = 4000, DC = 40;
+  const pIn = document.getElementById('v3p'), nIn = document.getElementById('v3n');
+  const [pf, dc] = document.querySelectorAll('#v3tl div');
+  function render() {
+    const p = PS[+pIn.value], n = NS[+nIn.value];
+    document.getElementById('v3pv').textContent = num(p);
+    document.getElementById('v3nv').textContent = num(n);
+    const tP = p / PF + .05, tD = (n - 1) / DC, tot = tP + tD;
+    pf.style.width = (tP / tot * 100) + '%'; dc.style.width = (tD / tot * 100) + '%';
+    pf.textContent = tP / tot > .12 ? 'Prefill' : ''; dc.textContent = tD / tot > .12 ? 'Decode' : '';
+    document.getElementById('v3stats').innerHTML = stat('TTFT', fmt(tP, 2) + ' dtk') + stat('Waktu <em>decode</em>', fmt(tD, 1) + ' dtk') + stat('Total', fmt(tot, 1) + ' dtk');
+    document.getElementById('v3note').innerHTML = tP > tD
+      ? `<b><em>Prefill</em> mendominasi</b> (${Math.round(tP / tot * 100)}% waktu). Pengguna menunggu cukup lama sebelum token pertama muncul, tetapi jawabannya cepat selesai.`
+      : `<b><em>Decode</em> mendominasi</b> (${Math.round(tD / tot * 100)}% waktu). Token pertama cepat muncul, tetapi ${num(n)} token ditulis satu per satu, padahal <em>prompt</em> ${num(p)} token diproses jauh lebih cepat per tokennya.`;
+  }
+  pIn.oninput = nIn.oninput = render; render();
+})();
+
+/* ===== BAB 4: kalkulator ukuran ===== */
+(function () {
+  const M = [
+    { n: 'Llama 2 7B', L: 32, H: 32, D: 128, W: 13.5, attn: 'MHA' },
+    { n: 'Llama 3 8B', L: 32, H: 8, D: 128, W: 15, attn: 'GQA' },
+    { n: 'Llama 3 70B', L: 80, H: 8, D: 128, W: 131, attn: 'GQA' }
+  ];
+  const CTX = [1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072], BS = [1, 2, 4, 8, 16, 32, 64];
+  const GiB = 1024 ** 3;
+  let mi = 0, bytes = 2, gpu = 80;
+  const mSeg = document.getElementById('v4model'), pSeg = document.getElementById('v4prec'), gSeg = document.getElementById('v4gpu');
+  const cIn = document.getElementById('v4ctx'), bIn = document.getElementById('v4b');
+  mSeg.innerHTML = M.map((m, i) => `<button data-i="${i}" class="${i ? '' : 'on'}">${m.n}</button>`).join('');
+  mSeg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(mSeg, b); mi = +b.dataset.i; render(); });
+  pSeg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(pSeg, b); bytes = +b.dataset.b; render(); });
+  gSeg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(gSeg, b); gpu = +b.dataset.g; render(); });
+  cIn.oninput = bIn.oninput = render;
+  function render() {
+    const m = M[mi], ctx = CTX[+cIn.value], bs = BS[+bIn.value];
+    document.getElementById('v4ctxv').textContent = num(ctx);
+    document.getElementById('v4bv').textContent = bs;
+    document.getElementById('v4cfg').innerHTML = `${m.L} layer · ${m.H} head K/V (${m.attn}) · dimensi head ${m.D} · bobot ±${fmt(m.W, 0)} GB`;
+    const perTok = 2 * m.L * m.H * m.D * bytes;
+    const kv = perTok * ctx * bs / GiB, tot = m.W + kv;
+    const scale = Math.max(gpu, tot) * 1.08;
+    const [w, k] = document.querySelectorAll('#v4mem div'), cap = document.querySelector('#v4mem .cap');
+    w.style.width = (m.W / scale * 100) + '%'; k.style.width = (kv / scale * 100) + '%';
+    cap.style.left = (gpu / scale * 100) + '%'; cap.dataset.l = gpu + ' GB';
+    const fits = tot <= gpu;
+    document.getElementById('v4stats').innerHTML =
+      stat('Per token', perTok >= 1024 * 1024 ? fmt(perTok / 1048576, 2) + ' MB' : num(perTok / 1024) + ' KB') +
+      stat('<em>KV cache</em>', fmt(kv, 1) + ' GB') + stat('Total', fmt(tot, 1) + ' GB');
+    document.getElementById('v4note').innerHTML = (fits ? '<span class="fit ok"><i data-lucide="check"></i> Muat</span> ' : '<span class="fit no"><i data-lucide="x"></i> Tidak muat</span> ') +
+      (kv > m.W ? ` <em>KV cache</em> sudah <b>lebih besar dari bobot modelnya</b> (${fmt(kv / m.W, 1)}×).` : ` <em>KV cache</em> setara ${Math.round(kv / m.W * 100)}% dari ukuran bobot model.`);
+    LLM.icons();
+  }
+  render();
+})();
+
+/* ===== BAB 5: MHA / GQA / MQA ===== */
+(function () {
+  const svg = document.getElementById('v5svg'), seg = document.getElementById('v5seg');
+  const Q = 8, COLS = ['#ff8a5a', '#2bb3a3', '#8b6cf6', '#f5b73c', '#4ea3e6', '#ef5d8a', '#178f81', '#e85420'];
+  function render(kv) {
+    const qx = i => 50 + i * 71.4;
+    const kpos = j => 50 + (j + .5) * (500 / kv);
+    let s = '';
+    for (let i = 0; i < Q; i++) {
+      const g = Math.floor(i / (Q / kv));
+      s += `<line x1="${qx(i)}" y1="46" x2="${kpos(g)}" y2="134"/>`;
+    }
+    for (let i = 0; i < Q; i++) s += `<circle cx="${qx(i)}" cy="34" r="13" fill="${COLS[Math.floor(i / (Q / kv)) % 8]}" opacity=".85"/><text x="${qx(i)}" y="38" text-anchor="middle" style="fill:#fff">Q${i + 1}</text>`;
+    for (let j = 0; j < kv; j++) {
+      const x = kpos(j);
+      s += `<rect x="${x - 26}" y="134" width="52" height="30" rx="7" fill="${COLS[j % 8]}"/><text x="${x}" y="153" text-anchor="middle" style="fill:#fff;font-size:12px">K/V ${j + 1}</text>`;
+    }
+    s += `<text x="10" y="38">query</text><text x="10" y="186">disimpan di cache: ${kv} pasang K/V per layer</text>`;
+    svg.innerHTML = s;
+    const name = kv === 8 ? 'MHA' : kv === 1 ? 'MQA' : 'GQA';
+    document.getElementById('v5stats').innerHTML = stat('Pasangan K/V', kv) + stat('Ukuran <em>cache</em>', Math.round(kv / Q * 1000) / 10 + '%') + stat('Hemat', fmt(Q / kv, 0) + '×');
+    document.getElementById('v5note').innerHTML = {
+      MHA: '<b>MHA</b>: setiap <em>head</em> punya K/V sendiri. Paling ekspresif, tetapi <em>cache</em>-nya paling besar.',
+      GQA: '<b>GQA</b>: setiap empat <em>head</em> berbagi satu pasang K/V. <em>Cache</em> menjadi seperempatnya, dan kualitasnya hampir sama dengan MHA. Ini pilihan yang paling umum saat ini.',
+      MQA: '<b>MQA</b>: semua <em>head</em> berbagi satu pasang K/V. Paling hemat, tetapi kualitasnya bisa sedikit turun dan <em>training</em>-nya kurang stabil.'
+    }[name];
+  }
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(seg, b); render(+b.dataset.k); });
+  render(8);
+})();
+
+/* ===== BAB 6: PagedAttention ===== */
+(function () {
+  const CELLS = 128, MAXR = 40, LEN = [10, 34, 6, 22, 15, 28, 8, 19, 12, 25];
+  const grid = document.getElementById('v6grid'), seg = document.getElementById('v6mode');
+  grid.innerHTML = '<i></i>'.repeat(CELLS);
+  const cells = grid.children;
+  const ORDER = Array.from({ length: CELLS }, (_, i) => (i * 37 + 11) % CELLS);
+  let mode = 0, count = 0;
+  function render() {
+    const st = Array(CELLS).fill(null);
+    let served = 0, queued = [], used = 0, reserved = 0;
+    for (let r = 0; r < count; r++) {
+      const len = LEN[r];
+      if (mode === 0) {
+        let start = -1;
+        for (let s = 0; s + MAXR <= CELLS; s++) {
+          let ok = true; for (let t = s; t < s + MAXR; t++) if (st[t]) { ok = false; break; }
+          if (ok) { start = s; break; }
+        }
+        if (start < 0) { queued.push(r); continue; }
+        for (let t = 0; t < MAXR; t++) st[start + t] = t < len ? 'r' + (r % 6) : 'res';
+        served++; used += len; reserved += MAXR - len;
+      } else {
+        const free = ORDER.filter(i => !st[i]);
+        if (free.length < len) { queued.push(r); continue; }
+        free.slice(0, len).forEach(i => st[i] = 'r' + (r % 6));
+        served++; used += len;
+      }
+    }
+    for (let i = 0; i < CELLS; i++) cells[i].className = st[i] || '';
+    const occ = used + reserved;
+    document.getElementById('v6stats').innerHTML = stat('Dilayani', served + ' / ' + count) + stat('Blok berisi token', used) +
+      stat('Dipesan tapi kosong', reserved) + stat('Efisiensi', occ ? Math.round(used / occ * 100) + '%' : '-');
+    document.getElementById('v6q').innerHTML = queued.length
+      ? `<b>${queued.length} permintaan antre</b> karena tidak ada ruang (butuh ${queued.map(r => LEN[r]).join(', ')} blok). ${mode === 0 ? 'Padahal masih ada ' + (CELLS - occ + reserved) + ' blok yang belum berisi token.' : 'Memori memang sudah hampir penuh oleh token sungguhan.'}`
+      : (count ? 'Semua permintaan terlayani.' : 'Klik "Tambah permintaan". Panjang jawaban setiap permintaan berbeda-beda.');
+    document.getElementById('v6add').disabled = count >= LEN.length;
+  }
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(seg, b); mode = +b.dataset.m; render(); });
+  document.getElementById('v6add').onclick = () => { if (count < LEN.length) { count++; render(); } };
+  document.getElementById('v6reset').onclick = () => { count = 0; render(); };
+  render();
+})();
+
+/* ===== BAB 7: prefix caching ===== */
+(function () {
+  const SS = [200, 1000, 2000, 4000, 8000];
+  const QS = [['Pengguna 1', 40], ['Pengguna 2', 25], ['Pengguna 3', 60]];
+  const sIn = document.getElementById('v7s'), on = document.getElementById('v7on'), date = document.getElementById('v7date');
+  const rows = document.getElementById('v7rows');
+  rows.innerHTML = QS.map(([n]) => `<div class="preq"><span class="lab">${n}</span><div class="pbar"><div class="sys"></div><div class="q"></div></div></div>`).join('');
+  function render() {
+    const S = SS[+sIn.value], maxT = S + 60;
+    document.getElementById('v7sv').textContent = num(S);
+    let comp = 0, hit = 0;
+    rows.querySelectorAll('.preq').forEach((row, i) => {
+      const q = QS[i][1];
+      // tanggal dan jam di awal: awalan berbeda di setiap permintaan
+      const cached = on.checked && i > 0 && !date.checked;
+      const sys = row.querySelector('.sys'), qq = row.querySelector('.q');
+      sys.style.width = (S / maxT * 100) + '%'; qq.style.width = Math.max(4, q / maxT * 100) + '%';
+      sys.classList.toggle('hit', cached);
+      sys.textContent = cached ? 'dari cache · ' + num(S) : 'system prompt · ' + num(S);
+      comp += (cached ? 0 : S) + q; hit += cached ? S : 0;
+    });
+    const total = comp + hit;
+    document.getElementById('v7stats').innerHTML = stat('Token di-<em>prefill</em>', num(comp)) + stat('Dibaca dari <em>cache</em>', num(hit)) + stat('Hemat', Math.round(hit / total * 100) + '%');
+    document.getElementById('v7note').innerHTML = !on.checked ? 'Tanpa <em>prefix caching</em>, <em>system prompt</em> yang sama dihitung ulang untuk setiap pengguna.'
+      : date.checked ? '<b>Cache tidak pernah terpakai.</b> Jam yang berubah di setiap permintaan membuat token-token awal sudah berbeda, sehingga seluruh awalan sesudahnya ikut dianggap berbeda. Pindahkan tanggal ke bagian akhir <em>prompt</em>.'
+      : 'Pengguna pertama mengisi <em>cache</em>. Pengguna berikutnya hanya perlu memproses pertanyaannya sendiri, sehingga TTFT jauh lebih singkat.';
+  }
+  sIn.oninput = render; on.onchange = render; date.onchange = render;
+  render();
+})();
+</script>
+</body>
+</html>
