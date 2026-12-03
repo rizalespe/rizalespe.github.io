@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Belajar LLM — Dari Nol, Pelan-pelan, Pakai Visual</title>
+<title>Belajar LLM: Dari Nol, Pelan-pelan, Pakai Visual</title>
 <meta name="description" content="Kumpulan bahan belajar Large Language Model (LLM) berbahasa Indonesia, lengkap dengan visualisasi dan animasi interaktif sederhana.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@
     <div class="container wide">
       <div class="hero-pill"><span class="tag">Seri</span> Belajar LLM · Bahasa Indonesia</div>
       <h1>Pahami <span class="hl">Large Language Model</span><br>dengan melihat cara kerjanya.</h1>
-      <p class="lead">Kumpulan bahan belajar tentang LLM — mulai dari fondasi sampai topik lanjutan. Setiap konsep dijelaskan pelan-pelan, disertai visualisasi kecil yang bisa kamu mainkan sendiri. Cocok untuk mahasiswa, developer, atau siapa saja yang penasaran.</p>
+      <p class="lead">Kumpulan bahan belajar tentang LLM, mulai dari fondasi sampai topik lanjutan. Setiap konsep dijelaskan pelan-pelan dan ditemani visualisasi kecil yang bisa kamu mainkan sendiri. Cocok untuk mahasiswa, developer, atau siapa saja yang penasaran.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="fundamental/">Mulai dari Fundamental <i data-lucide="arrow-right"></i></a>
         <a class="btn btn-ghost" href="#modul">Lihat semua modul</a>
@@ -71,45 +71,62 @@
           <div class="m-tags"><span class="meta-pill lvl-1">Pemula</span><span class="meta-pill">7 bab</span><span class="meta-pill">~45 menit</span></div>
         </a>
 
-        <div class="module locked">
-          <span class="m-status soon">Segera</span>
+        <a class="module" href="adaptasi/">
+          <span class="m-status ready">Tersedia</span>
           <div class="m-icon" style="background:var(--violet)">02</div>
-          <h3>Prompting yang Efektif</h3>
-          <p>System prompt, few-shot, chain-of-thought, dan cara menulis instruksi yang jelas.</p>
-          <div class="m-tags"><span class="meta-pill lvl-1">Pemula</span></div>
-        </div>
+          <h3>Memakai &amp; Menyesuaikan LLM</h3>
+          <p>Prompting, RAG, tool use, dan fine-tuning (termasuk LoRA): apa bedanya, cara kerjanya, dan kapan memakai yang mana.</p>
+          <div class="m-tags"><span class="meta-pill lvl-1">Pemula</span><span class="meta-pill">6 bab</span><span class="meta-pill">~50 menit</span></div>
+        </a>
+
+        <a class="module" href="evaluasi/">
+          <span class="m-status ready">Tersedia</span>
+          <div class="m-icon" style="background:var(--sky)">03</div>
+          <h3>Evaluasi LLM</h3>
+          <p>Exact match, perplexity, benchmark, pass@k, LLM-as-a-judge, arena Elo, dan evaluasi RAG: cara mengukur apakah LLM benar-benar bagus.</p>
+          <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span><span class="meta-pill">8 bab</span><span class="meta-pill">~60 menit</span></div>
+        </a>
 
         <div class="module locked">
           <span class="m-status soon">Segera</span>
-          <div class="m-icon" style="background:var(--mint)">03</div>
-          <h3>RAG: LLM + Pengetahuanmu</h3>
-          <p>Chunking, vector search, dan cara memberi LLM dokumen yang tidak ada di data latihnya.</p>
-          <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span></div>
-        </div>
-
-        <div class="module locked">
-          <span class="m-status soon">Segera</span>
-          <div class="m-icon" style="background:var(--sky)">04</div>
+          <div class="m-icon" style="background:var(--violet)">04</div>
           <h3>Transformer dari Dekat</h3>
-          <p>Multi-head attention, positional encoding, feed-forward, dan residual — satu lapis demi satu lapis.</p>
+          <p>Multi-head attention, positional encoding, feed-forward, dan residual, dibahas satu lapis demi satu lapis.</p>
           <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span></div>
         </div>
 
         <div class="module locked">
           <span class="m-status soon">Segera</span>
-          <div class="m-icon" style="background:var(--gold)">05</div>
-          <h3>Agent &amp; Tool Use</h3>
-          <p>Bagaimana LLM memanggil fungsi, memakai alat, dan bekerja dalam beberapa langkah.</p>
+          <div class="m-icon" style="background:var(--mint)">05</div>
+          <h3>RAG Mendalam</h3>
+          <p>Strategi chunking, memilih model embedding, reranking, dan cara mengevaluasi sistem RAG.</p>
           <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span></div>
         </div>
 
         <div class="module locked">
           <span class="m-status soon">Segera</span>
-          <div class="m-icon" style="background:var(--rose)">06</div>
-          <h3>Inferensi &amp; Efisiensi</h3>
-          <p>KV cache, kuantisasi, batching — kenapa menjalankan LLM itu mahal dan cara menghematnya.</p>
+          <div class="m-icon" style="background:var(--primary)">06</div>
+          <h3>Fine-tuning Praktik</h3>
+          <p>Menyiapkan dataset, melatih dengan LoRA/QLoRA, dan mengevaluasi hasilnya, lengkap dengan kode.</p>
           <div class="m-tags"><span class="meta-pill lvl-3">Lanjut</span></div>
         </div>
+
+        <div class="module locked">
+          <span class="m-status soon">Segera</span>
+          <div class="m-icon" style="background:var(--gold)">07</div>
+          <h3>Agent &amp; Tool Use</h3>
+          <p>Bagaimana LLM memanggil fungsi, merencanakan langkah, dan bekerja dalam beberapa putaran.</p>
+          <div class="m-tags"><span class="meta-pill lvl-2">Menengah</span></div>
+        </div>
+
+        <div class="module locked">
+          <span class="m-status soon">Segera</span>
+          <div class="m-icon" style="background:var(--rose)">08</div>
+          <h3>Inferensi &amp; Efisiensi</h3>
+          <p>KV cache, kuantisasi, dan batching. Kenapa menjalankan LLM itu mahal, dan bagaimana cara menghematnya.</p>
+          <div class="m-tags"><span class="meta-pill lvl-3">Lanjut</span></div>
+        </div>
+
       </div>
     </div>
   </section>

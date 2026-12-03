@@ -1,5 +1,5 @@
 /* =========================================================
-   LLM — Belajar Bertahap · helper bersama
+   LLM, Belajar Bertahap · helper bersama
    - sidebar aktif mengikuti scroll
    - toggle menu di layar kecil
    - helper kecil untuk visualisasi (softmax, bar chart)

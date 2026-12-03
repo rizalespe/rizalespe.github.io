@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fundamental LLM — Belajar LLM</title>
-<meta name="description" content="Fondasi Large Language Model dalam bahasa Indonesia: next-token prediction, token, embedding, attention, temperature, context window, dan tahapan training — dengan visualisasi interaktif.">
+<title>Fundamental LLM | Belajar LLM</title>
+<meta name="description" content="Fondasi Large Language Model dalam bahasa Indonesia: next-token prediction, token, embedding, attention, temperature, context window, dan tahapan training, lengkap dengan visualisasi interaktif.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -155,12 +155,12 @@
     <div class="container">
       <div class="hero-pill"><span class="tag">Modul 01</span> Fundamental LLM · ~45 menit</div>
       <h1>Bagaimana sebuah <span class="hl">LLM</span> sebenarnya bekerja?</h1>
-      <p class="lead">ChatGPT, Claude, Gemini — semuanya dibangun di atas ide yang ternyata cukup sederhana. Di modul ini kamu akan membongkarnya satu per satu, sambil memainkan visualisasi kecil di setiap bab.</p>
+      <p class="lead">ChatGPT, Claude, dan Gemini terasa canggih, tetapi semuanya bertumpu pada satu gagasan yang ternyata sederhana. Di modul ini kita akan membongkarnya pelan-pelan, bab demi bab, sambil mencoba visualisasi kecil yang bisa kamu mainkan sendiri.</p>
       <div class="outcome" style="background:var(--surface)">
         <ul>
-          <li>Menjelaskan ke teman, dengan bahasamu sendiri, <strong>apa yang dilakukan LLM</strong> saat menjawab.</li>
-          <li>Paham istilah yang sering muncul: <strong>token, embedding, attention, temperature, context window</strong>.</li>
-          <li>Tahu kenapa LLM kadang <strong>"lupa"</strong>, kadang <strong>ngarang</strong>, dan kadang jawabannya berbeda-beda.</li>
+          <li><strong>Menjelaskan</strong> dengan bahasamu sendiri apa yang terjadi saat LLM menjawab pertanyaan.</li>
+          <li><strong>Memahami</strong> istilah yang sering kamu dengar, seperti token, <em>embedding</em>, <em>attention</em>, <em>temperature</em>, dan <em>context window</em>.</li>
+          <li><strong>Mengenali</strong> penyebab LLM kadang "lupa", kadang mengarang, dan kadang menjawab berbeda untuk pertanyaan yang sama.</li>
         </ul>
       </div>
       <div class="hero-ctas"><a class="btn btn-primary" href="#bab1">Mulai Bab 1 <i data-lucide="arrow-right"></i></a></div>
@@ -172,18 +172,18 @@
     <div class="container">
       <div class="bab-header">
         <span class="bab-num">Bab 01</span>
-        <h2>LLM adalah <span class="hl">mesin tebak kata berikutnya</span></h2>
-        <p class="bab-lead">Sehebat apa pun jawabannya, sebuah LLM hanya melakukan satu hal berulang-ulang: <strong>menebak potongan teks berikutnya</strong>.</p>
+        <h2>LLM adalah <span class="hl">mesin penebak kata berikutnya</span></h2>
+        <p class="bab-lead">Sehebat apa pun jawabannya, sebuah LLM sebenarnya hanya melakukan satu hal secara berulang, yaitu <strong>menebak potongan teks berikutnya</strong>.</p>
       </div>
 
       <div class="outcome"><ul>
-        <li>Menjelaskan ide <strong>next-token prediction</strong> — inti dari semua LLM.</li>
-        <li>Memahami kenapa jawaban LLM muncul <strong>sedikit demi sedikit</strong> (bukan sekaligus).</li>
+        <li>Menjelaskan cara LLM menyusun jawaban dengan <strong>menebak potongan teks berikutnya</strong>, gagasan yang dikenal sebagai <em>next-token prediction</em>.</li>
+        <li>Memahami mengapa jawaban LLM muncul <strong>sedikit demi sedikit</strong>, bukan sekaligus.</li>
       </ul></div>
 
       <div class="prose">
-        <p><strong>LLM</strong> (Large Language Model) adalah model yang dilatih membaca teks dalam jumlah sangat besar. Dari situ ia belajar satu keterampilan: diberi sepotong teks, <strong>potongan apa yang paling mungkin muncul berikutnya?</strong></p>
-        <p>Mirip fitur saran kata di keyboard HP-mu — tapi jauh lebih pintar karena ia memperhatikan seluruh kalimat, bahkan seluruh percakapan. Untuk menulis jawaban panjang, LLM melakukan tebakan ini <strong>berulang kali</strong>: tebak satu, tempelkan ke teks, lalu tebak lagi. Cara kerja ini disebut <span class="term">autoregressive</span>.</p>
+        <p><strong>LLM</strong> (<em>Large Language Model</em>) adalah model yang dilatih dengan teks dalam jumlah sangat besar. Dari situ model mempelajari satu keterampilan: menebak <strong>lanjutan yang paling mungkin</strong> dari sepotong teks.</p>
+        <p>Cara kerjanya mirip fitur saran kata di <em>keyboard</em> ponselmu, tetapi jauh lebih pintar karena model memperhatikan seluruh kalimat, bahkan seluruh percakapan. Untuk menulis jawaban yang panjang, LLM melakukan tebakan ini <strong>berulang kali</strong>: menebak satu potongan, menempelkannya ke teks, lalu menebak lagi. Cara kerja seperti ini disebut <span class="term"><em>autoregressive</em></span>.</p>
       </div>
 
       <div class="viz" id="v1">
@@ -204,21 +204,21 @@
           <div class="bars" id="v1bars"></div>
           <div class="step-note" id="v1note">Tekan <b>Langkah berikutnya</b> untuk melihat model menebak.</div>
         </div>
-        <div class="viz-foot">Angka peluang di sini ilustrasi, bukan dari model sungguhan — tapi polanya sama.</div>
+        <div class="viz-foot">Angka peluang di sini hanya ilustrasi, tetapi polanya sama dengan yang terjadi pada model sungguhan.</div>
       </div>
 
       <div class="callout">
         <div class="lbl">Perhatikan token &lt;akhir&gt;</div>
-        <p>Model juga belajar menebak kapan harus <strong>berhenti</strong>. Ada token khusus (sering disebut <em>end-of-sequence</em>) — begitu itu terpilih, generasi selesai.</p>
+        <p>Model juga belajar menebak kapan harus <strong>berhenti</strong>. Untuk itu ada token khusus yang sering disebut <em>end-of-sequence</em>. Begitu token ini terpilih, model berhenti menulis.</p>
       </div>
 
       <div class="mission">
         <div class="mission-tag">Misi 01</div>
-        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
         <h3>Kapan model paling yakin?</h3>
-        <p>Jalankan visualisasi sampai selesai. Di langkah mana peluang kandidat teratas <strong>paling tinggi</strong>, dan di langkah mana <strong>paling tersebar</strong>? Coba jelaskan kenapa.</p>
-        <details class="hint"><summary>Petunjuk kalau mentok</summary>
-          <div class="hint-body">Setelah "buah-buahan", hampir pasti kalimat ditutup titik — pilihannya sempit. Sebaliknya setelah "membeli", ada banyak barang yang masuk akal dibeli di pasar, jadi peluangnya tersebar.</div>
+        <p>Jalankan visualisasi sampai selesai. Pada langkah mana peluang kandidat teratas <strong>paling tinggi</strong>, dan pada langkah mana peluangnya <strong>paling tersebar</strong>? Coba jelaskan alasannya.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Setelah "buah-buahan", kalimat hampir pasti ditutup dengan titik, sehingga pilihannya sempit. Sebaliknya, setelah "membeli" ada banyak barang yang wajar dibeli di pasar, sehingga peluangnya tersebar.</div>
         </details>
       </div>
     </div>
@@ -229,22 +229,22 @@
     <div class="container">
       <div class="bab-header">
         <span class="bab-num">Bab 02</span>
-        <h2>Token — <span class="hl">"huruf" versi LLM</span></h2>
-        <p class="bab-lead">LLM tidak membaca huruf, juga tidak persis membaca kata. Ia membaca <strong>token</strong>: potongan teks yang ukurannya di antara keduanya.</p>
+        <h2>Token, <span class="hl">satuan baca LLM</span></h2>
+        <p class="bab-lead">LLM tidak membaca huruf demi huruf, tetapi juga tidak persis membaca kata demi kata. Yang dibacanya adalah <strong>token</strong>, yaitu potongan teks yang ukurannya berada di antara huruf dan kata.</p>
       </div>
 
       <div class="outcome"><ul>
-        <li>Menjelaskan <strong>apa itu token</strong> dan kenapa kata panjang bisa terpecah.</li>
-        <li>Memperkirakan kenapa <strong>bahasa Indonesia sering butuh lebih banyak token</strong> daripada bahasa Inggris.</li>
+        <li>Menjelaskan <strong>apa itu token</strong> dan mengapa kata yang panjang bisa terpecah.</li>
+        <li>Memahami mengapa <strong>teks berbahasa Indonesia sering membutuhkan lebih banyak token</strong> daripada teks berbahasa Inggris.</li>
       </ul></div>
 
       <div class="prose">
-        <p>Sebelum masuk ke model, teks dipotong oleh <span class="term">tokenizer</span>. Kata yang sering muncul biasanya jadi satu token utuh. Kata yang jarang atau panjang dipecah jadi beberapa potongan — misalnya imbuhan dan kata dasarnya.</p>
-        <p>Setiap token lalu diganti dengan sebuah <strong>nomor ID</strong>. Jadi, bagi model, kalimatmu sebenarnya adalah deretan angka. Token juga jadi "satuan hitung": batas panjang input dan biaya API dihitung per token.</p>
+        <p>Sebelum masuk ke model, teks dipotong-potong oleh <span class="term"><em>tokenizer</em></span>. Kata yang sering muncul biasanya menjadi satu token utuh, sedangkan kata yang jarang atau panjang dipecah menjadi beberapa potongan, misalnya imbuhan dan kata dasarnya.</p>
+        <p>Setiap token kemudian diganti dengan sebuah <strong>nomor ID</strong>. Jadi, bagi model, kalimatmu sebenarnya hanyalah deretan angka. Token juga menjadi satuan hitung: batas panjang masukan dan biaya penggunaan API dihitung per token.</p>
       </div>
 
       <div class="viz" id="v2">
-        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Tokenizer mainan — ketik apa saja</span></div>
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Coba ketik apa saja di <em>tokenizer</em> sederhana ini</span></div>
         <div class="viz-body">
           <textarea id="v2in" rows="3">Mahasiswa itu sedang mempelajari kecerdasan buatan di perpustakaan.</textarea>
           <div class="presets">
@@ -263,21 +263,21 @@
             <div class="stat"><div class="k">Token / kata</div><div class="v" id="v2r">0</div></div>
           </div>
         </div>
-        <div class="viz-foot">Ini tokenizer sederhana buatan sendiri (memotong imbuhan &amp; kata panjang) untuk ilustrasi. Tokenizer asli seperti BPE belajar potongannya dari data, tapi idenya mirip. Titik abu-abu (·) menandai spasi yang ikut menempel di token.</div>
+        <div class="viz-foot"><em>Tokenizer</em> ini sengaja dibuat sederhana untuk ilustrasi, dan hanya memotong imbuhan serta kata yang panjang. <em>Tokenizer</em> sungguhan, seperti BPE, mempelajari potongannya dari data, tetapi gagasannya mirip. Titik abu-abu (·) menandai spasi yang ikut menempel pada token.</div>
       </div>
 
       <div class="callout">
-        <div class="lbl">Kenapa ini penting?</div>
-        <p>Karena tokenizer kebanyakan dilatih dengan data berbahasa Inggris, kata bahasa Indonesia lebih sering terpecah. Akibatnya teks Indonesia <strong>memakan lebih banyak token</strong> — lebih mahal dan lebih cepat memenuhi batas panjang. Ini juga sebabnya LLM kadang kesulitan menghitung huruf dalam sebuah kata: ia tidak "melihat" hurufnya satu per satu.</p>
+        <div class="lbl">Mengapa ini penting?</div>
+        <p>Kebanyakan <em>tokenizer</em> dibangun dari data yang didominasi bahasa Inggris, sehingga kata dalam bahasa Indonesia lebih sering terpecah. Akibatnya, teks berbahasa Indonesia <strong>memakan lebih banyak token</strong>: biayanya lebih mahal dan batas panjangnya lebih cepat tercapai. Hal ini juga menjelaskan mengapa LLM kadang kesulitan menghitung jumlah huruf dalam sebuah kata. Model tidak melihat huruf satu per satu, melainkan potongan-potongan token.</p>
       </div>
 
       <div class="mission">
         <div class="mission-tag">Misi 02</div>
-        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
         <h3>Adu hemat token</h3>
-        <p>Bandingkan tombol <strong>Indonesia</strong> dan <strong>Inggris</strong>. Mana yang butuh token lebih banyak? Lalu ketik <strong>nama lengkapmu</strong> dan lihat jadi berapa token.</p>
-        <details class="hint"><summary>Petunjuk kalau mentok</summary>
-          <div class="hint-body">Perhatikan kolom "Token / kata". Kata berimbuhan seperti <em>mempelajari</em> terpecah jadi <em>mem + pelajar + i</em>, sedangkan kata Inggris umum seperti <em>learning</em> sering cukup satu token.</div>
+        <p>Bandingkan hasil tombol <strong>Indonesia</strong> dan <strong>Inggris</strong>. Kalimat mana yang membutuhkan token lebih banyak? Setelah itu, ketik <strong>nama lengkapmu</strong> dan lihat menjadi berapa token.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Perhatikan kolom "Token / kata". Kata berimbuhan seperti "mempelajari" terpecah menjadi mem, pelajar, dan i, sedangkan kata bahasa Inggris yang umum seperti <em>learning</em> sering cukup satu token.</div>
         </details>
       </div>
     </div>
@@ -288,18 +288,18 @@
     <div class="container">
       <div class="bab-header">
         <span class="bab-num">Bab 03</span>
-        <h2>Embedding — <span class="hl">makna sebagai koordinat</span></h2>
-        <p class="bab-lead">Nomor ID token tidak punya makna. Agar bisa "berpikir", model mengubah setiap token menjadi <strong>deretan angka (vektor)</strong> yang menyimpan maknanya.</p>
+        <h2><em>Embedding</em>: <span class="hl">makna dalam bentuk angka</span></h2>
+        <p class="bab-lead">Nomor ID token tidak mengandung makna apa pun. Agar bisa "berpikir", model mengubah setiap token menjadi <strong>deretan angka (vektor)</strong> yang menyimpan maknanya. Deretan angka inilah yang disebut <em>embedding</em>.</p>
       </div>
 
       <div class="outcome"><ul>
-        <li>Menjelaskan <strong>embedding</strong> sebagai posisi kata dalam "ruang makna".</li>
-        <li>Memahami kenapa kata yang <strong>maknanya mirip letaknya berdekatan</strong> — dan bagaimana arah pun punya arti.</li>
+        <li>Menjelaskan <strong><em>embedding</em></strong> sebagai posisi kata dalam sebuah "ruang makna".</li>
+        <li>Memahami mengapa kata yang <strong>maknanya mirip letaknya berdekatan</strong>, dan mengapa arah di ruang itu juga punya arti.</li>
       </ul></div>
 
       <div class="prose">
-        <p>Bayangkan sebuah peta. Setiap kata punya koordinat. Selama training, model menggeser-geser koordinat ini sehingga kata yang dipakai dalam konteks mirip (<em>kucing</em> dan <em>anjing</em>) berakhir <strong>berdekatan</strong>.</p>
-        <p>Model sungguhan memakai ratusan sampai ribuan dimensi, bukan 2. Tapi idenya bisa dilihat di peta 2D di bawah. Klik sebuah kata untuk melihat tetangga terdekatnya.</p>
+        <p>Bayangkan sebuah peta yang memberi setiap kata sebuah koordinat. Selama <em>training</em>, model terus menggeser koordinat ini sehingga kata yang sering muncul dalam konteks serupa, seperti "kucing" dan "anjing", akhirnya <strong>letaknya berdekatan</strong>.</p>
+        <p>Model sungguhan memakai ratusan hingga ribuan dimensi, bukan hanya dua. Meski begitu, gagasannya tetap bisa dilihat pada peta dua dimensi di bawah ini. Klik sebuah kata untuk melihat tetangga terdekatnya.</p>
       </div>
 
       <div class="viz" id="v3">
@@ -312,21 +312,21 @@
           <div class="emb-wrap"><svg class="emb-svg" id="v3svg" viewBox="0 0 600 400" role="img" aria-label="Peta embedding kata dalam dua dimensi"></svg></div>
           <div class="emb-info" id="v3info">Klik salah satu titik kata.</div>
         </div>
-        <div class="viz-foot">Posisi kata disusun manual untuk ilustrasi; embedding asli dipelajari model dari data.</div>
+        <div class="viz-foot">Posisi kata disusun manual untuk ilustrasi. <em>Embedding</em> sungguhan dipelajari model dari data.</div>
       </div>
 
       <div class="callout">
         <div class="lbl">Arah juga bermakna</div>
-        <p>Selisih posisi <em>pria → wanita</em> kira-kira sama dengan <em>raja → ratu</em>. Artinya ruang embedding menyimpan konsep seperti "gender" sebagai sebuah <strong>arah</strong>. Embedding juga yang dipakai di pencarian semantik dan RAG (dibahas di modul berikutnya).</p>
+        <p>Jarak dan arah dari "pria" ke "wanita" kira-kira sama dengan dari "raja" ke "ratu". Artinya, ruang <em>embedding</em> menyimpan konsep seperti gender sebagai sebuah <strong>arah</strong>. <em>Embedding</em> juga menjadi dasar pencarian semantik dan RAG, yang dibahas di <a href="../adaptasi/#bab3">Modul 02</a>.</p>
       </div>
 
       <div class="mission">
         <div class="mission-tag">Misi 03</div>
-        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
         <h3>Di mana tempat "gajah"?</h3>
-        <p>Klik <strong>durian</strong> dan <strong>motor</strong>, amati tetangganya. Lalu bayangkan kata <strong>gajah</strong> dan <strong>pesawat</strong> ditambahkan ke peta — kira-kira akan diletakkan di dekat kelompok mana?</p>
-        <details class="hint"><summary>Petunjuk kalau mentok</summary>
-          <div class="hint-body">"Gajah" sering muncul di kalimat yang sama seperti hewan lain (makan, hutan, kebun binatang) → dekat kelompok hewan. "Pesawat" muncul bersama kata perjalanan → dekat kelompok kendaraan.</div>
+        <p>Klik <strong>durian</strong> dan <strong>motor</strong>, lalu amati tetangganya. Setelah itu, bayangkan kata <strong>gajah</strong> dan <strong>pesawat</strong> ditambahkan ke peta. Kira-kira keduanya akan diletakkan di dekat kelompok mana?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">"Gajah" sering muncul dalam kalimat yang mirip dengan kalimat tentang hewan lain (makan, hutan, kebun binatang), sehingga letaknya dekat kelompok hewan. "Pesawat" sering muncul bersama kata-kata tentang perjalanan, sehingga letaknya dekat kelompok kendaraan.</div>
         </details>
       </div>
     </div>
@@ -337,22 +337,22 @@
     <div class="container">
       <div class="bab-header">
         <span class="bab-num">Bab 04</span>
-        <h2>Attention — <span class="hl">kata saling melirik</span></h2>
-        <p class="bab-lead">Kata "ia" bisa berarti siapa saja. Model memahaminya dengan <strong>memperhatikan kata-kata lain</strong> di kalimat. Mekanisme ini disebut <strong>attention</strong>, jantung dari arsitektur <em>Transformer</em>.</p>
+        <h2><em>Attention</em>: <span class="hl">kata saling melirik</span></h2>
+        <p class="bab-lead">Kata "ia" bisa merujuk pada siapa saja. Model memahaminya dengan <strong>memperhatikan kata-kata lain</strong> dalam kalimat. Mekanisme inilah yang disebut <em>attention</em>, jantung dari arsitektur Transformer.</p>
       </div>
 
       <div class="outcome"><ul>
-        <li>Menjelaskan <strong>attention</strong> sebagai cara setiap token mengambil informasi dari token lain.</li>
-        <li>Memahami bahwa di LLM, setiap token <strong>hanya bisa melihat ke belakang</strong> (ke token sebelumnya).</li>
+        <li>Menjelaskan <strong><em>attention</em></strong> sebagai cara setiap token mengambil informasi dari token lain.</li>
+        <li>Memahami bahwa dalam LLM, setiap token <strong>hanya bisa melihat ke belakang</strong>, yaitu ke token-token sebelumnya.</li>
       </ul></div>
 
       <div class="prose">
-        <p>Setelah jadi embedding, setiap token "bertanya" ke token-token sebelumnya: <em>siapa yang relevan buatku?</em> Token yang relevan mendapat <strong>bobot</strong> besar, dan informasinya dicampurkan ke token tersebut. Dengan begitu, makna "ia" diperkaya oleh kata yang dirujuknya.</p>
-        <p>Di LLM jenis GPT, token hanya boleh melirik ke <strong>kiri</strong> — ke token yang sudah ada. Wajar, karena saat menebak kata berikutnya, masa depan memang belum ditulis.</p>
+        <p>Setelah menjadi <em>embedding</em>, setiap token seolah bertanya kepada token-token sebelumnya, "Siapa yang penting untukku?" Token yang relevan mendapat <strong>porsi perhatian</strong> lebih besar, lalu informasinya ikut membentuk makna token yang sedang dibaca. Dengan cara ini, makna kata "ia" diperkaya oleh kata yang dirujuknya.</p>
+        <p>Pada LLM sejenis GPT, token hanya boleh melirik ke <strong>kiri</strong>, yaitu ke token yang sudah ada. Hal ini wajar, karena saat menebak kata berikutnya, kata-kata sesudahnya memang belum ditulis.</p>
       </div>
 
       <div class="viz" id="v4">
-        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Klik sebuah kata untuk melihat ke mana ia "melirik"</span></div>
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Klik sebuah kata untuk melihat ke mana perhatiannya tertuju</span></div>
         <div class="viz-body">
           <div class="controls">
             <div class="seg" id="v4seg">
@@ -366,21 +366,21 @@
           </div></div>
           <div class="step-note" id="v4note"></div>
         </div>
-        <div class="viz-foot">Tinggi batang ungu = bobot attention. Bobot di sini disusun manual untuk ilustrasi. Model asli punya banyak "kepala" attention di banyak lapisan, masing-masing melirik dengan pola berbeda.</div>
+        <div class="viz-foot">Tinggi batang ungu menunjukkan porsi perhatian. Angkanya disusun manual untuk ilustrasi. Model sungguhan memiliki banyak "kepala" <em>attention</em> di banyak lapisan, dan masing-masing melirik dengan pola yang berbeda.</div>
       </div>
 
       <div class="callout">
-        <div class="lbl">Insight menarik</div>
-        <p>Saat model membaca "ia", ia <strong>belum tahu</strong> apakah yang dimaksud kucing atau jalan — perhatiannya terbagi. Kepastian baru muncul saat kata <em>lelah</em> atau <em>ramai</em> datang dan melirik balik ke kata yang cocok.</p>
+        <div class="lbl">Yang menarik</div>
+        <p>Saat membaca kata "ia", model <strong>belum tahu</strong> apakah yang dimaksud adalah kucing atau jalan, sehingga perhatiannya terbagi. Kepastian baru muncul ketika kata "lelah" atau "ramai" datang dan melirik balik ke kata yang cocok.</p>
       </div>
 
       <div class="mission">
         <div class="mission-tag">Misi 04</div>
-        <div class="mission-meta"><span class="meta-pill lvl-2">Level 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
         <h3>Detektif rujukan</h3>
-        <p>Pilih kalimat <strong>lelah</strong>, klik kata terakhir. Lalu ganti ke <strong>ramai</strong> dan klik lagi. Kata apa yang paling dilirik di masing-masing kalimat? Kenapa kata "ia" sendiri tidak berubah?</p>
-        <details class="hint"><summary>Petunjuk kalau mentok</summary>
-          <div class="hint-body">"Lelah" cocok untuk makhluk hidup → melirik <em>Kucing</em>. "Ramai" cocok untuk tempat → melirik <em>jalan</em>. Token "ia" tidak berubah karena ia tidak bisa melihat kata sesudahnya (hanya melihat ke kiri).</div>
+        <p>Pilih kalimat <strong>lelah</strong>, lalu klik kata terakhirnya. Setelah itu, ganti ke kalimat <strong>ramai</strong> dan klik lagi. Kata apa yang paling banyak dilirik pada masing-masing kalimat? Mengapa porsi perhatian pada kata "ia" sendiri tidak berubah?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">"Lelah" cocok untuk makhluk hidup, sehingga perhatiannya tertuju ke "Kucing". "Ramai" cocok untuk tempat, sehingga perhatiannya tertuju ke "jalan". Kata "ia" tidak berubah karena token ini tidak bisa melihat kata-kata sesudahnya.</div>
         </details>
       </div>
     </div>
@@ -391,25 +391,25 @@
     <div class="container">
       <div class="bab-header">
         <span class="bab-num">Bab 05</span>
-        <h2>Temperature — <span class="hl">tombol kreativitas</span></h2>
-        <p class="bab-lead">Model menghasilkan <strong>peluang</strong> untuk setiap kandidat token. Token mana yang akhirnya dipilih? Di sinilah <strong>sampling</strong> dan <strong>temperature</strong> berperan.</p>
+        <h2><em>Temperature</em>: <span class="hl">tombol kreativitas</span> model</h2>
+        <p class="bab-lead">Untuk setiap kandidat token, model menghasilkan sebuah <strong>peluang</strong>. Lalu, token mana yang akhirnya dipilih? Di sinilah <em>sampling</em> dan <em>temperature</em> berperan.</p>
       </div>
 
       <div class="outcome"><ul>
-        <li>Menjelaskan kenapa pertanyaan yang sama bisa menghasilkan <strong>jawaban berbeda</strong>.</li>
-        <li>Tahu efek <strong>temperature</strong> dan <strong>top-k</strong>, dan kapan sebaiknya rendah atau tinggi.</li>
+        <li>Menjelaskan mengapa pertanyaan yang sama bisa menghasilkan <strong>jawaban yang berbeda</strong>.</li>
+        <li>Memahami pengaruh <strong><em>temperature</em></strong> dan <strong><em>top-k</em></strong>, serta kapan nilainya sebaiknya rendah atau tinggi.</li>
       </ul></div>
 
       <div class="prose">
-        <p>Model tidak selalu mengambil kandidat teratas. Biasanya ia <strong>mengundi</strong> sesuai peluangnya — seperti melempar dadu yang sisi-sisinya tidak sama besar. Dua pengaturan populer:</p>
+        <p>Model tidak selalu mengambil kandidat teratas. Biasanya model <strong>mengundi</strong> kandidat sesuai peluangnya, seperti melempar dadu yang sisi-sisinya tidak sama besar. Proses mengundi ini disebut <em>sampling</em>, dan ada dua pengaturan yang paling sering dipakai:</p>
         <ul>
-          <li><span class="term">temperature</span> — rendah (≈0) membuat yang teratas makin dominan: jawaban stabil dan konsisten. Tinggi (&gt;1) membuat peluang makin rata: jawaban lebih variatif, tapi juga lebih berisiko ngawur.</li>
-          <li><span class="term">top-k</span> — hanya <em>k</em> kandidat teratas yang boleh diundi; sisanya dibuang.</li>
+          <li><span class="term"><em>Temperature</em></span>. Jika nilainya rendah (mendekati 0), kandidat teratas makin mendominasi sehingga jawaban menjadi stabil dan konsisten. Jika nilainya tinggi (di atas 1), peluang antarkandidat makin merata sehingga jawaban lebih bervariasi, tetapi juga lebih berisiko melantur.</li>
+          <li><span class="term"><em>Top-k</em></span>. Hanya <em>k</em> kandidat teratas yang ikut diundi, sedangkan sisanya dibuang.</li>
         </ul>
       </div>
 
       <div class="viz" id="v5">
-        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Geser slider, lalu ambil sampel</span></div>
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Geser pengaturannya, lalu ambil sampel</span></div>
         <div class="viz-body">
           <div class="controls">
             <label>Temperature <input type="range" id="v5temp" min="0.05" max="2" step="0.05" value="1"><span class="val" id="v5tv">1.00</span></label>
@@ -424,21 +424,21 @@
           <div class="samp-out"><span class="ctx">Hari ini cuacanya sangat</span> <b id="v5last" style="color:var(--primary-deep)">…</b></div>
           <div class="samp-chips" id="v5chips"></div>
         </div>
-        <div class="viz-foot">Rumus yang dipakai: peluang = softmax(logit / temperature). Logit kandidat diisi manual untuk ilustrasi.</div>
+        <div class="viz-foot">Rumus yang dipakai: peluang = softmax(logit / <em>temperature</em>). Nilai logit tiap kandidat diisi manual untuk ilustrasi.</div>
       </div>
 
       <div class="callout">
-        <div class="lbl">Ini juga menjelaskan "halusinasi"</div>
-        <p>Model memilih token yang <strong>terdengar masuk akal</strong>, bukan yang sudah dicek kebenarannya. Kalau ia tidak tahu jawabannya, ia tetap akan menghasilkan sesuatu yang terdengar meyakinkan. Karena itu, untuk fakta penting, selalu verifikasi.</p>
+        <div class="lbl">Dari sini muncul "halusinasi"</div>
+        <p>Model memilih token yang <strong>terdengar masuk akal</strong>, bukan token yang sudah diperiksa kebenarannya. Ketika tidak tahu jawabannya, model tetap akan menghasilkan sesuatu yang terdengar meyakinkan. Karena itu, selalu periksa kembali fakta-fakta yang penting.</p>
       </div>
 
       <div class="mission">
         <div class="mission-tag">Misi 05</div>
-        <div class="mission-meta"><span class="meta-pill lvl-1">Level 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
-        <h3>Si kaku vs si nyeleneh</h3>
-        <p>Set temperature ke <strong>0.1</strong>, ambil 20 sampel. Lalu set ke <strong>1.8</strong> dan ambil 20 sampel lagi. Berapa kali muncul kata aneh seperti <em>pedas</em> atau <em>biru</em>? Kalau kamu membuat chatbot untuk menjawab soal matematika, temperature mana yang kamu pilih?</p>
-        <details class="hint"><summary>Petunjuk kalau mentok</summary>
-          <div class="hint-body">Tugas yang punya satu jawaban benar (matematika, ekstraksi data) cocok dengan temperature rendah. Tugas kreatif (puisi, ide nama) cocok dengan temperature lebih tinggi. Bonus: set top-k ke 1 — ini sama dengan selalu memilih yang teratas (<em>greedy</em>).</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Si kaku dan si <em>nyeleneh</em></h3>
+        <p>Atur <em>temperature</em> ke <strong>0,1</strong>, lalu ambil 20 sampel. Setelah itu, atur ke <strong>1,8</strong> dan ambil 20 sampel lagi. Berapa kali kata yang janggal, seperti "pedas" atau "biru", muncul? Jika kamu membuat <em>chatbot</em> untuk menjawab soal matematika, <em>temperature</em> mana yang akan kamu pilih?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Tugas yang hanya punya satu jawaban benar (matematika, ekstraksi data) cocok dengan <em>temperature</em> rendah. Tugas kreatif (puisi, ide nama) cocok dengan <em>temperature</em> yang lebih tinggi. Bonus: atur <em>top-k</em> ke 1. Hasilnya sama dengan selalu memilih kandidat teratas, cara yang disebut <em>greedy</em>.</div>
         </details>
       </div>
     </div>
@@ -449,39 +449,39 @@
     <div class="container">
       <div class="bab-header">
         <span class="bab-num">Bab 06</span>
-        <h2>Context window — <span class="hl">memori jangka pendek</span></h2>
-        <p class="bab-lead">LLM tidak punya ingatan di antara pesan. Setiap kali menjawab, ia membaca ulang percakapan — tapi hanya sebanyak yang muat di <strong>context window</strong>.</p>
+        <h2><em>Context window</em>: <span class="hl">ingatan jangka pendek</span> LLM</h2>
+        <p class="bab-lead">LLM tidak menyimpan ingatan dari satu pesan ke pesan berikutnya. Setiap kali menjawab, model membaca ulang percakapan dari awal, tetapi hanya sebanyak yang muat di dalam <strong><em>context window</em></strong>.</p>
       </div>
 
       <div class="outcome"><ul>
-        <li>Menjelaskan apa itu <strong>context window</strong> dan kenapa diukur dalam token.</li>
-        <li>Memahami kenapa chatbot bisa <strong>"lupa"</strong> hal yang kamu katakan di awal percakapan panjang.</li>
+        <li>Menjelaskan apa itu <strong><em>context window</em></strong> dan mengapa ukurannya dihitung dalam token.</li>
+        <li>Memahami mengapa <em>chatbot</em> bisa <strong>"lupa"</strong> pada hal yang kamu sampaikan di awal percakapan yang panjang.</li>
       </ul></div>
 
       <div class="prose">
-        <p>Setiap model punya batas maksimal token yang bisa dibaca sekaligus — dari ribuan sampai ratusan ribu token, bahkan lebih. Seluruh percakapan (pesanmu + jawaban model) dikirim ulang setiap giliran. Kalau percakapan melebihi batas, bagian paling lama biasanya <strong>dipotong</strong>, dan model tidak bisa lagi melihatnya.</p>
+        <p>Setiap model punya batas jumlah token yang bisa dibaca sekaligus, mulai dari ribuan hingga ratusan ribu token, bahkan lebih. Seluruh percakapan, baik pesanmu maupun jawaban model, dikirim ulang pada setiap giliran. Jika panjangnya melebihi batas, bagian yang paling lama biasanya <strong>dipotong</strong> sehingga model tidak bisa lagi melihatnya.</p>
       </div>
 
       <div class="viz" id="v6">
-        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Persempit jendelanya — kapan model lupa namamu?</span></div>
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Persempit jendelanya. Kapan model mulai lupa namamu?</span></div>
         <div class="viz-body">
           <div class="controls">
-            <label>Ukuran context window <input type="range" id="v6w" min="10" max="150" step="1"><span class="val" id="v6wv"></span> token</label>
+            <label>Ukuran <em>context window</em> <input type="range" id="v6w" min="10" max="150" step="1"><span class="val" id="v6wv"></span> token</label>
           </div>
           <div class="strip" id="v6strip" aria-hidden="true"></div>
-          <div style="font-size:12.5px;color:var(--text-3)">Satu kotak = satu token · <span style="color:var(--primary)">■</span> pesanmu · <span style="color:var(--violet)">■</span> jawaban model · <span style="color:var(--border-strong)">■</span> terpotong</div>
+          <div style="font-size:12.5px;color:var(--text-3)">Satu kotak mewakili satu token · <span style="color:var(--primary)">■</span> pesanmu · <span style="color:var(--violet)">■</span> jawaban model · <span style="color:var(--border-strong)">■</span> terpotong</div>
           <div class="chat" id="v6chat"></div>
         </div>
-        <div class="viz-foot">Jumlah token dihitung dengan tokenizer mainan dari Bab 2. Context window model sungguhan jauh lebih besar, tapi prinsipnya sama.</div>
+        <div class="viz-foot">Jumlah token dihitung dengan <em>tokenizer</em> sederhana dari Bab 2. <em>Context window</em> model sungguhan jauh lebih besar, tetapi prinsipnya sama.</div>
       </div>
 
       <div class="mission">
         <div class="mission-tag">Misi 06</div>
-        <div class="mission-meta"><span class="meta-pill lvl-2">Level 2 · Sedang</span><span class="meta-pill">~3 menit</span></div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~3 menit</span></div>
         <h3>Batas ingatan</h3>
-        <p>Cari ukuran jendela <strong>terkecil</strong> yang masih membuat model ingat namamu. Lalu pikirkan: kalau kamu membuat chatbot untuk percakapan sangat panjang, trik apa yang bisa dipakai supaya informasi penting tidak hilang?</p>
-        <details class="hint"><summary>Petunjuk kalau mentok</summary>
-          <div class="hint-body">Beberapa trik yang dipakai di dunia nyata: meringkas percakapan lama lalu menyisipkan ringkasannya, menyimpan fakta penting (seperti nama) di <em>system prompt</em>, atau menyimpan riwayat di database lalu mengambil bagian yang relevan saja (ide dasar RAG).</div>
+        <p>Cari ukuran jendela <strong>terkecil</strong> yang masih membuat model ingat namamu. Lalu pikirkan: jika kamu membuat <em>chatbot</em> untuk percakapan yang sangat panjang, cara apa yang bisa dipakai agar informasi penting tidak hilang?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Beberapa cara yang dipakai di dunia nyata: meringkas percakapan lama lalu menyisipkan ringkasannya, menyimpan fakta penting (seperti nama) di <em>system prompt</em>, atau menyimpan riwayat di basis data lalu mengambil bagian yang relevan saja. Cara terakhir ini adalah gagasan dasar RAG.</div>
         </details>
       </div>
     </div>
@@ -493,25 +493,25 @@
       <div class="bab-header">
         <span class="bab-num">Bab 07</span>
         <h2>Dari model mentah <span class="hl">menjadi asisten</span></h2>
-        <p class="bab-lead">Model yang hanya pandai menebak kata belum tentu pandai <strong>menjawab</strong>. Ada beberapa tahap training sampai ia bisa diajak mengobrol.</p>
+        <p class="bab-lead">Model yang pandai menebak kata belum tentu pandai <strong>menjawab pertanyaan</strong>. Ada beberapa tahap <em>training</em> yang harus dilalui sampai model bisa diajak bercakap-cakap.</p>
       </div>
 
       <div class="outcome"><ul>
-        <li>Menyebutkan <strong>tiga tahap</strong> utama: pretraining, instruction tuning, dan preference tuning.</li>
-        <li>Menjelaskan perbedaan <strong>base model</strong> dan <strong>model asisten</strong> (chat model).</li>
+        <li>Menyebutkan <strong>tiga tahap utama</strong> <em>training</em>: <em>pretraining</em>, <em>instruction tuning</em>, dan <em>preference tuning</em>.</li>
+        <li>Menjelaskan perbedaan <strong><em>base model</em></strong> dan <strong>model asisten</strong> (<em>chat model</em>).</li>
       </ul></div>
 
       <div class="prose">
-        <p>Training pada dasarnya mengulang satu siklus jutaan kali: model menebak token berikutnya, tebakannya dibandingkan dengan jawaban asli, lalu <strong>parameter</strong> (bobot) model sedikit disesuaikan agar tebakan berikutnya lebih baik. Yang membedakan tiap tahap adalah <strong>data apa</strong> yang dipakai.</p>
+        <p>Pada dasarnya, <em>training</em> adalah satu siklus yang diulang jutaan kali: model menebak token berikutnya, tebakannya dibandingkan dengan jawaban yang benar, lalu <strong>bobot</strong> (parameter) model disesuaikan sedikit agar tebakan berikutnya lebih baik. Yang membedakan setiap tahap adalah <strong>data</strong> yang dipakai.</p>
       </div>
 
       <div class="viz" id="v7">
         <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Pertanyaan sama, tiga tahap berbeda</span></div>
         <div class="viz-body">
           <div class="stages" id="v7stages">
-            <button class="stage on" data-i="0"><small>Tahap 1</small><b>Pretraining</b></button>
-            <button class="stage" data-i="1"><small>Tahap 2</small><b>Instruction tuning</b></button>
-            <button class="stage" data-i="2"><small>Tahap 3</small><b>Preference tuning</b></button>
+            <button class="stage on" data-i="0"><small>Tahap 1</small><b><em>Pretraining</em></b></button>
+            <button class="stage" data-i="1"><small>Tahap 2</small><b><em>Instruction tuning</em></b></button>
+            <button class="stage" data-i="2"><small>Tahap 3</small><b><em>Preference tuning</em></b></button>
           </div>
           <div class="stage-detail">
             <div class="panel"><div class="k">Belajar dari</div><div id="v7data"></div></div>
@@ -522,17 +522,17 @@
       </div>
 
       <div class="callout">
-        <div class="lbl">Base model bukan model "rusak"</div>
-        <p>Base model hanya meneruskan teks seperti dokumen di internet — makanya pertanyaan dilanjutkan dengan pertanyaan lain, seperti di lembar soal. Tahap berikutnya mengajarinya <strong>format percakapan</strong> dan <strong>preferensi manusia</strong>: membantu, jujur, dan aman.</p>
+        <div class="lbl"><em>Base model</em> bukan model yang "rusak"</div>
+        <p><em>Base model</em> hanya meneruskan teks, seperti melanjutkan dokumen di internet. Itulah sebabnya pertanyaan malah dilanjutkan dengan pertanyaan lain, seperti pada lembar soal. Tahap-tahap berikutnya mengajarkan <strong>format percakapan</strong> dan <strong>preferensi manusia</strong>, yaitu menjawab dengan cara yang membantu, jujur, dan aman.</p>
       </div>
 
       <div class="mission">
         <div class="mission-tag">Misi 07</div>
-        <div class="mission-meta"><span class="meta-pill lvl-2">Level 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
         <h3>Jelaskan ke temanmu</h3>
-        <p>Tanpa melihat halaman ini, tulis 3–5 kalimat yang menjelaskan <strong>apa yang terjadi saat kamu mengirim pesan ke chatbot</strong>, dari teks diketik sampai jawabannya muncul. Gunakan minimal 4 istilah: token, embedding, attention, temperature, context window.</p>
+        <p>Tanpa melihat halaman ini, tulis 3–5 kalimat yang menjelaskan <strong>apa yang terjadi saat kamu mengirim pesan ke <em>chatbot</em></strong>, mulai dari teks diketik sampai jawabannya muncul. Gunakan minimal empat istilah berikut: token, <em>embedding</em>, <em>attention</em>, <em>temperature</em>, dan <em>context window</em>.</p>
         <details class="hint"><summary>Contoh jawaban</summary>
-          <div class="hint-body">"Pesanku dan riwayat obrolan (selama muat di context window) dipotong jadi token. Tiap token diubah jadi embedding, lalu lewat banyak lapisan attention supaya tiap token paham konteksnya. Di ujung, model menghitung peluang token berikutnya, memilih satu sesuai temperature, menempelkannya, dan mengulang sampai muncul token akhir."</div>
+          <div class="hint-body">"Pesanku dan riwayat percakapan, selama masih muat di <em>context window</em>, dipotong menjadi token. Setiap token diubah menjadi <em>embedding</em>, lalu melewati banyak lapisan <em>attention</em> agar setiap token memahami konteksnya. Di akhir, model menghitung peluang token berikutnya, memilih satu token sesuai <em>temperature</em>, menempelkannya, lalu mengulangi proses itu sampai muncul token akhir."</div>
         </details>
       </div>
     </div>
@@ -542,19 +542,19 @@
   <section class="bab" id="rangkuman">
     <div class="container">
       <span class="bab-num">Rangkuman</span>
-      <h2>Satu gambar utuh</h2>
-      <p class="bab-lead">Teks → <strong>token</strong> → <strong>embedding</strong> → lapisan <strong>attention</strong> (berkali-kali) → <strong>peluang</strong> token berikutnya → <strong>sampling</strong> → tempel, ulangi. Semua dibatasi <strong>context window</strong>, dan perilakunya dibentuk oleh <strong>tahapan training</strong>.</p>
+      <h2>Gambaran besarnya</h2>
+      <p class="bab-lead">Teks dipotong menjadi <strong>token</strong>, lalu diubah menjadi <strong><em>embedding</em></strong> dan diolah oleh banyak lapisan <strong><em>attention</em></strong>. Model kemudian menghitung <strong>peluang</strong> token berikutnya, memilih satu lewat <strong><em>sampling</em></strong>, menempelkannya, dan mengulang proses itu. Semuanya dibatasi oleh <strong><em>context window</em></strong>, sedangkan perilaku model dibentuk oleh <strong>tahap-tahap <em>training</em></strong>.</p>
       <div class="recap">
-        <div><b>Next-token prediction</b>LLM menebak potongan berikutnya, berulang-ulang.</div>
-        <div><b>Token</b>Satuan baca model; kata panjang bisa terpecah.</div>
-        <div><b>Embedding</b>Makna disimpan sebagai posisi dalam ruang vektor.</div>
-        <div><b>Attention</b>Tiap token mengambil konteks dari token sebelumnya.</div>
-        <div><b>Temperature</b>Mengatur seberapa "berani" model memilih kandidat.</div>
-        <div><b>Context window</b>Batas teks yang bisa dilihat sekaligus.</div>
+        <div><b><em>Next-token prediction</em></b>LLM menebak potongan teks berikutnya secara berulang.</div>
+        <div><b>Token</b>Satuan baca model. Kata yang panjang bisa terpecah menjadi beberapa token.</div>
+        <div><b><em>Embedding</em></b>Makna disimpan sebagai posisi dalam ruang vektor.</div>
+        <div><b><em>Attention</em></b>Setiap token mengambil konteks dari token-token sebelumnya.</div>
+        <div><b><em>Temperature</em></b>Mengatur seberapa "berani" model memilih kandidat.</div>
+        <div><b><em>Context window</em></b>Batas panjang teks yang bisa dilihat model sekaligus.</div>
       </div>
       <div style="margin-top:36px" class="pager">
         <a href="../"><small>Kembali</small><strong><i data-lucide="arrow-left"></i> Daftar modul</strong></a>
-        <a href="../" style="text-align:right"><small>Berikutnya (segera)</small><strong>Prompting yang Efektif <i data-lucide="arrow-right"></i></strong></a>
+        <a href="../adaptasi/" style="text-align:right"><small>Berikutnya</small><strong>Memakai &amp; Menyesuaikan LLM <i data-lucide="arrow-right"></i></strong></a>
       </div>
     </div>
   </section>
@@ -569,23 +569,23 @@
 <script src="../assets/llm.js"></script>
 <script>
 /* =====================================================
-   BAB 1 — Generasi autoregressive
+   BAB 1: Generasi autoregressive
    ===================================================== */
 (function () {
   const PROMPT = 'Saya pergi ke pasar untuk membeli';
   const STEPS = [
     { c: [[' sayur', .34], [' ikan', .22], [' buah', .18], [' beras', .12], [' baju', .08], [' mobil', .01]], pick: 0,
-      note: 'Banyak barang masuk akal dibeli di pasar, jadi peluangnya <b>tersebar</b>. "mobil" kecil sekali — jarang orang membeli mobil di pasar.' },
+      note: 'Ada banyak barang yang wajar dibeli di pasar, sehingga peluangnya <b>tersebar</b>. Peluang "mobil" sangat kecil karena jarang ada orang membeli mobil di pasar.' },
     { c: [[' dan', .41], ['.', .25], [' segar', .20], [' untuk', .09], [' yang', .05]], pick: 0,
-      note: 'Model sekarang melihat "…membeli sayur". Kata sambung <b>dan</b> paling mungkin.' },
+      note: 'Sekarang model melihat "…membeli sayur". Kata sambung <b>dan</b> menjadi kandidat yang paling mungkin.' },
     { c: [[' buah', .38], [' ikan', .27], [' bumbu', .17], [' daging', .12], [' telur', .06]], pick: 0,
-      note: 'Setelah "sayur dan", kandidatnya barang belanjaan lain.' },
+      note: 'Setelah "sayur dan", kandidat yang muncul adalah barang belanjaan lain.' },
     { c: [['-buahan', .44], ['.', .33], [' segar', .13], [' untuk', .07], [' yang', .03]], pick: 0,
-      note: 'Token tidak harus satu kata utuh: <b>-buahan</b> adalah potongan kata (lihat Bab 2).' },
+      note: 'Token tidak harus berupa satu kata utuh. <b>-buahan</b> adalah potongan kata (lihat Bab 2).' },
     { c: [['.', .71], [' segar', .12], [' untuk', .09], [' di', .05], [',', .03]], pick: 0,
-      note: 'Kalimat sudah lengkap — model <b>sangat yakin</b> titik datang berikutnya.' },
+      note: 'Kalimatnya sudah lengkap, sehingga model <b>sangat yakin</b> bahwa yang datang berikutnya adalah titik.' },
     { c: [['<akhir>', .74], [' Saya', .13], [' Lalu', .08], [' Di', .05]], pick: 0,
-      note: 'Token <b>&lt;akhir&gt;</b> terpilih → generasi selesai.' }
+      note: 'Token <b>&lt;akhir&gt;</b> terpilih, dan model berhenti menulis.' }
   ];
   const textEl = document.getElementById('v1text'), bars = document.getElementById('v1bars'),
         note = document.getElementById('v1note'), next = document.getElementById('v1next'),
@@ -606,7 +606,7 @@
     busy = true; next.disabled = true;
     const s = STEPS[step];
     light(0); await wait(450);
-    light(1); bars.innerHTML = ''; note.innerHTML = 'Model membaca seluruh teks dan menghitung…'; await wait(600);
+    light(1); bars.innerHTML = ''; note.innerHTML = 'Model membaca seluruh teks lalu menghitung peluang…'; await wait(600);
     light(2);
     LLM.renderBars(bars, s.c.map(([l, p]) => ({ label: l.trim() || l, p })));
     await wait(900);
@@ -634,7 +634,7 @@
 })();
 
 /* =====================================================
-   BAB 2 — Tokenizer mainan (dipakai juga di Bab 6)
+   BAB 2: Tokenizer mainan (dipakai juga di Bab 6)
    ===================================================== */
 const ToyTok = (function () {
   const COMMON = new Set(('the a an is are was were of and to in on for with that this it be as at by from or not you i we they he she my your what how why can will do does have has about student learning artificial intelligence library ' +
@@ -699,7 +699,7 @@ const ToyTok = (function () {
 })();
 
 /* =====================================================
-   BAB 3 — Peta embedding 2D
+   BAB 3: Peta embedding 2D
    ===================================================== */
 (function () {
   const G = {
@@ -741,8 +741,8 @@ const ToyTok = (function () {
     p.node.classList.remove('dim'); p.node.classList.add('sel');
     nb.forEach(({ q }) => { q.node.classList.remove('dim'); lines.appendChild(el('line', { x1: p.x, y1: p.y, x2: q.x, y2: q.y, class: 'nb-line' })); });
     const far = pts.filter(q => q !== p).reduce((a, q) => Math.hypot(q.x - p.x, q.y - p.y) > Math.hypot(a.x - p.x, a.y - p.y) ? q : a);
-    info.innerHTML = `Tetangga terdekat <b>${w}</b>: ` + nb.map(({ q, d }) => `<b>${q.w}</b> (kedekatan ${(1 - d / MAXD).toFixed(2)})`).join(', ') +
-      `.<br>Paling jauh: <b>${far.w}</b> — maknanya memang tidak berhubungan.`;
+    info.innerHTML = `Tetangga terdekat kata <b>${w}</b>: ` + nb.map(({ q, d }) => `<b>${q.w}</b> (kedekatan ${(1 - d / MAXD).toFixed(2).replace('.', ',')})`).join(', ') +
+      `.<br>Kata yang paling jauh adalah <b>${far.w}</b>, karena maknanya memang tidak berhubungan.`;
   }
   function arrow(x1, y1, x2, y2, c, mi, dash) {
     const ln = el('line', { x1, y1, x2, y2, stroke: c, class: 'vec', 'marker-end': `url(#ar${mi})` });
@@ -760,21 +760,21 @@ const ToyTok = (function () {
     const raja = g('raja'), pria = g('pria'), wanita = g('wanita'), ratu = g('ratu');
     pts.forEach(q => q.node.classList.toggle('dim', !['raja', 'pria', 'wanita', 'ratu'].includes(q.w)));
     const wait = ms => LLM.reducedMotion ? Promise.resolve() : LLM.sleep(ms);
-    info.innerHTML = '<span class="step-n">1</span> Arah dari <b>pria</b> ke <b>wanita</b> = konsep "gender".';
+    info.innerHTML = '<span class="step-n">1</span> Arah dari <b>pria</b> ke <b>wanita</b> mewakili konsep gender.';
     arrow(pria.x, pria.y + 9, wanita.x, wanita.y - 10, '#8b6cf6', 1);
     await wait(1400);
-    info.innerHTML = '<span class="step-n">2</span> Mulai dari <b>raja</b>, geser dengan arah yang <b>sama</b>…';
+    info.innerHTML = '<span class="step-n">2</span> Sekarang mulai dari <b>raja</b>, lalu geser ke arah yang <b>sama</b>…';
     arrow(raja.x, raja.y + 9, ratu.x, ratu.y - 10, '#ff6b3d', 0);
     await wait(1200);
     ratu.node.classList.add('sel');
-    info.innerHTML = '<span class="step-n">3</span> …kita mendarat di dekat <b>ratu</b>! Jadi <code>raja − pria + wanita ≈ ratu</code>. Arah dalam ruang embedding membawa makna.';
+    info.innerHTML = '<span class="step-n">3</span> …dan kita tiba di dekat <b>ratu</b>. Jadi, <code>raja − pria + wanita ≈ ratu</code>. Arah dalam ruang <em>embedding</em> ternyata membawa makna.';
   }
   document.getElementById('v3analogy').onclick = analogy;
   document.getElementById('v3clear').onclick = clear;
 })();
 
 /* =====================================================
-   BAB 4 — Attention (causal)
+   BAB 4: Attention (causal)
    ===================================================== */
 (function () {
   const BASE = ['Kucing', 'itu', 'tidak', 'menyeberang', 'jalan', 'karena', 'ia', 'terlalu'];
@@ -785,9 +785,9 @@ const ToyTok = (function () {
     { 1: { 0: .6, 1: .3 }, 3: { 0: .35, 3: .25, 2: .2 }, 4: { 3: .5, 4: .25 }, 6: { 0: .36, 4: .30, 6: .12, 5: .08 }, 7: { 6: .3, 7: .3 }, 8: { 4: .48, 6: .2, 7: .1, 8: .08 } }
   ];
   const NOTES = {
-    6: 'Saat membaca <b>ia</b>, perhatian <b>terbagi</b> antara "Kucing" dan "jalan" — model belum bisa memastikan.',
-    8: ['<b>lelah</b> melirik kuat ke <b>Kucing</b> (dan "ia") — yang bisa lelah adalah makhluk hidup.',
-        '<b>ramai</b> melirik kuat ke <b>jalan</b> — yang bisa ramai adalah tempat.']
+    6: 'Saat membaca <b>ia</b>, perhatian model <b>terbagi</b> antara "Kucing" dan "jalan" karena belum bisa memastikan rujukannya.',
+    8: ['Kata <b>lelah</b> paling banyak melirik ke <b>Kucing</b> (dan "ia"), karena yang bisa merasa lelah adalah makhluk hidup.',
+        'Kata <b>ramai</b> paling banyak melirik ke <b>jalan</b>, karena yang bisa ramai adalah tempat.']
   };
   let s = 0, sel = 8;
   const row = document.getElementById('v4row'), svg = document.getElementById('v4svg'), inner = document.getElementById('v4inner'), note = document.getElementById('v4note');
@@ -828,7 +828,7 @@ const ToyTok = (function () {
     }).join('');
     const n = NOTES[sel];
     note.innerHTML = n ? (Array.isArray(n) ? n[s] : n) :
-      `Token <b>${SENT[s][sel]}</b> hanya bisa melirik ${sel === 0 ? 'dirinya sendiri (belum ada token sebelumnya)' : 'token di sebelah kirinya'}. Kata yang pudar ada di "masa depan" dan tidak terlihat.`;
+      `Token <b>${SENT[s][sel]}</b> hanya bisa melirik ${sel === 0 ? 'dirinya sendiri karena belum ada token sebelumnya' : 'token-token di sebelah kirinya'}. Kata yang pudar berada di "masa depan", sehingga belum terlihat.`;
   }
   document.querySelectorAll('#v4seg button').forEach(b => b.onclick = () => {
     document.querySelectorAll('#v4seg button').forEach(x => x.classList.toggle('on', x === b));
@@ -840,7 +840,7 @@ const ToyTok = (function () {
 })();
 
 /* =====================================================
-   BAB 5 — Temperature & top-k
+   BAB 5: Temperature & top-k
    ===================================================== */
 (function () {
   const C = [['cerah', 3.2], ['panas', 2.9], ['dingin', 2.1], ['mendung', 1.9], ['bagus', 1.6], ['buruk', 1.2], ['bersahabat', .8], ['aneh', .2], ['pedas', -1.0], ['biru', -1.6]];
@@ -853,7 +853,7 @@ const ToyTok = (function () {
     return p.map(v => v / s);
   }
   function render(hi) {
-    document.getElementById('v5tv').textContent = (+T.value).toFixed(2);
+    document.getElementById('v5tv').textContent = (+T.value).toFixed(2).replace('.', ',');
     document.getElementById('v5kv').textContent = K.value;
     const p = probs();
     LLM.renderBars(bars, C.map((c, i) => ({ label: c[0], p: p[i], cls: i === hi ? 'chosen' : (p[i] === 0 ? 'muted' : '') })));
@@ -875,7 +875,7 @@ const ToyTok = (function () {
 })();
 
 /* =====================================================
-   BAB 6 — Context window
+   BAB 6: Context window
    ===================================================== */
 (function () {
   const M = [
@@ -904,22 +904,22 @@ const ToyTok = (function () {
       sq += `<i class="${vis[i] ? m.who : 'lost'}"></i>`.repeat(m.n);
     });
     const remembers = vis[0];
-    html += `<div class="msg llm answer">${remembers ? 'Nama kamu <b>Dita</b>!' : 'Hmm, saya tidak menemukan nama kamu di percakapan yang bisa saya lihat. Boleh sebutkan lagi?'}</div>`;
+    html += `<div class="msg llm answer">${remembers ? 'Namamu <b>Dita</b>.' : 'Maaf, saya tidak menemukan namamu di bagian percakapan yang bisa saya lihat. Boleh disebutkan lagi?'}</div>`;
     chat.innerHTML = html; strip.innerHTML = sq;
   }
   W.oninput = render; render();
 })();
 
 /* =====================================================
-   BAB 7 — Tahapan training
+   BAB 7: Tahapan training
    ===================================================== */
 (function () {
   const S = [
-    { data: '<p><b>Triliunan token</b> teks dari web, buku, artikel, dan kode. Tugasnya hanya menebak token berikutnya.</p><p style="margin-top:8px">Hasilnya: <b>base model</b> — tahu banyak hal, tapi berperilaku seperti "melanjutkan dokumen".</p>',
+    { data: '<p><b>Triliunan token</b> teks dari situs web, buku, artikel, dan kode program. Tugas model hanya satu: menebak token berikutnya.</p><p style="margin-top:8px">Hasilnya adalah <b><em>base model</em></b>. Pengetahuannya luas, tetapi perilakunya masih seperti "melanjutkan dokumen".</p>',
       out: 'Apa ibu kota Korea Selatan?\nApa ibu kota Tiongkok?\nApa ibu kota Thailand?\n\nKunci jawaban ada di halaman 45.' },
-    { data: '<p><b>Puluhan sampai ratusan ribu contoh</b> pasangan instruksi → jawaban yang ditulis manusia:</p><p style="margin-top:8px;font-family:var(--mono);font-size:12.5px">Pengguna: Terjemahkan "terima kasih" ke bahasa Inggris.<br>Asisten: "Thank you."</p>',
+    { data: '<p><b>Puluhan hingga ratusan ribu contoh</b> pasangan instruksi dan jawaban yang ditulis oleh manusia, misalnya:</p><p style="margin-top:8px;font-family:var(--mono);font-size:12.5px">Pengguna: Terjemahkan "terima kasih" ke bahasa Inggris.<br>Asisten: "Thank you."</p>',
       out: 'Ibu kota Jepang adalah Tokyo.' },
-    { data: '<p>Manusia (atau AI lain) <b>membandingkan dua jawaban</b> lalu memilih yang lebih baik. Model belajar menyukai jawaban yang membantu, jujur, dan aman (misalnya lewat RLHF).</p><div class="pref"><div class="win"><i data-lucide="circle-check"></i> "Ibu kota Jepang adalah Tokyo…"</div><div>"Tokyo lah, masa gitu aja nggak tahu."</div></div>',
+    { data: '<p>Manusia, atau AI lain, <b>membandingkan dua jawaban</b> lalu memilih yang lebih baik. Dari situ model belajar mengutamakan jawaban yang membantu, jujur, dan aman, misalnya melalui metode RLHF.</p><div class="pref"><div class="win"><i data-lucide="circle-check"></i> "Ibu kota Jepang adalah Tokyo…"</div><div>"Tokyo lah, masa gitu aja nggak tahu."</div></div>',
       out: 'Ibu kota Jepang adalah Tokyo. Selain pusat pemerintahan, Tokyo juga salah satu kota terbesar di dunia. Ada hal lain tentang Jepang yang ingin kamu ketahui?' }
   ];
   const data = document.getElementById('v7data'), out = document.getElementById('v7out'), btns = document.querySelectorAll('#v7stages .stage');

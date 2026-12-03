@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memakai &amp; Menyesuaikan LLM | Belajar LLM</title>
+<meta name="description" content="Prompting, RAG, tool use, dan fine-tuning: cara membuat LLM bekerja untuk kebutuhanmu, dijelaskan dalam bahasa Indonesia dengan visualisasi interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/llm.css">
+<style>
+  /* ---- Bab 1: tangga adaptasi ---- */
+  .ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 18px; }
+  .rung {
+    font: inherit; text-align: left; cursor: pointer;
+    background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 4px; transition: border-color .2s, background .2s, transform .2s;
+  }
+  .rung svg.lucide { width: 20px; height: 20px; color: var(--text-3); }
+  .rung small { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: var(--text-3); text-transform: uppercase; }
+  .rung b { font-size: 14px; line-height: 1.3; }
+  .rung:hover { border-color: var(--primary); }
+  .rung.on { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-2px); }
+  .rung.on svg.lucide { color: var(--primary-deep); }
+  .pipe { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 8px; margin: 4px 0 18px; }
+  .pipe .box {
+    border: 2px dashed var(--border-strong); border-radius: 12px; padding: 12px; text-align: center;
+    font-size: 13.5px; font-weight: 600; color: var(--text-3); transition: all .3s;
+  }
+  .pipe .box svg.lucide { display: block; margin: 0 auto 4px; width: 22px; height: 22px; }
+  .pipe .box.hit { border-style: solid; border-color: var(--primary); background: var(--primary-soft); color: var(--primary-deep); }
+  .pipe .arr { color: var(--text-3); }
+  .pipe .box .tagline { display: block; font-size: 11.5px; font-weight: 500; margin-top: 2px; }
+  .meters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .meter .k { font-size: 11px; font-weight: 700; color: var(--text-3); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+  .meter .dots { display: flex; gap: 4px; }
+  .meter .dots i { width: 100%; height: 8px; border-radius: 4px; background: var(--bg2); transition: background .3s; }
+  .meter .dots i.f { background: var(--primary); }
+  .rung-desc { font-size: 14.5px; color: var(--text-2); }
+  .rung-desc b { color: var(--text); }
+
+  /* ---- prompt/teks panel ---- */
+  .panel { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+  .panel .k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .panel pre { font-family: var(--mono); font-size: 13px; white-space: pre-wrap; color: var(--text); line-height: 1.6; }
+  .panel pre .ex { background: var(--gold-soft); }
+  .panel pre .ctx { background: var(--mint-soft); }
+  .panel .typed { color: var(--primary-deep); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .seg { display: inline-flex; background: var(--bg2); border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+  /* ---- Bab 3: RAG ---- */
+  .rag-flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .rag-flow span {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-3);
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 99px; padding: 5px 11px; transition: all .25s;
+  }
+  .rag-flow span.on { background: var(--mint-soft); color: var(--mint-deep); border-color: var(--mint); }
+  .rag-flow .sep { background: none; border: 0; padding: 0; }
+  .chunks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .chunk { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px 10px; font-size: 13px; color: var(--text-2); background: var(--surface-soft); transition: all .3s; overflow: hidden; }
+  .chunk .cid { font-family: var(--mono); font-size: 11px; color: var(--text-3); font-weight: 600; }
+  .chunk .score { position: absolute; top: 8px; right: 10px; font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--text-3); opacity: 0; transition: opacity .3s; }
+  .chunk .sbar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--mint); width: 0; transition: width .6s; }
+  .chunk.scored .score { opacity: 1; }
+  .chunk.top { border-color: var(--mint); background: var(--mint-soft); color: var(--text); box-shadow: 0 0 0 2px var(--mint-soft); }
+  .chunk.top .score { color: var(--mint-deep); }
+  .chunk.low { opacity: .45; }
+
+  /* ---- Bab 4: tool use ---- */
+  .trace { display: flex; flex-direction: column; gap: 8px; }
+  .trace .row { display: flex; gap: 10px; align-items: flex-start; opacity: .25; transition: opacity .35s; }
+  .trace .row.on { opacity: 1; }
+  .trace .who { flex: 0 0 120px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-2); padding-top: 8px; }
+  .trace .bub { flex: 1; font-size: 14px; border-radius: 10px; padding: 8px 12px; background: var(--bg2); }
+  .trace .bub.code { font-family: var(--mono); font-size: 12.5px; background: #1c1a16; color: #f1ead7; white-space: pre-wrap; }
+  .trace .bub.user { background: var(--primary-soft); }
+  .trace .bub.llm { background: var(--violet-soft); }
+
+  /* ---- Bab 5: fine-tuning ---- */
+  .loss-svg { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
+  .loss-svg .ax { stroke: var(--border-strong); }
+  .loss-svg text { font-size: 11px; fill: var(--text-3); font-family: Inter, sans-serif; }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-2); margin: 8px 0 12px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .verdict.under { background: var(--gold-soft); color: var(--gold-deep); }
+  .verdict.good { background: var(--mint-soft); color: var(--mint-deep); }
+  .verdict.over { background: var(--rose-soft); color: #b03a64; }
+
+  .lora { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 6px 0 14px; }
+  .lora .mat { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+  .lora .grid { display: grid; gap: 1.5px; }
+  .lora .grid i { width: 9px; height: 9px; border-radius: 1.5px; background: var(--border); transition: background .3s; }
+  .lora .grid.frozen i { background: #d7d1c1; }
+  .lora .grid.train i { background: var(--primary); }
+  .lora .grid.full i { background: var(--primary); }
+  .lora .op { font-size: 22px; font-weight: 700; color: var(--text-3); }
+
+  /* ---- Bab 6: pemilih ---- */
+  .qs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .q { display: flex; align-items: center; justify-content: space-between; gap: 14px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface-soft); }
+  .q p { font-size: 14.5px; color: var(--text); }
+  .yn { display: inline-flex; background: var(--bg2); border-radius: 9px; padding: 3px; gap: 3px; flex-shrink: 0; }
+  .yn button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .yn button.on { background: var(--primary); color: #fff; }
+  .yn button.on.no { background: var(--text-3); }
+  .recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .rec { border: 2px solid var(--mint); background: var(--mint-soft); border-radius: 12px; padding: 12px 14px; animation: pop .5s ease-out; }
+  .rec b { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--mint-deep); }
+  .rec p { font-size: 13.5px; color: var(--text-2); margin-top: 4px; }
+  .rec.warn { border-color: var(--gold); background: var(--gold-soft); }
+  .rec.warn b { color: var(--gold-deep); }
+  @keyframes pop { from { transform: scale(.97); opacity: 0; } }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; margin: 18px 0; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: var(--bg2); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
+  table.cmp td:first-child { font-weight: 700; white-space: nowrap; }
+  .tbl-wrap { overflow-x: auto; }
+
+  .code-block { background: #1c1a16; color: #f1ead7; border-radius: 12px; margin: 18px 0; overflow: hidden; font-family: var(--mono); font-size: 13px; line-height: 1.65; }
+  .code-head { padding: 8px 14px; background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.06); font-family: Inter, sans-serif; font-size: 12px; color: #c8c0a8; }
+  .code-block pre { padding: 14px 18px; overflow-x: auto; }
+  .tk-k { color: #ff8a5a; } .tk-s { color: #9bd8a4; } .tk-c { color: #9a9279; font-style: italic; }
+
+  .steps { counter-reset: st; list-style: none; margin: 16px 0; display: grid; gap: 8px; }
+  .steps li { counter-increment: st; position: relative; padding: 10px 14px 10px 50px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 14.5px; color: var(--text-2); }
+  .steps li::before { content: counter(st); position: absolute; left: 14px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 12.5px; display: grid; place-items: center; }
+  .steps li b { color: var(--text); }
+
+  @media (max-width: 760px) {
+    .ladder { grid-template-columns: repeat(2, 1fr); }
+    .pipe { grid-template-columns: 1fr; } .pipe .arr { transform: rotate(90deg); justify-self: center; }
+    .two, .chunks, .meters { grid-template-columns: 1fr; }
+    .q { flex-direction: column; align-items: flex-start; }
+    .trace .who { flex-basis: 90px; }
+  }
+</style>
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-logo" href="../"><span class="dot"></span> Belajar LLM</a>
+    <nav class="sb-nav">
+      <div class="sb-group">
+        <div class="sb-group-title">Modul 02 · Menyesuaikan</div>
+        <a class="sb-link" href="#mulai"><span class="num">00</span> Kenapa perlu?</a>
+        <a class="sb-link" href="#bab1"><span class="num">01</span> Peta pilihan</a>
+        <a class="sb-link" href="#bab2"><span class="num">02</span> Prompting</a>
+        <a class="sb-link" href="#bab3"><span class="num">03</span> RAG</a>
+        <a class="sb-link" href="#bab4"><span class="num">04</span> Tool use</a>
+        <a class="sb-link" href="#bab5"><span class="num">05</span> Fine-tuning</a>
+        <a class="sb-link" href="#bab6"><span class="num">06</span> Memilih pendekatan</a>
+        <a class="sb-link" href="#rangkuman"><span class="num"><i data-lucide="check"></i></span> Rangkuman</a>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-title">Navigasi</div>
+        <a class="sb-link" href="../fundamental/"><span class="num"><i data-lucide="arrow-left"></i></span> Modul 01</a>
+        <a class="sb-link" href="../evaluasi/"><span class="num"><i data-lucide="arrow-right"></i></span> Modul 03</a>
+        <a class="sb-link" href="../"><span class="num"><i data-lucide="layout-grid"></i></span> Semua modul</a>
+      </div>
+    </nav>
+  </aside>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="mulai">
+    <div class="container">
+      <div class="hero-pill"><span class="tag">Modul 02</span> Memakai &amp; Menyesuaikan LLM · ~50 menit</div>
+      <h1>LLM-nya sudah pintar.<br>Bagaimana membuatnya <span class="hl">bekerja untukmu?</span></h1>
+      <p class="lead">Model seperti GPT atau Claude menguasai banyak pengetahuan umum, tetapi tidak tahu isi dokumen kampusmu, tidak bisa mengecek data terbaru, dan belum tentu menjawab dengan gaya yang kamu inginkan. Ada beberapa cara untuk mengatasinya, dan memilih cara yang tepat bisa menghemat banyak waktu serta biaya.</p>
+      <div class="outcome" style="background:var(--surface)">
+        <ul>
+          <li><strong>Membedakan</strong> <em>prompting</em>, RAG, <em>tool use</em>, dan <em>fine-tuning</em>, termasuk apa yang diubah oleh masing-masing dan kapan sebaiknya dipakai.</li>
+          <li><strong>Memahami</strong> cara kerja <em>fine-tuning</em>: data latih, <em>epoch</em>, <em>overfitting</em>, dan LoRA.</li>
+          <li><strong>Memilih</strong> pendekatan yang paling masuk akal untuk sebuah kasus nyata.</li>
+        </ul>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#bab1">Mulai Bab 1 <i data-lucide="arrow-right"></i></a>
+        <a class="btn btn-ghost" href="../fundamental/">Belum baca Modul 01?</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 1 ================= -->
+  <section class="bab" id="bab1">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 01</span>
+        <h2>Lihat dulu <span class="hl">peta pilihannya</span></h2>
+        <p class="bab-lead">Semua cara menyesuaikan LLM bisa dikelompokkan berdasarkan satu pertanyaan: <strong>bagian mana yang diubah?</strong> Apakah masukan yang diberikan ke model, atau model itu sendiri?</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Mengurutkan pendekatan dari yang <strong>paling murah</strong> hingga <strong>paling mahal</strong>.</li>
+        <li>Membedakan pendekatan yang <strong>mengubah masukan</strong> dan pendekatan yang <strong>mengubah bobot model</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Masih ingat Modul 01? LLM menerima teks sebagai konteks, lalu menebak token berikutnya menggunakan <strong>bobot</strong> hasil <em>training</em>. Artinya, ada dua tempat untuk campur tangan: <strong>isi konteksnya</strong> (<em>prompt</em>, dokumen, hasil alat) atau <strong>bobotnya</strong> (<em>training</em> lanjutan). Banyak tim memakai aturan praktis ini: <strong>naiki tangga dari bawah</strong>, dan baru naik ke anak tangga berikutnya jika yang sebelumnya belum cukup.</p>
+      </div>
+
+      <div class="viz" id="v1">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Klik setiap anak tangga</span></div>
+        <div class="viz-body">
+          <div class="ladder" id="v1ladder"></div>
+          <div class="pipe">
+            <div class="box" data-b="in"><i data-lucide="message-square-text"></i>Konteks atau masukan<span class="tagline"><em>prompt</em>, dokumen, hasil alat</span></div>
+            <i class="arr" data-lucide="arrow-right"></i>
+            <div class="box" data-b="w"><i data-lucide="cpu"></i>Bobot model<span class="tagline">miliaran parameter</span></div>
+            <i class="arr" data-lucide="arrow-right"></i>
+            <div class="box" data-b="out"><i data-lucide="message-square-reply"></i>Jawaban<span class="tagline">token demi token</span></div>
+          </div>
+          <div class="meters">
+            <div class="meter"><div class="k">Usaha &amp; biaya</div><div class="dots" id="m1"></div></div>
+            <div class="meter"><div class="k">Data yang dibutuhkan</div><div class="dots" id="m2"></div></div>
+            <div class="meter"><div class="k">Waktu sampai siap dipakai</div><div class="dots" id="m3"></div></div>
+          </div>
+          <div class="rung-desc" id="v1desc"></div>
+        </div>
+        <div class="viz-foot">Skala usaha, data, dan waktu di sini bersifat relatif dan kasar, sekadar untuk membandingkan.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Bukan pilihan tunggal</div>
+        <p>Pendekatan-pendekatan ini bisa <strong>digabungkan</strong>. Sistem yang sudah matang sering memakai semuanya sekaligus: model hasil <em>fine-tuning</em> yang diberi <em>prompt</em> rapi, dilengkapi dokumen dari RAG, dan mampu memanggil alat.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 01</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Ubah masukan atau ubah model?</h3>
+        <p>Klik setiap anak tangga dan perhatikan kotak mana yang menyala. Pendekatan mana saja yang <strong>sama sekali tidak menyentuh bobot model</strong>? Apa keuntungannya jika bobot tidak perlu diubah?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body"><em>Prompting</em>, <em>few-shot</em>, RAG, dan <em>tool use</em> hanya mengubah konteks. Keuntungannya: tidak perlu GPU untuk <em>training</em>, perubahan langsung berlaku, mudah dibatalkan, dan bisa dipakai dengan model apa pun melalui API.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 2 ================= -->
+  <section class="bab" id="bab2">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 02</span>
+        <h2>Mulai dari <span class="hl"><em>prompt</em> yang jelas</span></h2>
+        <p class="bab-lead">Ini langkah pertama sekaligus yang paling murah. Sering kali, masalah "modelnya kurang pintar" sebenarnya berasal dari <strong>instruksi yang kurang jelas</strong>.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Membedakan <em>prompting</em> <strong><em>zero-shot</em></strong> dan <strong><em>few-shot</em></strong>.</li>
+        <li>Memahami peran <strong><em>system prompt</em></strong> dalam mengatur peran, aturan, dan format jawaban.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Pada <span class="term"><em>zero-shot</em></span>, kamu hanya memberikan instruksi. Pada <span class="term"><em>few-shot</em></span>, kamu menambahkan beberapa <strong>contoh</strong> pasangan masukan dan keluaran ke dalam <em>prompt</em>. Karena LLM pada dasarnya melengkapi pola (Bab 1 Modul 01), contoh menjadi cara yang sangat efektif untuk menunjukkan format yang kamu inginkan.</p>
+        <p><span class="term"><em>System prompt</em></span> adalah instruksi "di balik layar" yang berlaku sepanjang percakapan. Isinya bisa berupa peran ("kamu asisten akademik"), aturan ("jawab singkat dalam bahasa Indonesia"), dan format jawaban.</p>
+      </div>
+
+      <div class="viz" id="v2">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Tugas: klasifikasi sentimen ulasan</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <div class="seg" id="v2seg">
+              <button class="on" data-m="0"><em>Zero-shot</em></button>
+              <button data-m="1"><em>Few-shot</em> (3 contoh)</button>
+            </div>
+          </div>
+          <div class="two">
+            <div class="panel"><div class="k"><i data-lucide="message-square-text"></i> <em>Prompt</em> yang dikirim</div><pre id="v2prompt"></pre></div>
+            <div class="panel"><div class="k"><i data-lucide="message-square-reply"></i> Jawaban model</div><pre id="v2out"></pre></div>
+          </div>
+        </div>
+        <div class="viz-foot">Contoh jawaban dibuat untuk menggambarkan perilaku yang umum terjadi. Bagian berwarna kuning adalah contoh <em>few-shot</em>.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 02</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~5 menit</span></div>
+        <h3><em>Prompt</em> yang hasilnya bisa diolah program</h3>
+        <p>Buka <em>chatbot</em> favoritmu. Mintalah <em>chatbot</em> itu mengambil <strong>nama, NIM, dan program studi</strong> dari kalimat bebas, misalnya "saya Budi dari Informatika, NIM 2101234". Coba dulu tanpa contoh, lalu dengan dua contoh berformat JSON. Mana yang hasilnya lebih konsisten?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Tulis instruksi seperti "Ambil data berikut menjadi JSON dengan kunci nama, nim, dan prodi. Jawab hanya dengan JSON." Setelah itu, berikan dua pasang contoh masukan dan keluaran JSON sebelum masukan yang sebenarnya.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 3 ================= -->
+  <section class="bab" id="bab3">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 03</span>
+        <h2>RAG, <span class="hl">ujian <em>open book</em></span> untuk LLM</h2>
+        <p class="bab-lead">LLM tidak tahu isi dokumen pribadimu ataupun informasi yang muncul setelah model selesai dilatih. <strong><em>Retrieval-Augmented Generation</em> (RAG)</strong> mengatasi hal ini: cari dulu bagian dokumen yang relevan, lalu sisipkan ke dalam <em>prompt</em>.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan <strong>alur RAG</strong>: memotong dokumen, membuat <em>embedding</em>, mencari bagian yang mirip, lalu menyisipkannya ke <em>prompt</em>.</li>
+        <li>Memahami mengapa RAG <strong>mengurangi halusinasi</strong> dan memungkinkan jawaban disertai sumber.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Bayangkan ujian <em>open book</em>. Model tidak perlu menghafal semua aturan kampus, cukup diberi halaman yang relevan saat menjawab. Langkah-langkahnya:</p>
+        <ol>
+          <li><strong>Persiapan</strong> (cukup sekali): dokumen dipotong menjadi beberapa <span class="term"><em>chunk</em></span>, setiap <em>chunk</em> diubah menjadi <em>embedding</em> (Bab 3 Modul 01), lalu disimpan di <span class="term"><em>vector database</em></span>.</li>
+          <li><strong>Saat ada pertanyaan</strong>: pertanyaan juga diubah menjadi <em>embedding</em>, lalu sistem mencari <em>chunk</em> yang paling mirip. <em>Chunk</em> teratas kemudian disisipkan ke <em>prompt</em> bersama pertanyaannya.</li>
+        </ol>
+      </div>
+
+      <div class="viz" id="v3">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">RAG pada "Panduan Akademik" fiktif</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <div class="seg" id="v3q"></div>
+          </div>
+          <div class="rag-flow" id="v3flow">
+            <span data-s="0"><i data-lucide="message-circle-question"></i> Pertanyaan</span><i class="sep" data-lucide="chevron-right"></i>
+            <span data-s="1"><i data-lucide="binary"></i> Embedding</span><i class="sep" data-lucide="chevron-right"></i>
+            <span data-s="2"><i data-lucide="search"></i> Cari chunk mirip</span><i class="sep" data-lucide="chevron-right"></i>
+            <span data-s="3"><i data-lucide="file-plus"></i> Sisipkan ke prompt</span><i class="sep" data-lucide="chevron-right"></i>
+            <span data-s="4"><i data-lucide="message-square-reply"></i> Jawab</span>
+          </div>
+          <div class="chunks" id="v3chunks"></div>
+          <div class="controls">
+            <button class="btn btn-primary btn-sm" id="v3run"><i data-lucide="play"></i> Jalankan RAG</button>
+            <button class="btn btn-ghost btn-sm" id="v3norag"><i data-lucide="circle-off"></i> Tanya tanpa RAG</button>
+          </div>
+          <div class="two">
+            <div class="panel"><div class="k"><i data-lucide="message-square-text"></i> <em>Prompt</em> akhir</div><pre id="v3prompt"></pre></div>
+            <div class="panel"><div class="k"><i data-lucide="message-square-reply"></i> Jawaban</div><pre id="v3out"></pre></div>
+          </div>
+        </div>
+        <div class="viz-foot">Dokumen, skor kemiripan, dan jawaban dibuat untuk ilustrasi. Bagian berwarna hijau di <em>prompt</em> adalah <em>chunk</em> hasil pencarian.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Kualitas RAG bergantung pada pencariannya</div>
+        <p>Jika <em>chunk</em> yang ditemukan salah, jawabannya pun ikut salah, sepintar apa pun modelnya. Karena itu, sebagian besar pekerjaan RAG justru ada pada <strong>cara memotong dokumen</strong>, pemilihan model <em>embedding</em>, dan evaluasi hasil pencarian.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 03</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Tanpa RAG dan dengan RAG</h3>
+        <p>Untuk setiap pertanyaan, klik <strong>Tanya tanpa RAG</strong>, lalu <strong>Jalankan RAG</strong>. Apa bedanya? Setelah itu, perhatikan pertanyaan tentang <strong>parkir</strong>. Mengapa jawaban yang baik justru mengaku tidak tahu?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Tanpa RAG, model menebak berdasarkan pengetahuan umum. Jawabannya terdengar masuk akal, tetapi belum tentu sesuai dengan aturan kampus ini. Untuk pertanyaan tentang parkir, tidak ada <em>chunk</em> yang relevan karena semua skornya rendah. <em>Prompt</em> RAG yang baik meminta model menjawab "tidak ditemukan di dokumen" alih-alih mengarang.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 4 ================= -->
+  <section class="bab" id="bab4">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 04</span>
+        <h2><em>Tool use</em>: <span class="hl">LLM yang bisa bertindak</span></h2>
+        <p class="bab-lead">LLM tidak bisa membuka internet, menghitung dengan sangat presisi, atau mengirim email dengan sendirinya. Meski begitu, LLM bisa <strong>meminta</strong> programmu untuk melakukannya.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan alur <strong><em>tool calling</em></strong>: model memilih alat, program menjalankannya, lalu hasilnya dikembalikan ke model.</li>
+        <li>Memahami hubungan antara <em>tool use</em> dan <strong><em>agent</em></strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Pertama, kamu menjelaskan daftar <strong>alat</strong> (fungsi) beserta parameternya kepada model. Ketika butuh, model menghasilkan teks khusus berisi nama alat dan argumennya. <strong>Programmu</strong>-lah yang menjalankan fungsi itu, lalu hasilnya dimasukkan kembali ke konteks agar model bisa melanjutkan jawabannya. Jika model boleh memanggil alat berkali-kali dan menentukan sendiri langkah berikutnya, sistem seperti itulah yang disebut <span class="term"><em>agent</em></span>.</p>
+      </div>
+
+      <div class="viz" id="v4">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Satu putaran <em>tool calling</em></span></div>
+        <div class="viz-body">
+          <div class="trace" id="v4trace">
+            <div class="row"><div class="who"><i data-lucide="user"></i> Pengguna</div><div class="bub user">Bagaimana cuaca di Malang sekarang? Perlu bawa payung, tidak?</div></div>
+            <div class="row"><div class="who"><i data-lucide="bot"></i> LLM</div><div class="bub code">panggil_alat: cek_cuaca
+argumen: {"kota": "Malang"}</div></div>
+            <div class="row"><div class="who"><i data-lucide="wrench"></i> Programmu</div><div class="bub code">hasil: {"suhu": 23, "kondisi": "hujan ringan", "peluang_hujan": 80}</div></div>
+            <div class="row"><div class="who"><i data-lucide="bot"></i> LLM</div><div class="bub llm">Saat ini Malang bersuhu 23°C dan hujan ringan, dengan peluang hujan 80%. Sebaiknya kamu membawa payung.</div></div>
+          </div>
+          <div class="controls" style="margin:16px 0 0">
+            <button class="btn btn-primary btn-sm" id="v4next"><i data-lucide="step-forward"></i> Langkah berikutnya</button>
+            <button class="btn btn-ghost btn-sm" id="v4reset"><i data-lucide="rotate-ccw"></i> Ulang</button>
+          </div>
+          <div class="step-note" id="v4note" style="font-size:13.5px;color:var(--text-2);margin-top:10px"></div>
+        </div>
+        <div class="viz-foot">Data cuaca di atas fiktif. Format pemanggilan alat juga disederhanakan, karena setiap penyedia API punya format JSON sendiri.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 04</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Rancang alat untuk asisten akademik</h3>
+        <p>Bayangkan kamu membuat asisten untuk mahasiswa. Tuliskan <strong>tiga alat</strong> yang berguna beserta parameternya (contoh: <code>lihat_jadwal(nim, hari)</code>). Alat mana yang aman dijalankan secara otomatis, dan mana yang sebaiknya meminta konfirmasi pengguna lebih dulu?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Alat yang hanya <strong>membaca</strong> data (melihat jadwal, mengecek nilai) relatif aman. Alat yang <strong>mengubah</strong> sesuatu (mendaftar mata kuliah, mengirim email ke dosen) sebaiknya meminta konfirmasi, karena model bisa saja salah memahami maksud pengguna.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 5 ================= -->
+  <section class="bab" id="bab5">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 05</span>
+        <h2><em>Fine-tuning</em>: <span class="hl">melatih ulang model</span></h2>
+        <p class="bab-lead">Jika <em>prompting</em> dan RAG mengubah apa yang dibaca model, <em>fine-tuning</em> mengubah <strong>model itu sendiri</strong>. Bobotnya dilatih lagi menggunakan contoh-contoh milikmu.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan masalah apa yang <strong>cocok</strong> dan <strong>tidak cocok</strong> diselesaikan dengan <em>fine-tuning</em>.</li>
+        <li>Menyiapkan <strong>format data latih</strong> dan memahami alur kerjanya.</li>
+        <li>Membaca grafik <strong><em>loss</em></strong> dan mengenali <strong><em>overfitting</em></strong>.</li>
+        <li>Menjelaskan mengapa <strong>LoRA</strong> membuat <em>fine-tuning</em> jauh lebih murah.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p><em>Fine-tuning</em> melanjutkan proses yang sama dengan tahap <em>instruction tuning</em> di Bab 7 Modul 01: model menebak token, tebakannya dibandingkan dengan jawaban contoh, lalu bobotnya disesuaikan. Bedanya, data yang dipakai adalah <strong>contoh-contohmu sendiri</strong>.</p>
+        <p><strong>Cocok untuk</strong> mengajarkan perilaku, misalnya gaya bahasa, format keluaran yang ketat, tugas sempit yang diulang ribuan kali (klasifikasi, ekstraksi data), atau melatih model kecil yang murah agar meniru kemampuan model besar untuk satu tugas tertentu.</p>
+        <p><strong>Kurang cocok untuk</strong> menambahkan pengetahuan faktual yang sering berubah. Untuk kebutuhan itu, RAG biasanya lebih murah, lebih mudah diperbarui, dan bisa menunjukkan sumbernya.</p>
+      </div>
+
+      <h3 class="sub">Seperti apa datanya?</h3>
+      <div class="prose"><p>Data latih biasanya disimpan dalam file berformat <code>JSONL</code>. Setiap baris berisi satu contoh percakapan lengkap, termasuk jawaban yang kamu <strong>harapkan</strong>. Kualitas lebih penting daripada jumlah: ratusan contoh yang bersih sering kali lebih baik daripada ribuan contoh yang berantakan.</p></div>
+      <div class="code-block">
+        <div class="code-head">data_latih.jsonl</div>
+<pre><span class="tk-c">// satu baris berisi satu contoh (di sini dirapikan agar mudah dibaca)</span>
+{<span class="tk-k">"messages"</span>: [
+  {<span class="tk-k">"role"</span>: <span class="tk-s">"system"</span>,    <span class="tk-k">"content"</span>: <span class="tk-s">"Kamu petugas layanan pelanggan toko kopi. Ramah, singkat, dan sapa pelanggan dengan 'kak'."</span>},
+  {<span class="tk-k">"role"</span>: <span class="tk-s">"user"</span>,      <span class="tk-k">"content"</span>: <span class="tk-s">"pesanan saya belum datang"</span>},
+  {<span class="tk-k">"role"</span>: <span class="tk-s">"assistant"</span>, <span class="tk-k">"content"</span>: <span class="tk-s">"Maaf ya, Kak. Boleh kirim nomor pesanannya? Aku cek sekarang."</span>}
+]}</pre>
+      </div>
+
+      <h3 class="sub">Alur kerjanya</h3>
+      <ol class="steps">
+        <li><b>Tentukan tujuan dan cara mengukurnya.</b> Perilaku apa yang ingin diubah, dan bagaimana kamu menilai berhasil atau tidaknya?</li>
+        <li><b>Kumpulkan dan bersihkan data.</b> Siapkan contoh masukan beserta jawaban idealnya, buat bervariasi, dan buang data pribadi yang tidak perlu.</li>
+        <li><b>Bagi data</b> menjadi data latih dan data validasi, misalnya dengan perbandingan 90:10. Data validasi tidak boleh dilihat model selama <em>training</em>.</li>
+        <li><b>Latih model</b> selama beberapa <em>epoch</em> sambil memantau grafik <em>loss</em>.</li>
+        <li><b>Evaluasi</b> dengan contoh-contoh baru, lalu bandingkan hasilnya dengan model awal yang diberi <em>prompt</em> yang baik.</li>
+        <li><b>Gunakan dan pantau.</b> Kumpulkan kasus-kasus yang gagal sebagai bahan perbaikan berikutnya.</li>
+      </ol>
+
+      <h3 class="sub">Berapa lama melatihnya? Lihat grafik <em>loss</em></h3>
+      <div class="prose"><p><span class="term"><em>Loss</em></span> mengukur seberapa jauh tebakan model dari jawaban contoh. Makin kecil nilainya, makin baik. Satu <span class="term"><em>epoch</em></span> berarti model sudah melihat seluruh data latih satu kali. Jika <em>epoch</em>-nya terlalu sedikit, model belum cukup belajar. Jika terlalu banyak, model mulai <strong>menghafal</strong> data latih dan justru memburuk saat menghadapi data baru. Kondisi ini disebut <span class="term"><em>overfitting</em></span>.</p></div>
+
+      <div class="viz" id="v5">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Geser jumlah <em>epoch</em></span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label><em>Epoch</em> <input type="range" id="v5e" min="1" max="12" step="1" value="1"><span class="val" id="v5ev">1</span></label>
+            <span class="verdict" id="v5verdict"></span>
+          </div>
+          <svg class="loss-svg" id="v5svg" viewBox="0 0 600 260" role="img" aria-label="Grafik loss training dan validasi terhadap epoch"></svg>
+          <div class="legend"><span><i style="background:var(--sky)"></i><em>Loss</em> data latih</span><span><i style="background:var(--primary)"></i><em>Loss</em> data validasi (data baru)</span></div>
+          <div class="two">
+            <div class="panel"><div class="k"><i data-lucide="message-square-text"></i> Masukan baru (tidak ada di data latih)</div><pre>Kak, kopi susunya kemanisan nih.</pre></div>
+            <div class="panel"><div class="k"><i data-lucide="message-square-reply"></i> Jawaban model pada <em>epoch</em> ini</div><pre class="typed" id="v5out"></pre></div>
+          </div>
+        </div>
+        <div class="viz-foot">Kurva dan jawaban di atas adalah simulasi untuk ilustrasi. Dalam praktik, titik terbaik dipilih berdasarkan <em>loss</em> validasi yang paling rendah.</div>
+      </div>
+
+      <h3 class="sub">Fine-tuning yang hemat dengan LoRA</h3>
+      <div class="prose">
+        <p>Model besar memiliki miliaran bobot. Melatih semuanya, yang disebut <span class="term"><em>full fine-tuning</em></span>, membutuhkan GPU besar. <span class="term">LoRA</span> (<em>Low-Rank Adaptation</em>) menyiasatinya dengan cara <strong>membekukan</strong> bobot asli, lalu menambahkan dua matriks kecil, <em>A</em> dan <em>B</em>, yang dilatih. Hasil kali kedua matriks ini menjadi koreksi bagi bobot asli. Ukuran matriks kecil itu ditentukan oleh <span class="term"><em>rank</em> (r)</span>.</p>
+      </div>
+
+      <div class="viz" id="v6">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title"><em>Full fine-tuning</em> dan LoRA pada satu matriks bobot 4096 × 4096</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <div class="seg" id="v6seg"><button data-m="full"><em>Full fine-tuning</em></button><button class="on" data-m="lora">LoRA</button></div>
+            <label id="v6rl"><em>Rank</em> r <input type="range" id="v6r" min="0" max="5" step="1" value="2"><span class="val" id="v6rv">8</span></label>
+          </div>
+          <div class="lora" id="v6vis"></div>
+          <div class="stat-row" style="justify-content:center">
+            <div class="stat"><div class="k">Parameter dilatih</div><div class="v" id="v6n"></div></div>
+            <div class="stat"><div class="k">Dari total matriks</div><div class="v" id="v6p"></div></div>
+          </div>
+        </div>
+        <div class="viz-foot">Abu-abu berarti dibekukan, oranye berarti dilatih. Gambarnya diperkecil sehingga satu kotak tidak mewakili satu parameter, tetapi angkanya dihitung untuk ukuran asli: <em>full fine-tuning</em> = d², LoRA = 2·d·r.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Kabar baiknya</div>
+        <p>Dengan LoRA, terlebih lagi QLoRA yang juga memperkecil bobot asli melalui kuantisasi, model berukuran beberapa miliar parameter bisa di-<em>fine-tune</em> menggunakan satu GPU kelas konsumen atau Google Colab. Banyak penyedia API juga menawarkan layanan <em>fine-tuning</em>, sehingga kamu tidak perlu mengurus GPU sendiri.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 05</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~6 menit</span></div>
+        <h3>Temukan <em>epoch</em> terbaik, lalu tulis datamu</h3>
+        <p>Geser pengatur <em>epoch</em> dan temukan titik ketika <strong><em>loss</em> validasi paling rendah</strong>. Apa yang terjadi pada jawaban model di <em>epoch</em> 12? Setelah itu, tulis <strong>tiga contoh data latih</strong> (dengan format JSONL seperti di atas) untuk <em>chatbot</em> layanan akademik di kampusmu.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Pada <em>epoch</em> yang tinggi, <em>loss</em> data latih terus turun, tetapi <em>loss</em> validasi justru naik. Model menghafal jawaban dari data latih lalu menempelkannya ke pertanyaan yang tidak cocok. Saat menulis data latih, variasikan gaya pertanyaan pengguna (formal, santai, ada salah ketik) agar model tidak hanya mengenali satu pola.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 6 ================= -->
+  <section class="bab" id="bab6">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 06</span>
+        <h2>Memilih <span class="hl">pendekatan yang tepat</span></h2>
+        <p class="bab-lead">Tidak ada pendekatan yang selalu paling baik. Yang ada hanyalah pendekatan <strong>paling sederhana</strong> yang sudah <strong>cukup</strong> untuk menyelesaikan masalahmu.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Memetakan <strong>kebutuhan</strong> sebuah proyek ke pendekatan yang sesuai.</li>
+        <li>Menjelaskan kapan sebaiknya memilih <em>fine-tuning</em>, dan kapan justru <strong>tidak</strong>.</li>
+      </ul></div>
+
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <tr><th>Pendekatan</th><th>Yang diubah</th><th>Paling cocok untuk</th><th>Kelemahan</th></tr>
+          <tr><td><em>Prompting</em></td><td>Instruksi</td><td>Hampir semua kebutuhan. Selalu mulai dari sini.</td><td><em>Prompt</em> yang panjang memakan lebih banyak token</td></tr>
+          <tr><td><em>Few-shot</em></td><td>Contoh di dalam <em>prompt</em></td><td>Format dan pola yang konsisten</td><td>Contoh ikut memakan <em>context window</em></td></tr>
+          <tr><td>RAG</td><td>Dokumen di dalam konteks</td><td>Pengetahuan pribadi atau yang sering berubah, dan butuh sumber</td><td>Bergantung pada kualitas pencarian</td></tr>
+          <tr><td><em>Tool use</em></td><td>Hasil alat di dalam konteks</td><td>Data terkini, perhitungan, dan aksi ke sistem lain</td><td>Keamanan setiap aksi perlu dijaga</td></tr>
+          <tr><td><em>Fine-tuning</em></td><td>Bobot model</td><td>Gaya, format, atau perilaku yang spesifik, serta tugas sempit bervolume tinggi</td><td>Butuh data berkualitas dan perlu dilatih ulang jika kebutuhan berubah</td></tr>
+        </table>
+      </div>
+
+      <div class="viz" id="v7">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Pemilih pendekatan untuk proyekmu</span></div>
+        <div class="viz-body">
+          <div class="qs" id="v7qs"></div>
+          <div class="recs" id="v7recs"></div>
+        </div>
+        <div class="viz-foot">Ini hanya panduan kasar sebagai titik awal, bukan aturan mutlak.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 06</div>
+        <div class="mission-meta"><span class="meta-pill lvl-3">Tingkat 3 · Menantang</span><span class="meta-pill">~8 menit</span></div>
+        <h3>Menjadi konsultan</h3>
+        <p>Pilih satu kasus berikut, tentukan pendekatannya dengan bantuan pemilih di atas, lalu tulis alasanmu dalam tiga kalimat.</p>
+        <p><strong>(a)</strong> <em>Chatbot</em> tanya jawab peraturan akademik yang diperbarui setiap semester. <strong>(b)</strong> Model yang mengubah catatan dokter menjadi format rekam medis standar, dan sudah ada 5.000 contoh. <strong>(c)</strong> Asisten yang bisa mengecek sisa cuti pegawai sekaligus mengajukan cuti.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">(a) <em>Prompting</em> dan RAG. Datanya berubah setiap semester, jadi kamu cukup memperbarui dokumennya. (b) Coba <em>few-shot</em> lebih dulu. Dengan 5.000 contoh dan format yang ketat, <em>fine-tuning</em> sangat masuk akal, bahkan bisa memakai model kecil yang lebih murah. (c) <em>Tool use</em>, karena asisten perlu membaca data terkini dan melakukan aksi, dengan konfirmasi sebelum mengajukan cuti.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RANGKUMAN ================= -->
+  <section class="bab" id="rangkuman">
+    <div class="container">
+      <span class="bab-num">Rangkuman</span>
+      <h2>Naiki tangga dari bawah</h2>
+      <p class="bab-lead">Mulailah dari <strong><em>prompt</em> yang jelas</strong>. Tambahkan <strong>contoh</strong> jika formatnya belum konsisten. Gunakan <strong>RAG</strong> jika model butuh pengetahuan milikmu. Berikan <strong>alat</strong> jika model perlu data terkini atau harus melakukan aksi. Baru pertimbangkan <strong><em>fine-tuning</em></strong> jika perilakunya tetap belum sesuai dan kamu punya data contoh yang bagus.</p>
+      <div style="margin-top:36px" class="pager">
+        <a href="../fundamental/"><small>Sebelumnya</small><strong><i data-lucide="arrow-left"></i> Fundamental LLM</strong></a>
+        <a href="../evaluasi/" style="text-align:right"><small>Berikutnya</small><strong>Evaluasi LLM <i data-lucide="arrow-right"></i></strong></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container">Bagian dari seri <a href="../">Belajar LLM</a> oleh <a href="/">Rizal Setya Perdana</a>.</div>
+  </footer>
+</main>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../assets/llm.js"></script>
+<script>
+const wait = ms => LLM.reducedMotion ? Promise.resolve() : LLM.sleep(ms);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+async function typeInto(el, text, token) {
+  el.textContent = '';
+  if (LLM.reducedMotion) { el.textContent = text; return; }
+  for (const p of text.match(/\s*\S+/g) || []) { if (token && token()) return; el.textContent += p; await LLM.sleep(45 + Math.random() * 45); }
+}
+
+/* ===== BAB 1: tangga adaptasi ===== */
+(function () {
+  const R = [
+    { n: 'Prompting', ic: 'message-square-text', hit: ['in'], m: [1, 1, 1],
+      d: '<b>Menulis instruksi yang jelas</b>, termasuk <em>system prompt</em>. Tidak butuh data maupun GPU, dan perubahannya langsung terasa. Selalu jadikan ini langkah pertama.' },
+    { n: 'Few-shot', ic: 'list-checks', hit: ['in'], m: [1, 2, 1],
+      d: 'Menambahkan <b>beberapa contoh</b> pasangan masukan dan keluaran ke <em>prompt</em> agar model meniru pola dan formatnya.' },
+    { n: 'RAG', ic: 'library', hit: ['in'], m: [3, 3, 2],
+      d: 'Mencari <b>potongan dokumen yang relevan</b>, lalu menyisipkannya ke <em>prompt</em>. Pendekatan ini butuh sistem pencarian yang terdiri dari <em>embedding</em> dan <em>vector database</em>.' },
+    { n: 'Tool use', ic: 'wrench', hit: ['in', 'out'], m: [3, 1, 2],
+      d: 'Model <b>meminta programmu menjalankan fungsi</b>, misalnya mengecek data, menghitung, atau mengirim pesan. Hasilnya dimasukkan kembali ke konteks, sehingga jawaban model bisa berupa panggilan alat.' },
+    { n: 'Fine-tuning', ic: 'sliders-horizontal', hit: ['w'], m: [4, 4, 4],
+      d: '<b>Melatih ulang bobot model</b> dengan contoh-contohmu. Pendekatan ini butuh data berkualitas, proses <em>training</em>, dan evaluasi. Hasilnya, perilaku baru "tertanam" di model tanpa perlu <em>prompt</em> yang panjang.' }
+  ];
+  const lad = document.getElementById('v1ladder');
+  lad.innerHTML = R.map((r, i) => `<button class="rung" data-i="${i}"><i data-lucide="${r.ic}"></i><small>Anak tangga ${i + 1}</small><b>${r.n}</b></button>`).join('');
+  const boxes = document.querySelectorAll('#v1 .pipe .box');
+  const dots = n => '<i class="f"></i>'.repeat(n) + '<i></i>'.repeat(5 - n);
+  function pick(i) {
+    const r = R[i];
+    lad.querySelectorAll('.rung').forEach((b, j) => b.classList.toggle('on', i === j));
+    boxes.forEach(b => b.classList.toggle('hit', r.hit.includes(b.dataset.b)));
+    ['m1', 'm2', 'm3'].forEach((id, k) => document.getElementById(id).innerHTML = dots(r.m[k]));
+    document.getElementById('v1desc').innerHTML = r.d + (r.hit.includes('w') ? ' <b>Yang diubah: bobot model.</b>' : ' <b>Yang diubah: konteks, sedangkan bobot model tetap.</b>');
+  }
+  lad.querySelectorAll('.rung').forEach(b => b.onclick = () => pick(+b.dataset.i));
+  LLM.icons(); pick(0);
+})();
+
+/* ===== BAB 2: zero-shot vs few-shot ===== */
+(function () {
+  const ins = 'Klasifikasikan sentimen ulasan berikut.\n\n';
+  const shots = '<span class="ex">Ulasan: Pengirimannya cepat banget!\nSentimen: POSITIF\n\nUlasan: Barang rusak, kecewa.\nSentimen: NEGATIF\n\nUlasan: Sesuai deskripsi, biasa saja.\nSentimen: NETRAL\n\n</span>';
+  const q = 'Ulasan: Rasanya enak, tapi antrenya lama sekali.\nSentimen:';
+  const out = [
+    'Ulasan ini memiliki sentimen campuran. Pelanggan menyukai rasa makanannya, yang merupakan hal positif, tetapi mengeluhkan waktu antre yang lama. Secara keseluruhan, ulasan ini bisa dianggap netral hingga cenderung positif.',
+    'NETRAL'
+  ];
+  const P = document.getElementById('v2prompt'), O = document.getElementById('v2out');
+  let run = 0;
+  function show(m) {
+    document.querySelectorAll('#v2seg button').forEach(b => b.classList.toggle('on', +b.dataset.m === m));
+    P.innerHTML = esc(ins) + (m ? shots : '') + esc(q);
+    const my = ++run; typeInto(O, out[m], () => my !== run);
+  }
+  document.querySelectorAll('#v2seg button').forEach(b => b.onclick = () => show(+b.dataset.m));
+  show(0);
+})();
+
+/* ===== BAB 3: RAG ===== */
+(function () {
+  const C = [
+    'Batas pengisian KRS semester ganjil adalah 15 Agustus. Keterlambatan dikenai denda administrasi.',
+    'Mahasiswa dapat mengajukan cuti akademik maksimal 2 semester selama masa studi, diajukan paling lambat 2 minggu sebelum perkuliahan.',
+    'Syarat sidang skripsi: lulus minimal 138 SKS, IPK minimal 2,75, dan bebas pinjaman perpustakaan.',
+    'Perpustakaan buka Senin–Jumat pukul 08.00–20.00 dan Sabtu pukul 08.00–14.00.',
+    'Beasiswa prestasi dibuka setiap Februari untuk mahasiswa dengan IPK minimal 3,5.',
+    'Nilai minimal kelulusan mata kuliah adalah C. Mata kuliah dengan nilai D atau E wajib diulang.'
+  ];
+  const Q = [
+    { q: 'Apa syarat ikut sidang skripsi?', s: [.18, .22, .91, .44, .31, .52],
+      no: 'Biasanya syarat sidang skripsi adalah menyelesaikan seluruh mata kuliah, mendapat persetujuan dosen pembimbing, dan memiliki IPK minimal 2,00. Sebaiknya tanyakan juga ke bagian akademik.',
+      yes: 'Menurut Panduan Akademik, syarat sidang skripsi adalah lulus minimal 138 SKS, memiliki IPK minimal 2,75, dan bebas pinjaman perpustakaan. [Sumber: chunk 3]' },
+    { q: 'Sampai jam berapa perpustakaan buka hari Sabtu?', s: [.12, .09, .38, .93, .10, .07],
+      no: 'Pada hari Sabtu, perpustakaan kampus umumnya buka hingga sore, sekitar pukul 16.00. Jam operasionalnya bisa berbeda di setiap kampus.',
+      yes: 'Pada hari Sabtu, perpustakaan buka pukul 08.00–14.00. [Sumber: chunk 4]' },
+    { q: 'Di mana mahasiswa boleh parkir motor?', s: [.11, .14, .09, .21, .08, .06],
+      no: 'Mahasiswa biasanya dapat parkir motor di area parkir utama dekat gedung rektorat dengan menunjukkan kartu mahasiswa.',
+      yes: 'Maaf, informasi tentang parkir tidak ditemukan di Panduan Akademik. Kamu bisa menanyakannya ke bagian umum atau petugas keamanan kampus.' }
+  ];
+  const TOPK = 2, MIN = .5;
+  let qi = 0, run = 0;
+  const seg = document.getElementById('v3q'), chunks = document.getElementById('v3chunks'),
+        P = document.getElementById('v3prompt'), O = document.getElementById('v3out'), flow = document.querySelectorAll('#v3flow span');
+  seg.innerHTML = Q.map((x, i) => `<button data-i="${i}">${x.q}</button>`).join('');
+  chunks.innerHTML = C.map((c, i) => `<div class="chunk"><span class="cid">chunk ${i + 1}</span><span class="score"></span><div>${c}</div><div class="sbar"></div></div>`).join('');
+  const cEls = chunks.querySelectorAll('.chunk');
+  const light = s => flow.forEach(f => f.classList.toggle('on', +f.dataset.s <= s));
+  function reset() {
+    run++; light(-1);
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === qi));
+    cEls.forEach(c => { c.className = 'chunk'; c.querySelector('.sbar').style.width = 0; });
+    P.innerHTML = esc('Pertanyaan: ' + Q[qi].q); O.textContent = '';
+  }
+  async function rag() {
+    reset(); const my = run, x = Q[qi], dead = () => my !== run;
+    light(0); await wait(500); if (dead()) return;
+    light(1); await wait(600); if (dead()) return;
+    light(2);
+    cEls.forEach((c, i) => { c.classList.add('scored'); c.querySelector('.score').textContent = x.s[i].toFixed(2); c.querySelector('.sbar').style.width = (x.s[i] * 100) + '%'; });
+    await wait(900); if (dead()) return;
+    const order = x.s.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    const top = order.slice(0, TOPK).filter(([v]) => v >= MIN).map(([, i]) => i);
+    cEls.forEach((c, i) => c.classList.add(top.includes(i) ? 'top' : 'low'));
+    light(3); await wait(500); if (dead()) return;
+    const ctx = top.length ? top.map(i => `[chunk ${i + 1}] ${C[i]}`).join('\n') : '(tidak ada chunk dengan skor ≥ ' + MIN + ')';
+    P.innerHTML = esc('Jawab HANYA berdasarkan konteks. Jika tidak ada, katakan tidak ditemukan. Sebutkan sumbernya.\n\nKonteks:\n') +
+      '<span class="ctx">' + esc(ctx) + '</span>' + esc('\n\nPertanyaan: ' + x.q);
+    await wait(500); if (dead()) return;
+    light(4); typeInto(O, x.yes, dead);
+  }
+  function noRag() {
+    reset(); const my = run;
+    P.innerHTML = esc('Pertanyaan: ' + Q[qi].q);
+    light(0); flow[4].classList.add('on');
+    typeInto(O, Q[qi].no, () => my !== run);
+  }
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { qi = +b.dataset.i; reset(); });
+  document.getElementById('v3run').onclick = rag;
+  document.getElementById('v3norag').onclick = noRag;
+  reset();
+})();
+
+/* ===== BAB 4: tool calling ===== */
+(function () {
+  const rows = document.querySelectorAll('#v4trace .row'), note = document.getElementById('v4note'), btn = document.getElementById('v4next');
+  const N = [
+    'Pengguna menanyakan sesuatu yang membutuhkan <b>data terkini</b>. Model tidak mungkin tahu cuaca hari ini dari data latihnya.',
+    'Model tidak langsung menjawab, tetapi menghasilkan <b>permintaan untuk memanggil alat</b> beserta argumennya.',
+    '<b>Programmu</b>, bukan model, yang benar-benar memanggil API cuaca, lalu mengembalikan hasilnya ke konteks.',
+    'Dengan hasil alat yang sudah ada di konteks, model menyusun <b>jawaban akhir</b> dalam bahasa yang mudah dipahami.'
+  ];
+  let s = 0;
+  function render() { rows.forEach((r, i) => r.classList.toggle('on', i < s)); note.innerHTML = s ? N[s - 1] : 'Tekan <b>Langkah berikutnya</b>.'; btn.disabled = s >= rows.length; }
+  btn.onclick = () => { s++; render(); };
+  document.getElementById('v4reset').onclick = () => { s = 0; render(); };
+  render();
+})();
+
+/* ===== BAB 5: kurva loss & overfitting ===== */
+(function () {
+  const E = document.getElementById('v5e'), svg = document.getElementById('v5svg'), out = document.getElementById('v5out'), verdict = document.getElementById('v5verdict');
+  const train = e => 2.1 * Math.exp(-e / 2.2) + 0.25 - 0.012 * e;
+  const val = e => 2.1 * Math.exp(-e / 2.2) + 0.48 + 0.022 * Math.pow(Math.max(0, e - 4), 1.7);
+  const X0 = 50, X1 = 580, Y0 = 225, Y1 = 20, maxY = 2.6;
+  const x = e => X0 + (e / 12) * (X1 - X0), y = v => Y0 - (v / maxY) * (Y0 - Y1);
+  const path = (f, upto) => { let d = ''; for (let e = 0; e <= upto + 1e-9; e += 0.1) d += (d ? 'L' : 'M') + x(e).toFixed(1) + ' ' + y(f(e)).toFixed(1); return d; };
+  const ANS = {
+    under: ['Terima kasih atas masukan Anda. Kami akan meneruskannya kepada pihak terkait.', 'Belum cukup belajar', 'under', 'hourglass'],
+    good: ['Waduh, maaf ya, Kak! Mau aku buatkan ulang dengan gula lebih sedikit? Kakak juga bisa memilih opsi kurang manis di pesanan berikutnya.', 'Pas', 'good', 'circle-check'],
+    over: ['Maaf ya, Kak. Boleh kirim nomor pesanannya? Aku cek sekarang.', '<em>Overfitting</em> (menghafal)', 'over', 'triangle-alert']
+  };
+  let last = '';
+  function draw() {
+    const e = +E.value; document.getElementById('v5ev').textContent = e;
+    let g = `<line class="ax" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/><line class="ax" x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}"/>`;
+    for (let k = 0; k <= 12; k += 2) g += `<text x="${x(k)}" y="${Y0 + 16}" text-anchor="middle">${k}</text>`;
+    g += `<text x="${X1}" y="${Y0 + 32}" text-anchor="end">epoch</text><text x="${X0 - 8}" y="${Y1 + 4}" text-anchor="end">loss</text>`;
+    g += `<rect x="${x(4.5)}" y="${Y1}" width="${x(7.5) - x(4.5)}" height="${Y0 - Y1}" fill="#d8f3ee" opacity=".6"/><text x="${(x(4.5) + x(7.5)) / 2}" y="${Y1 + 14}" text-anchor="middle" style="fill:#178f81;font-weight:700">zona pas</text>`;
+    g += `<path d="${path(train, 12)}" fill="none" stroke="#4ea3e6" stroke-width="2" opacity=".18"/><path d="${path(val, 12)}" fill="none" stroke="#ff6b3d" stroke-width="2" opacity=".18"/>`;
+    g += `<path d="${path(train, e)}" fill="none" stroke="#4ea3e6" stroke-width="3" stroke-linecap="round"/><path d="${path(val, e)}" fill="none" stroke="#ff6b3d" stroke-width="3" stroke-linecap="round"/>`;
+    g += `<circle cx="${x(e)}" cy="${y(train(e))}" r="5" fill="#4ea3e6"/><circle cx="${x(e)}" cy="${y(val(e))}" r="5" fill="#ff6b3d"/>`;
+    g += `<text x="${x(e) + 8}" y="${y(val(e)) - 8}" style="fill:#e85420;font-weight:700">${val(e).toFixed(2)}</text>`;
+    svg.innerHTML = g;
+    const k = e <= 4 ? 'under' : e <= 7 ? 'good' : 'over';
+    verdict.className = 'verdict ' + ANS[k][2];
+    verdict.innerHTML = `<i data-lucide="${ANS[k][3]}"></i> ${ANS[k][1]}`; LLM.icons();
+    if (k !== last) { last = k; out.textContent = ANS[k][0]; }
+  }
+  E.oninput = draw; draw();
+})();
+
+/* ===== BAB 5: LoRA ===== */
+(function () {
+  const RS = [1, 4, 8, 16, 32, 64], D = 4096, G = 16; // grid tampilan 16x16
+  let mode = 'lora';
+  const R = document.getElementById('v6r'), vis = document.getElementById('v6vis');
+  const grid = (rows, cols, cls) => `<div class="grid ${cls}" style="grid-template-columns:repeat(${cols},9px)">${'<i></i>'.repeat(rows * cols)}</div>`;
+  const fmt = n => n.toLocaleString('id-ID');
+  function render() {
+    const r = RS[+R.value]; document.getElementById('v6rv').textContent = r;
+    document.getElementById('v6rl').style.display = mode === 'lora' ? '' : 'none';
+    document.querySelectorAll('#v6seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    const vr = Math.max(1, Math.round(r / 8)); // lebar tampilan matriks kecil
+    if (mode === 'full') {
+      vis.innerHTML = `<div class="mat">${grid(G, G, 'full')}W (semua dilatih)</div>`;
+      document.getElementById('v6n').textContent = fmt(D * D);
+      document.getElementById('v6p').textContent = '100%';
+    } else {
+      vis.innerHTML = `<div class="mat">${grid(G, G, 'frozen')}W (beku)</div><span class="op">+</span>` +
+        `<div class="mat">${grid(G, vr, 'train')}B (${D}×${r})</div><span class="op">×</span>` +
+        `<div class="mat">${grid(vr, G, 'train')}A (${r}×${D})</div>`;
+      const n = 2 * D * r;
+      document.getElementById('v6n').textContent = fmt(n);
+      document.getElementById('v6p').textContent = (n / (D * D) * 100).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + '%';
+    }
+  }
+  R.oninput = render;
+  document.querySelectorAll('#v6seg button').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
+  render();
+})();
+
+/* ===== BAB 6: pemilih pendekatan ===== */
+(function () {
+  const Q = [
+    'Apakah jawaban harus berdasarkan dokumen atau data milikmu, atau informasi yang sering berubah?',
+    'Apakah model perlu mengambil data terkini atau melakukan aksi, seperti mengecek basis data, mengirim email, atau menghitung?',
+    'Apakah kamu butuh gaya, format, atau perilaku yang sangat spesifik, dan hasilnya tetap belum sesuai meski <em>prompt</em> dan contoh sudah dicoba?',
+    'Apakah kamu punya setidaknya ratusan contoh pasangan masukan dan keluaran yang berkualitas?'
+  ];
+  const ans = [null, null, null, null];
+  const qs = document.getElementById('v7qs'), recs = document.getElementById('v7recs');
+  qs.innerHTML = Q.map((q, i) => `<div class="q"><p>${q}</p><div class="yn" data-i="${i}"><button data-v="1">Ya</button><button data-v="0" class="no">Tidak</button></div></div>`).join('');
+  const card = (ic, t, p, warn) => `<div class="rec${warn ? ' warn' : ''}"><b><i data-lucide="${ic}"></i> ${t}</b><p>${p}</p></div>`;
+  function render() {
+    let h = card('message-square-text', '<em>Prompting</em> dan <em>few-shot</em>', 'Ini selalu menjadi fondasi. Tulis instruksi yang jelas dan sertakan contoh.');
+    if (ans[0] === 1) h += card('library', 'RAG', 'Simpan dokumenmu di <em>vector database</em>, lalu sisipkan bagian yang relevan ke <em>prompt</em>.');
+    if (ans[1] === 1) h += card('wrench', '<em>Tool use</em>', 'Tentukan fungsi-fungsi yang boleh dipanggil model, dan minta konfirmasi untuk setiap aksi yang mengubah data.');
+    if (ans[2] === 1 && ans[3] === 1) h += card('sliders-horizontal', '<em>Fine-tuning</em>', 'Kasusmu memenuhi syarat. Mulailah dengan LoRA, lalu bandingkan hasilnya dengan model yang hanya diberi <em>prompt</em>.');
+    if (ans[2] === 1 && ans[3] === 0) h += card('triangle-alert', 'Kumpulkan data dulu', '<em>Fine-tuning</em> membutuhkan contoh yang berkualitas. Sambil mengumpulkannya, perbaiki dulu <em>prompt</em> dan contoh <em>few-shot</em>.', true);
+    if (ans[2] === 0 && ans[3] === 1) h += card('lightbulb', 'Data contohmu tetap berguna', 'Gunakan sebagai contoh <em>few-shot</em> dan sebagai data evaluasi. <em>Fine-tuning</em> belum tentu diperlukan.', true);
+    if (ans.every(a => a === null)) h += '<div class="rec warn"><b><i data-lucide="mouse-pointer-click"></i> Jawab pertanyaan di atas</b><p>Rekomendasi akan muncul sesuai jawabanmu.</p></div>';
+    recs.innerHTML = h; LLM.icons();
+  }
+  qs.querySelectorAll('.yn').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const i = +g.dataset.i, v = +b.dataset.v;
+    ans[i] = ans[i] === v ? null : v;
+    g.querySelectorAll('button').forEach(x => x.classList.toggle('on', ans[i] === +x.dataset.v));
+    render();
+  }));
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluasi LLM | Belajar LLM</title>
+<meta name="description" content="Cara mengukur kualitas LLM: exact match, F1, perplexity, benchmark, pass@k, LLM-as-a-judge, arena Elo, dan evaluasi RAG, dijelaskan dalam bahasa Indonesia dengan visualisasi interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/llm.css">
+<style>
+  /* ---- umum ---- */
+  .panel { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+  .panel .k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .panel p { font-size: 14.5px; color: var(--text); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .seg { display: inline-flex; background: var(--bg2); border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap; margin-bottom: 14px; }
+  .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .pill.ok { background: var(--mint-soft); color: var(--mint-deep); }
+  .pill.bad { background: var(--rose-soft); color: #b03a64; }
+  .pill.mid { background: var(--gold-soft); color: var(--gold-deep); }
+  .pill.info { background: var(--bg2); color: var(--text-2); }
+  .note { font-size: 14px; color: var(--text-2); margin-top: 12px; min-height: 1.6em; }
+  .note b { color: var(--text); }
+
+  /* ---- Bab 1: peta ---- */
+  .map-svg { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
+  .map-svg .ax { stroke: var(--border-strong); }
+  .map-svg text { font-family: Inter, sans-serif; }
+  .map-svg .axl { font-size: 11px; fill: var(--text-3); font-weight: 600; }
+  .map-svg .pt { cursor: pointer; }
+  .map-svg .pt circle { fill: var(--surface); stroke: var(--primary); stroke-width: 2.5; transition: r .2s, fill .2s; }
+  .map-svg .pt text { font-size: 12.5px; font-weight: 600; fill: var(--text-2); }
+  .map-svg .pt:hover circle, .map-svg .pt.on circle { fill: var(--primary); }
+  .map-svg .pt.on text { fill: var(--primary-deep); font-weight: 700; }
+  .map-desc { margin-top: 14px; font-size: 14.5px; color: var(--text-2); min-height: 4.8em; }
+  .map-desc b { color: var(--text); }
+
+  /* ---- Bab 2: EM & F1 ---- */
+  .cands { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .cands button { font: inherit; font-size: 13px; border: 1px solid var(--border-strong); background: var(--surface-soft); border-radius: 8px; padding: 5px 10px; cursor: pointer; color: var(--text-2); }
+  .cands button.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-deep); font-weight: 600; }
+  .tokline { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .tokline .k { flex: 0 0 120px; font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
+  .tok.hit { background: var(--mint-soft); border-color: var(--mint); }
+  .tok.miss { background: var(--bg2); color: var(--text-3); }
+
+  /* ---- Bab 3: perplexity ---- */
+  .ppl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; min-height: 150px; padding: 8px 4px 0; }
+  .ppl-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 70px; }
+  .ppl-col .barw { height: 70px; width: 26px; background: var(--bg2); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+  .ppl-col .barw i { display: block; width: 100%; background: var(--sky); border-radius: 6px; transition: height .5s cubic-bezier(.2,.8,.2,1); }
+  .ppl-col.shock .barw i { background: var(--rose); }
+  .ppl-col small { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); }
+  .ppl-col small.s { color: var(--text-3); }
+  .ppl-col.shock small.s { color: #b03a64; font-weight: 600; }
+
+  /* ---- Bab 4: benchmark ---- */
+  .bench { display: flex; flex-direction: column; gap: 14px; margin: 6px 0 4px; }
+  .bench-row { display: grid; grid-template-columns: 80px 1fr 120px; align-items: center; gap: 12px; font-size: 14px; }
+  .bench-row .lbl { font-weight: 700; }
+  .bench-row .val { font-family: var(--mono); font-size: 13px; color: var(--text-2); }
+  .scale { position: relative; height: 30px; background: var(--bg2); border-radius: 8px; }
+  .scale .band { position: absolute; top: 11px; height: 8px; border-radius: 4px; opacity: .35; transition: left .45s, width .45s; }
+  .scale .dot { position: absolute; top: 7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; border: 2px solid #fff; transition: left .45s; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+  .scale .truth { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: var(--text); opacity: .35; }
+  .rowA .band, .rowA .dot { background: var(--violet); }
+  .rowB .band, .rowB .dot { background: var(--primary); }
+  .axis { display: grid; grid-template-columns: 80px 1fr 120px; gap: 12px; font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+  .axis .ticks { display: flex; justify-content: space-between; }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .chk input { accent-color: var(--primary); width: 16px; height: 16px; }
+
+  /* ---- Bab 5: pass@k ---- */
+  .samples { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-bottom: 16px; }
+  .samples button { font: inherit; font-size: 11.5px; font-weight: 600; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; background: var(--rose-soft); color: #b03a64; transition: background .2s, color .2s; }
+  .samples button svg.lucide { width: 20px; height: 20px; }
+  .samples button.pass { background: var(--mint-soft); color: var(--mint-deep); border-color: var(--mint); }
+  .formula { font-family: var(--mono); font-size: 13.5px; background: var(--bg2); border-radius: 10px; padding: 10px 14px; color: var(--text); margin-top: 12px; }
+  .code-block { background: #1c1a16; color: #f1ead7; border-radius: 12px; margin: 18px 0; overflow: hidden; font-family: var(--mono); font-size: 13px; line-height: 1.65; }
+  .code-head { padding: 8px 14px; background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.06); font-family: Inter, sans-serif; font-size: 12px; color: #c8c0a8; }
+  .code-block pre { padding: 14px 18px; overflow-x: auto; }
+  .tk-k { color: #ff8a5a; } .tk-s { color: #9bd8a4; } .tk-c { color: #9a9279; font-style: italic; }
+
+  /* ---- Bab 6: juri ---- */
+  .ans .tagab { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px; color: #fff; }
+  .ans .tagab.A { background: var(--violet); } .ans .tagab.B { background: var(--primary); }
+  .ans.win { border-color: var(--mint); box-shadow: 0 0 0 2px var(--mint-soft); }
+  .judge { margin-top: 14px; background: var(--violet-soft); border-radius: 12px; padding: 12px 16px; }
+  .judge .k { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--violet-deep); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .judge p { font-size: 14.5px; color: var(--text); min-height: 1.6em; }
+  table.rub { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 12px; background: var(--surface); border-radius: 10px; overflow: hidden; }
+  table.rub th, table.rub td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  table.rub th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); background: var(--bg2); }
+  table.rub td.n { font-family: var(--mono); text-align: center; }
+  table.rub tr.tot td { font-weight: 700; }
+
+  /* ---- Bab 7: arena ---- */
+  .lb { display: flex; flex-direction: column; gap: 8px; }
+  .lb-row { display: grid; grid-template-columns: 26px 120px 1fr 64px; align-items: center; gap: 10px; font-size: 14px; }
+  .lb-row .rk { font-family: var(--mono); font-weight: 700; color: var(--text-3); }
+  .lb-row .nm { font-weight: 700; }
+  .lb-row .nm small { display: block; font-weight: 500; font-size: 11.5px; color: var(--text-3); }
+  .lb-row .track { height: 20px; background: var(--bg2); border-radius: 6px; overflow: hidden; position: relative; }
+  .lb-row .fill { height: 100%; border-radius: 6px; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+  .lb-row .r { font-family: var(--mono); font-size: 13px; font-weight: 600; text-align: right; }
+  .lb-row.flash .track { box-shadow: 0 0 0 2px var(--gold); }
+  .duel-log { margin-top: 14px; font-size: 13px; color: var(--text-2); font-family: var(--mono); min-height: 5.5em; }
+  .duel-log div { padding: 2px 0; }
+  .prose .eq { display: block; font-family: var(--mono); font-size: 14px; background: var(--bg2); border-radius: 10px; padding: 10px 14px; margin: 12px 0; color: var(--text); }
+
+  /* ---- Bab 8: RAG ---- */
+  .claims { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .claim { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; background: var(--surface-soft); font-size: 14px; transition: all .3s; }
+  .claim .ic { color: var(--text-3); padding-top: 2px; }
+  .claim .why { grid-column: 2 / 4; font-size: 12.5px; color: var(--text-3); display: none; }
+  .claim.ok { border-color: var(--mint); background: var(--mint-soft); }
+  .claim.bad { border-color: var(--rose); background: var(--rose-soft); }
+  .claim.none { border-color: var(--gold); background: var(--gold-soft); }
+  .claim.ok .why, .claim.bad .why, .claim.none .why { display: block; }
+  .claim.checking { box-shadow: 0 0 0 2px var(--sky-soft); border-color: var(--sky); }
+
+  /* ---- Rangkuman ---- */
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; margin: 18px 0; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: var(--bg2); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
+  table.cmp td:first-child { font-weight: 700; }
+  .tbl-wrap { overflow-x: auto; }
+  .steps { counter-reset: st; list-style: none; margin: 16px 0; display: grid; gap: 8px; }
+  .steps li { counter-increment: st; position: relative; padding: 10px 14px 10px 50px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 14.5px; color: var(--text-2); }
+  .steps li::before { content: counter(st); position: absolute; left: 14px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 12.5px; display: grid; place-items: center; }
+  .steps li b { color: var(--text); }
+
+  @media (max-width: 760px) {
+    .two { grid-template-columns: 1fr; }
+    .samples { grid-template-columns: repeat(5, 1fr); }
+    .bench-row, .axis { grid-template-columns: 60px 1fr 92px; gap: 8px; }
+    .lb-row { grid-template-columns: 22px 92px 1fr 52px; }
+    .tokline .k { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-logo" href="../"><span class="dot"></span> Belajar LLM</a>
+    <nav class="sb-nav">
+      <div class="sb-group">
+        <div class="sb-group-title">Modul 03 · Evaluasi</div>
+        <a class="sb-link" href="#mulai"><span class="num">00</span> Kenapa perlu?</a>
+        <a class="sb-link" href="#bab1"><span class="num">01</span> Peta evaluasi</a>
+        <a class="sb-link" href="#bab2"><span class="num">02</span> Exact match &amp; F1</a>
+        <a class="sb-link" href="#bab3"><span class="num">03</span> Perplexity</a>
+        <a class="sb-link" href="#bab4"><span class="num">04</span> Benchmark</a>
+        <a class="sb-link" href="#bab5"><span class="num">05</span> Uji fungsional</a>
+        <a class="sb-link" href="#bab6"><span class="num">06</span> LLM sebagai juri</a>
+        <a class="sb-link" href="#bab7"><span class="num">07</span> Penilaian manusia</a>
+        <a class="sb-link" href="#bab8"><span class="num">08</span> Evaluasi RAG</a>
+        <a class="sb-link" href="#rangkuman"><span class="num"><i data-lucide="check"></i></span> Rangkuman</a>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-title">Navigasi</div>
+        <a class="sb-link" href="../adaptasi/"><span class="num"><i data-lucide="arrow-left"></i></span> Modul 02</a>
+        <a class="sb-link" href="../"><span class="num"><i data-lucide="layout-grid"></i></span> Semua modul</a>
+      </div>
+    </nav>
+  </aside>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="mulai">
+    <div class="container">
+      <div class="hero-pill"><span class="tag">Modul 03</span> Evaluasi LLM · ~60 menit</div>
+      <h1>Jawabannya terdengar meyakinkan.<br>Bagaimana tahu <span class="hl">jawabannya memang bagus?</span></h1>
+      <p class="lead">Setelah memilih model, menulis <em>prompt</em>, atau melakukan <em>fine-tuning</em>, selalu muncul pertanyaan yang sama: apakah hasilnya lebih baik dari sebelumnya? Mencoba lima pertanyaan lalu merasa "sepertinya sudah bagus" belum cukup. Modul ini membahas beberapa cara mengukur kualitas LLM, dari rumus sederhana sampai penilaian manusia, lengkap dengan kelebihan dan jebakannya.</p>
+      <div class="outcome" style="background:var(--surface)">
+        <ul>
+          <li><strong>Membedakan</strong> evaluasi berbasis jawaban acuan, <em>benchmark</em>, uji fungsional, <em>LLM-as-a-judge</em>, dan penilaian manusia.</li>
+          <li><strong>Menghitung</strong> dan menafsirkan metrik dasar: <em>exact match</em>, F1, <em>perplexity</em>, akurasi, dan <em>pass@k</em>.</li>
+          <li><strong>Mengenali</strong> jebakan umum: skor yang naik karena kebetulan, kontaminasi data, dan bias juri.</li>
+          <li><strong>Merancang</strong> evaluasi sederhana untuk proyekmu sendiri.</li>
+        </ul>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#bab1">Mulai Bab 1 <i data-lucide="arrow-right"></i></a>
+        <a class="btn btn-ghost" href="../adaptasi/">Belum baca Modul 02?</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 1 ================= -->
+  <section class="bab" id="bab1">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 01</span>
+        <h2>Menilai LLM <span class="hl">tidak semudah memeriksa ujian</span></h2>
+        <p class="bab-lead">Soal hitungan punya satu jawaban benar. Permintaan "jelaskan fotosintesis untuk anak SD" punya ribuan jawaban yang sama-sama bagus. Di situlah inti kesulitannya.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan mengapa jawaban terbuka <strong>sulit dinilai secara otomatis</strong>.</li>
+        <li>Memetakan metode evaluasi berdasarkan <strong>biaya</strong> dan <strong>kemampuannya menilai jawaban terbuka</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Model klasifikasi biasa cukup dinilai dengan akurasi: tebakannya cocok dengan label atau tidak. LLM berbeda. Keluarannya berupa teks bebas, bisa berubah setiap kali dijalankan karena <em>sampling</em> (ingat <em>temperature</em> di <a href="../fundamental/#bab5">Modul 01</a>), dan kualitasnya punya banyak sisi: benar atau tidak, lengkap atau tidak, sopan atau tidak, aman atau tidak.</p>
+        <p>Karena itu, tidak ada satu metrik yang cukup untuk semuanya. Yang ada adalah <strong>sekumpulan metode</strong> dengan kekuatan masing-masing. Secara kasar, semakin murah sebuah metode, semakin kaku cara menilainya. Semakin mampu menilai jawaban terbuka, semakin mahal dan lambat metode itu.</p>
+      </div>
+
+      <div class="viz" id="v1">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Peta metode evaluasi: klik setiap titik</span></div>
+        <div class="viz-body">
+          <svg class="map-svg" id="v1svg" viewBox="0 0 640 330" role="img" aria-label="Peta metode evaluasi berdasarkan biaya dan kemampuan menilai jawaban terbuka"></svg>
+          <div class="map-desc" id="v1desc"></div>
+        </div>
+        <div class="viz-foot">Posisi titik bersifat kira-kira, sekadar untuk membandingkan, bukan hasil pengukuran.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Tiga pertanyaan sebelum mengukur</div>
+        <p><strong>Apa yang dianggap bagus?</strong> Tepat, lengkap, ringkas, ramah, atau aman. <strong>Dibandingkan dengan apa?</strong> Jawaban acuan, jawaban model lain, atau daftar kriteria. <strong>Siapa yang menilai?</strong> Rumus, program, model lain, atau manusia. Jawaban ketiga pertanyaan ini menentukan metode yang cocok.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 01</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Pilih alat ukurnya</h3>
+        <p>Untuk tiga tugas berikut, metode mana di peta yang paling cocok? <strong>(a)</strong> Mengambil tanggal jatuh tempo dari surat tagihan. <strong>(b)</strong> Menulis fungsi Python. <strong>(c)</strong> Membalas keluhan pelanggan dengan ramah.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">(a) <em>Exact match</em>, karena jawabannya pendek dan pasti. (b) Uji fungsional, karena kodenya bisa dijalankan dan dites. (c) <em>LLM-as-a-judge</em> dengan rubrik, lalu sebagian dicek manusia, karena "ramah" tidak bisa diukur dengan mencocokkan kata.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 2 ================= -->
+  <section class="bab" id="bab2">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 02</span>
+        <h2><em>Exact match</em> dan F1: <span class="hl">mencocokkan dengan kunci jawaban</span></h2>
+        <p class="bab-lead">Cara paling sederhana adalah menyiapkan jawaban acuan, lalu membandingkannya dengan jawaban model. Cepat dan murah, tetapi ada jebakannya.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menghitung <strong><em>exact match</em></strong> dan <strong>F1</strong> tingkat kata.</li>
+        <li>Mengenali kasus ketika metrik ini <strong>menghukum jawaban benar</strong> atau <strong>meloloskan jawaban salah</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p><strong><em>Exact match</em></strong> (EM) memberi nilai 1 jika jawaban model persis sama dengan jawaban acuan, dan 0 jika tidak. Karena aturan ini terlalu ketat, kedua teks biasanya <strong>dinormalisasi</strong> lebih dulu: semua huruf dijadikan kecil, tanda baca dibuang, dan spasi dirapikan.</p>
+        <p>F1 lebih lunak. Kedua jawaban dipecah menjadi kata, lalu dihitung kata yang sama. <strong>Presisi</strong> menjawab "berapa bagian jawaban model yang ada di acuan?", sedangkan <em>recall</em> menjawab "berapa bagian acuan yang berhasil disebut model?". F1 adalah rata-rata harmonis keduanya. Metrik sejenis seperti BLEU dan ROUGE juga menghitung kata yang sama, dan dulu banyak dipakai untuk menilai terjemahan serta ringkasan.</p>
+      </div>
+
+      <div class="viz" id="v2">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Kalkulator EM dan F1</span></div>
+        <div class="viz-body">
+          <div class="panel" style="margin-bottom:14px">
+            <div class="k"><i data-lucide="circle-help"></i> Pertanyaan</div>
+            <p>Kapan Indonesia memproklamasikan kemerdekaan? <span style="color:var(--text-3)">Jawaban acuan:</span> <b>17 Agustus 1945</b></p>
+          </div>
+          <div class="cands" id="v2cands"></div>
+          <input type="text" id="v2in" placeholder="Atau tulis jawabanmu sendiri di sini" aria-label="Jawaban kandidat">
+          <div style="margin-top:14px">
+            <div class="tokline"><span class="k">Acuan</span><span id="v2ref"></span></div>
+            <div class="tokline"><span class="k">Jawaban model</span><span id="v2cand"></span></div>
+          </div>
+          <div class="stat-row" id="v2stats"></div>
+          <div class="note" id="v2note"></div>
+        </div>
+        <div class="viz-foot">Kata berwarna hijau adalah kata yang sama di kedua jawaban setelah normalisasi.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Yang menarik</div>
+        <p>"17-08-1945" benar, tetapi F1-nya nol. "18 Agustus 1945" salah, tetapi F1-nya 0,67. Metrik ini mengukur <strong>kemiripan kata, bukan kebenaran makna</strong>. Metrik ini cocok untuk jawaban pendek dan pasti seperti nama, angka, atau label kategori, tetapi berisiko untuk jawaban yang panjang.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 02</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
+        <h3>Kalahkan metriknya</h3>
+        <p>Tulis di kotak isian sebuah jawaban yang <strong>salah</strong> tetapi mendapat F1 setinggi mungkin, lalu sebuah jawaban yang <strong>benar</strong> tetapi F1-nya serendah mungkin. Apa pelajarannya untuk merancang soal evaluasi?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Jawaban salah dengan F1 tinggi: "17 Agustus 1946" (0,67). Jawaban benar dengan F1 rendah: "tujuh belas Agustus empat puluh lima". Pelajarannya: untuk metrik berbasis kata, tetapkan format jawaban yang ketat (misalnya minta format TTTT-BB-HH), atau sediakan beberapa jawaban acuan sekaligus.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 3 ================= -->
+  <section class="bab" id="bab3">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 03</span>
+        <h2><em>Perplexity</em>: <span class="hl">seberapa terkejut model?</span></h2>
+        <p class="bab-lead">Metrik ini tidak butuh kunci jawaban. Yang diukur adalah seberapa baik model menebak sebuah teks yang sudah ada, token demi token.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan <em>perplexity</em> sebagai ukuran <strong>keterkejutan</strong> model.</li>
+        <li>Mengetahui kapan <em>perplexity</em> <strong>berguna</strong> dan kapan <strong>menyesatkan</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Masih ingat <a href="../fundamental/#bab1">Bab 1 Modul 01</a>? Di setiap langkah, model memberi peluang untuk setiap kemungkinan token berikutnya. Jika kita menyodorkan sebuah kalimat, kita bisa melihat berapa peluang yang diberikan model untuk token yang memang muncul. Peluang tinggi berarti model tidak terkejut, sedangkan peluang rendah berarti model terkejut.</p>
+        <p><em>Perplexity</em> merangkum keterkejutan itu menjadi satu angka. Caranya, hitung rata-rata minus logaritma peluang setiap token, lalu jadikan rata-rata itu pangkat dari bilangan e. Hasilnya bisa dibaca sebagai "model seolah ragu di antara sekian banyak pilihan token". Nilai 2 berarti model cukup yakin, sedangkan nilai 500 berarti model hampir menebak asal.</p>
+      </div>
+
+      <div class="viz" id="v3">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Peluang tiap token dan <em>perplexity</em>-nya</span></div>
+        <div class="viz-body">
+          <div class="seg" id="v3seg"></div>
+          <div class="ppl-row" id="v3row"></div>
+          <div class="stat-row" id="v3stats"></div>
+          <div class="note" id="v3note"></div>
+        </div>
+        <div class="viz-foot">Batang menunjukkan peluang yang diberikan model untuk token itu. Angka di bawahnya adalah keterkejutan (minus logaritma peluang). Angka-angkanya ilustrasi.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Batasnya</div>
+        <p><em>Perplexity</em> rendah berarti teks terasa wajar bagi model, <strong>belum tentu benar atau berguna</strong>. Angkanya juga bergantung pada <em>tokenizer</em>, sehingga tidak adil membandingkan dua model dengan <em>tokenizer</em> berbeda. Metrik ini paling berguna saat <em>pretraining</em> dan untuk membandingkan beberapa versi dari model yang sama.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 03</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Mana yang paling mengejutkan?</h3>
+        <p>Bandingkan ketiga kalimat. Token mana yang paling menaikkan <em>perplexity</em> pada kalimat dengan fakta keliru? Mengapa kalimat itu tetap jauh lebih "wajar" daripada kalimat dengan urutan acak?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Token "Surabaya" mendapat peluang sangat kecil, sehingga keterkejutannya besar. Namun tata bahasa kalimat itu tetap rapi, jadi token lainnya mudah ditebak. Pada kalimat acak, hampir setiap token sulit ditebak.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 4 ================= -->
+  <section class="bab" id="bab4">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 04</span>
+        <h2><em>Benchmark</em>: <span class="hl">ujian bersama untuk semua model</span></h2>
+        <p class="bab-lead">Agar model bisa dibandingkan secara adil, semua model mengerjakan soal yang sama. Kumpulan soal standar ini disebut <em>benchmark</em>.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Mengenal beberapa <em>benchmark</em> populer dan <strong>apa yang diukurnya</strong>.</li>
+        <li>Menjelaskan mengapa <strong>selisih skor yang kecil</strong> belum tentu berarti, terutama jika soalnya sedikit.</li>
+        <li>Mengenali bahaya <strong>kontaminasi data</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Beberapa nama yang sering muncul di pengumuman model baru: MMLU (soal pilihan ganda dari puluhan bidang ilmu), GSM8K (soal cerita matematika), HumanEval (menulis fungsi Python), dan IndoMMLU (soal ujian sekolah di Indonesia). Format pilihan ganda populer karena penilaiannya mudah: cukup cocokkan huruf jawabannya.</p>
+        <p>Ada dua jebakan. Pertama, <strong>skor ujian mengandung unsur keberuntungan</strong>. Model yang kemampuan sebenarnya 75% bisa mendapat 70% atau 80% pada satu set soal tertentu, terutama jika soalnya sedikit. Kedua, <strong>kontaminasi data</strong>. Soal <em>benchmark</em> tersebar di internet, sehingga bisa ikut terbaca saat <em>pretraining</em>. Model lalu seperti hafal kunci jawaban, dan skornya naik tanpa kemampuan yang benar-benar meningkat.</p>
+      </div>
+
+      <div class="viz" id="v4">
+        <div class="viz-head"><span class="badge">Simulasi</span><span class="title">Dua model, satu ujian</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Jumlah soal <input type="range" id="v4n" min="0" max="6" step="1" value="2"><span class="val" id="v4nv">100</span></label>
+            <button class="btn btn-primary btn-sm" id="v4run"><i data-lucide="play"></i> Ujikan lagi</button>
+            <button class="btn btn-ghost btn-sm" id="v4run100"><i data-lucide="repeat"></i> Ujikan 100 kali</button>
+          </div>
+          <div class="controls">
+            <label class="chk"><input type="checkbox" id="v4leak"> Sebagian soal bocor ke data <em>training</em> Model B</label>
+          </div>
+          <div class="bench">
+            <div class="bench-row rowA"><span class="lbl">Model A</span><div class="scale"><span class="truth" style="left:44%"></span><span class="band"></span><span class="dot"></span></div><span class="val"></span></div>
+            <div class="bench-row rowB"><span class="lbl">Model B</span><div class="scale"><span class="truth" style="left:50%"></span><span class="band"></span><span class="dot"></span></div><span class="val"></span></div>
+            <div class="axis"><span></span><div class="ticks"><span>50%</span><span>60%</span><span>70%</span><span>80%</span><span>90%</span><span>100%</span></div><span></span></div>
+          </div>
+          <div class="note" id="v4note"></div>
+          <div class="note" id="v4tally"></div>
+        </div>
+        <div class="viz-foot">Kemampuan sebenarnya Model A 72% dan Model B 75% (garis tipis vertikal). Titik adalah skor hasil ujian, pita adalah rentang kepercayaan 95%.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Aturan praktis</div>
+        <p>Dengan 100 soal, rentang galat skor sekitar ±9 poin. Dengan 1.000 soal, sekitar ±3 poin. Selisih yang lebih kecil dari rentang galat sebaiknya <strong>dianggap seri</strong>. Selain itu, skor <em>benchmark</em> umum belum tentu mewakili kasusmu. Model terbaik di MMLU belum tentu terbaik untuk menjawab pertanyaan pelanggan tokomu.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 04</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
+        <h3>Berapa soal yang cukup?</h3>
+        <p>Atur jumlah soal ke 20, lalu klik "Ujikan 100 kali". Seberapa sering Model A unggul atau seri, padahal sebenarnya lebih lemah? Ulangi dengan 1.000 soal. Setelah itu, nyalakan kebocoran soal. Apa yang terjadi pada selisihnya?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Dengan 20 soal, Model A unggul atau seri pada hampir separuh ulangan. Dengan 1.000 soal, angkanya turun menjadi sekitar 6 dari 100. Saat soal bocor, Model B tampak unggul jauh (sekitar 82%), padahal kemampuan sebenarnya tetap 75%.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 5 ================= -->
+  <section class="bab" id="bab5">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 05</span>
+        <h2>Uji fungsional: <span class="hl">jalankan saja hasilnya</span></h2>
+        <p class="bab-lead">Untuk beberapa tugas, kebenaran bisa diperiksa oleh program. Kode bisa dijalankan, JSON bisa divalidasi, dan angka akhir soal matematika bisa dicocokkan.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan evaluasi berbasis <strong><em>unit test</em></strong> untuk tugas menulis kode.</li>
+        <li>Menghitung dan menafsirkan <strong><em>pass@k</em></strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Pada <em>benchmark</em> kode seperti HumanEval, model diminta menulis sebuah fungsi. Fungsi itu lalu dijalankan terhadap sekumpulan <em>unit test</em>, dan jawaban dianggap benar hanya jika <strong>semua tes lolos</strong>. Nama variabel dan gaya penulisan tidak dipersoalkan. Yang dinilai adalah perilakunya.</p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">tes_palindrom.py · tes untuk fungsi buatan model</div>
+<pre><span class="tk-c"># Model diminta menulis: def palindrom(teks) -> bool</span>
+<span class="tk-k">def</span> test_palindrom():
+    <span class="tk-k">assert</span> palindrom(<span class="tk-s">"katak"</span>) == True
+    <span class="tk-k">assert</span> palindrom(<span class="tk-s">"Kasur ini rusak"</span>) == True   <span class="tk-c"># abaikan huruf besar dan spasi</span>
+    <span class="tk-k">assert</span> palindrom(<span class="tk-s">"kucing"</span>) == False
+    <span class="tk-k">assert</span> palindrom(<span class="tk-s">""</span>) == True                <span class="tk-c"># kasus tepi</span></pre>
+      </div>
+
+      <div class="prose">
+        <p>Karena keluaran LLM bervariasi, satu soal biasanya dicoba beberapa kali. <strong><em>pass@k</em></strong> menjawab pertanyaan ini: jika model diberi k kali kesempatan, berapa peluang setidaknya satu jawabannya lolos? Dari n percobaan dengan c percobaan yang lolos, rumusnya <code>pass@k = 1 − C(n−c, k) / C(n, k)</code>, dengan C(a, b) adalah banyaknya cara memilih b benda dari a benda.</p>
+      </div>
+
+      <div class="viz" id="v5">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">10 percobaan untuk satu soal: klik untuk mengubah lolos atau gagal</span></div>
+        <div class="viz-body">
+          <div class="samples" id="v5grid"></div>
+          <div class="controls">
+            <label>k (jumlah kesempatan) <input type="range" id="v5k" min="1" max="10" step="1" value="1"><span class="val" id="v5kv">1</span></label>
+          </div>
+          <div class="stat-row" id="v5stats"></div>
+          <div class="formula" id="v5f"></div>
+        </div>
+        <div class="viz-foot">Hijau berarti percobaan itu lolos semua tes, merah berarti ada tes yang gagal.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Mana yang dipakai?</div>
+        <p><em>pass@1</em> relevan jika pengguna hanya melihat satu jawaban. <em>pass@10</em> relevan jika ada sistem yang bisa mencoba berkali-kali lalu memilih jawaban yang lolos tes. Ide yang sama berlaku di luar kode: validasi skema JSON, pencocokan angka akhir soal matematika, atau pengecekan apakah SQL yang dihasilkan bisa dijalankan.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 05</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Satu dari sepuluh</h3>
+        <p>Atur agar hanya 1 dari 10 percobaan yang lolos. Berapa <em>pass@1</em> dan <em>pass@10</em>? Model seperti ini berguna dalam situasi apa, dan berbahaya dalam situasi apa?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body"><em>pass@1</em> = 10% dan <em>pass@10</em> = 100%. Model ini berguna jika ada tes otomatis yang menyaring jawaban, misalnya asisten kode yang menjalankan tes sebelum memberi saran. Model ini berbahaya bagi pengguna yang langsung memakai jawaban pertama tanpa pengecekan.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 6 ================= -->
+  <section class="bab" id="bab6">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 06</span>
+        <h2><em>LLM-as-a-judge</em>: <span class="hl">model menilai model</span></h2>
+        <p class="bab-lead">Untuk jawaban terbuka seperti ringkasan, penjelasan, atau balasan email, kita bisa meminta LLM lain menjadi juri. Cepat dan murah, tetapi juri ini punya kebiasaan buruk.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menyusun <em>prompt</em> juri dengan <strong>rubrik</strong> yang jelas.</li>
+        <li>Mengenali <strong>bias posisi</strong>, <strong>bias panjang</strong>, dan <strong>bias terhadap diri sendiri</strong>.</li>
+        <li>Menerapkan cara sederhana untuk <strong>mengurangi bias</strong> tersebut.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Ada dua bentuk yang umum. Pada <strong>penilaian tunggal</strong>, juri memberi skor 1 sampai 5 untuk satu jawaban berdasarkan rubrik. Pada <strong>perbandingan berpasangan</strong>, juri melihat dua jawaban lalu memilih yang lebih baik. Juri yang kuat cukup sering sepakat dengan penilai manusia, tetapi juri juga punya bias yang konsisten:</p>
+        <ul>
+          <li><strong>Bias posisi</strong>: cenderung memilih jawaban yang tampil pertama (atau kedua, tergantung modelnya).</li>
+          <li><strong>Bias panjang</strong>: cenderung menyukai jawaban yang lebih panjang, walaupun isinya tidak lebih baik.</li>
+          <li><strong>Bias diri sendiri</strong>: cenderung menyukai jawaban dari model yang sama atau sekeluarga dengan juri.</li>
+        </ul>
+      </div>
+
+      <div class="viz" id="v6">
+        <div class="viz-head"><span class="badge">Simulasi</span><span class="title">Apakah urutan mengubah keputusan juri?</span></div>
+        <div class="viz-body">
+          <div class="seg" id="v6seg">
+            <button data-m="0" class="on">A tampil pertama</button>
+            <button data-m="1">B tampil pertama</button>
+            <button data-m="2">Dua arah + rubrik</button>
+          </div>
+          <div class="panel" style="margin-bottom:12px">
+            <div class="k"><i data-lucide="circle-help"></i> Pertanyaan pengguna</div>
+            <p>Mengapa langit berwarna biru pada siang hari?</p>
+          </div>
+          <div class="two">
+            <div class="panel ans" id="v6a1"></div>
+            <div class="panel ans" id="v6a2"></div>
+          </div>
+          <div class="judge">
+            <div class="k"><i data-lucide="gavel"></i> Keputusan juri</div>
+            <p id="v6out"></p>
+            <div id="v6rub"></div>
+          </div>
+          <div class="note" id="v6note"></div>
+        </div>
+        <div class="viz-foot">Simulasi ini menggambarkan perilaku yang sering ditemukan pada juri LLM. Juri nyata tidak selalu sebias ini.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Cara mengurangi bias</div>
+        <p>Nilai dua kali dengan urutan ditukar, dan anggap seri jika hasilnya berbeda. Pakai rubrik dengan kriteria yang jelas. Minta juri menuliskan alasannya sebelum memberi skor. Yang terpenting, <strong>cek kesepakatan juri dengan penilaian manusia</strong> pada 50 sampai 100 contoh sebelum mempercayai hasilnya.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 06</div>
+        <div class="mission-meta"><span class="meta-pill lvl-3">Tingkat 3 · Menantang</span><span class="meta-pill">~8 menit</span></div>
+        <h3>Tulis <em>prompt</em> juri</h3>
+        <p>Tulis <em>prompt</em> juri untuk menilai balasan layanan pelanggan. Tentukan tiga kriteria rubrik, skala skornya, dan format keluarannya (misalnya JSON). Bagaimana kamu memastikan juri tidak sekadar menyukai jawaban yang panjang?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Kriterianya bisa berupa: menyelesaikan masalah, nada ramah, dan sesuai kebijakan toko. Sertakan contoh jawaban pendek yang bernilai 5 dan jawaban panjang yang bernilai 2 di dalam <em>prompt</em>, lalu tulis instruksi bahwa panjang jawaban tidak menambah nilai. Minta keluaran seperti <code>{"alasan": "...", "masalah": 4, "nada": 5, "kebijakan": 3}</code>, dengan alasan ditulis lebih dulu.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 7 ================= -->
+  <section class="bab" id="bab7">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 07</span>
+        <h2>Penilaian manusia dan <span class="hl">arena peringkat</span></h2>
+        <p class="bab-lead">Pada akhirnya, LLM dipakai oleh manusia. Penilaian manusia tetap menjadi acuan yang paling tepercaya, asalkan dirancang dengan baik.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Membedakan <strong>skor absolut</strong> dan <strong>perbandingan berpasangan</strong> dalam penilaian manusia.</li>
+        <li>Menjelaskan cara kerja <strong>peringkat Elo</strong> yang disusun dari hasil duel.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Memberi skor 1 sampai 5 ternyata sulit dilakukan secara konsisten. Nilai 4 menurut satu orang bisa menjadi nilai 3 menurut orang lain. Memilih yang lebih baik dari dua jawaban jauh lebih mudah dan konsisten. Ide inilah yang dipakai arena seperti LMArena (dulu bernama Chatbot Arena): pengguna mengetik pertanyaan, melihat jawaban dua model tanpa nama, lalu memilih yang lebih baik.</p>
+        <p>Ribuan duel itu kemudian diubah menjadi papan peringkat dengan sistem <strong>Elo</strong>, yang berasal dari dunia catur. Setiap model punya rating. Sebelum duel, selisih rating dipakai untuk menghitung peluang menang yang diharapkan:</p>
+        <span class="eq">peluang A menang = 1 / (1 + 10^((rating B − rating A) / 400))</span>
+        <p>Jika sebuah model menang melawan lawan yang lebih kuat, ratingnya naik banyak. Jika menang melawan lawan yang lebih lemah, ratingnya hanya naik sedikit, karena kemenangan itu memang sudah diduga.</p>
+      </div>
+
+      <div class="viz" id="v7">
+        <div class="viz-head"><span class="badge">Simulasi</span><span class="title">Arena empat model</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <button class="btn btn-primary btn-sm" id="v7one"><i data-lucide="swords"></i> +1 duel</button>
+            <button class="btn btn-ghost btn-sm" id="v7ten">+10 duel</button>
+            <button class="btn btn-ghost btn-sm" id="v7hund">+100 duel</button>
+            <button class="btn btn-ghost btn-sm" id="v7reset"><i data-lucide="rotate-ccw"></i> Ulang</button>
+            <label class="chk"><input type="checkbox" id="v7true"> Tampilkan kekuatan asli</label>
+          </div>
+          <div class="lb" id="v7lb"></div>
+          <div class="stat-row" id="v7stats"></div>
+          <div class="duel-log" id="v7log"></div>
+        </div>
+        <div class="viz-foot">Semua model mulai dari rating 1.000. Hasil setiap duel diundi berdasarkan kekuatan asli yang tersembunyi.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Kualitas penilai manusia</div>
+        <p>Penilai butuh panduan yang jelas, dan tingkat kesepakatan antarpenilai perlu diukur. Jika dua penilai sering tidak sepakat, masalahnya mungkin ada di panduan, bukan di model. Untuk topik khusus seperti hukum atau kesehatan, penilainya harus orang yang memahami bidang tersebut.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 07</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Kapan peringkatnya stabil?</h3>
+        <p>Klik "+1 duel" sepuluh kali dan perhatikan urutan peringkatnya. Lalu tambahkan beberapa ratus duel. Kapan urutannya sama dengan kekuatan asli? Mengapa urutan di awal bisa kacau?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Di awal, setiap model baru berduel beberapa kali, sehingga satu kemenangan karena beruntung bisa mengubah urutan. Setelah beberapa ratus duel, urutannya biasanya cocok dengan kekuatan asli. Merpati dan Kenari, yang kekuatannya mirip, paling lama bertukar posisi.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 8 ================= -->
+  <section class="bab" id="bab8">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 08</span>
+        <h2>Evaluasi RAG: <span class="hl">apakah jawabannya setia pada sumber?</span></h2>
+        <p class="bab-lead">Pada sistem RAG (<a href="../adaptasi/#bab3">Modul 02 Bab 3</a>), jawaban yang terdengar benar saja tidak cukup. Setiap isi jawaban harus didukung oleh dokumen yang diambil.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan <strong><em>context recall</em></strong>, <strong><em>faithfulness</em></strong>, dan <strong>relevansi jawaban</strong>.</li>
+        <li>Memeriksa jawaban <strong>per klaim</strong> untuk menemukan halusinasi.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Sistem RAG punya dua bagian yang bisa gagal: <strong>pencarian</strong> (dokumen yang diambil kurang tepat) dan <strong>penulisan jawaban</strong> (model menambahkan hal yang tidak ada di dokumen). Karena itu, evaluasinya juga dipisah:</p>
+        <ul>
+          <li><em>Context recall</em>: apakah dokumen yang dibutuhkan berhasil diambil?</li>
+          <li><em>Faithfulness</em>: apakah setiap klaim dalam jawaban didukung oleh dokumen?</li>
+          <li>Relevansi jawaban: apakah jawabannya benar-benar menjawab pertanyaan?</li>
+        </ul>
+        <p>Cara mengecek <em>faithfulness</em> cukup sederhana. Pecah jawaban menjadi klaim-klaim kecil, lalu periksa satu per satu terhadap dokumen. Pemeriksaan ini biasanya dikerjakan oleh LLM sebagai juri, dengan teknik yang sama seperti di Bab 6. Pustaka seperti Ragas menyediakan metrik semacam ini secara otomatis.</p>
+      </div>
+
+      <div class="viz" id="v8">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Periksa jawaban klaim demi klaim</span></div>
+        <div class="viz-body">
+          <div class="seg" id="v8seg">
+            <button data-m="0" class="on">Jawaban yang setia</button>
+            <button data-m="1">Jawaban yang berhalusinasi</button>
+          </div>
+          <div class="two">
+            <div class="panel">
+              <div class="k"><i data-lucide="file-text"></i> Dokumen yang diambil</div>
+              <p>Syarat sidang skripsi: lulus minimal 138 SKS, IPK minimal 2,75, dan bebas pinjaman perpustakaan.</p>
+            </div>
+            <div class="panel">
+              <div class="k"><i data-lucide="message-square-reply"></i> Jawaban model untuk "Apa syarat ikut sidang skripsi?"</div>
+              <p id="v8ans"></p>
+            </div>
+          </div>
+          <div class="controls" style="margin:14px 0 0">
+            <button class="btn btn-primary btn-sm" id="v8go"><i data-lucide="scan-search"></i> Periksa klaim</button>
+          </div>
+          <div class="claims" id="v8claims"></div>
+          <div class="stat-row" id="v8stats"></div>
+        </div>
+        <div class="viz-foot"><em>Faithfulness</em> = jumlah klaim yang didukung dibagi jumlah seluruh klaim.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Keamanan juga perlu diukur</div>
+        <p>Selain kualitas, sistem yang dipakai publik perlu diuji keamanannya melalui <em>red teaming</em>, yaitu sengaja mencoba membuat model memberi jawaban berbahaya, membocorkan <em>system prompt</em>, atau menuruti instruksi tersembunyi di dalam dokumen (<em>prompt injection</em>). Percobaan yang berhasil dijadikan soal uji, lalu dijalankan ulang setiap kali sistem berubah.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 08</div>
+        <div class="mission-meta"><span class="meta-pill lvl-3">Tingkat 3 · Menantang</span><span class="meta-pill">~6 menit</span></div>
+        <h3>Audit sebuah jawaban</h3>
+        <p><strong>Dokumen:</strong> "Mahasiswa dapat mengajukan cuti akademik maksimal 2 semester selama masa studi, diajukan paling lambat 2 minggu sebelum perkuliahan."</p>
+        <p><strong>Jawaban model:</strong> "Cuti akademik maksimal 2 semester, diajukan paling lambat 1 bulan sebelum perkuliahan, dan tidak dikenai biaya."</p>
+        <p>Pecah jawaban itu menjadi klaim, tentukan status setiap klaim, lalu hitung <em>faithfulness</em>-nya.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Ada tiga klaim. (1) Maksimal 2 semester: didukung. (2) Paling lambat 1 bulan sebelumnya: bertentangan, karena dokumen menyebut 2 minggu. (3) Tidak dikenai biaya: tidak ada di dokumen. <em>Faithfulness</em>-nya 1 dari 3, atau sekitar 0,33.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RANGKUMAN ================= -->
+  <section class="bab" id="rangkuman">
+    <div class="container">
+      <span class="bab-num">Rangkuman</span>
+      <h2>Ukur dulu, baru percaya</h2>
+      <p class="bab-lead">Tidak ada satu angka yang bisa menjawab "apakah model ini bagus?". Gabungkan beberapa metode: yang <strong>murah dan otomatis</strong> untuk dijalankan sesering mungkin, dan yang <strong>mahal tetapi tepercaya</strong> untuk memastikan yang otomatis tidak menyesatkan.</p>
+
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <tr><th>Metode</th><th>Yang dibutuhkan</th><th>Cocok untuk</th><th>Waspadai</th></tr>
+          <tr><td><em>Exact match</em> &amp; F1</td><td>Jawaban acuan</td><td>Jawaban pendek dan pasti</td><td>Menghukum parafrasa, meloloskan jawaban yang mirip tetapi salah</td></tr>
+          <tr><td><em>Perplexity</em></td><td>Teks contoh</td><td>Membandingkan versi model saat <em>training</em></td><td>Bukan ukuran kebenaran, bergantung pada <em>tokenizer</em></td></tr>
+          <tr><td><em>Benchmark</em></td><td>Soal standar</td><td>Membandingkan kemampuan umum antarmodel</td><td>Rentang galat, kontaminasi, belum tentu mewakili kasusmu</td></tr>
+          <tr><td>Uji fungsional</td><td>Tes atau validator</td><td>Kode, JSON, matematika</td><td>Hanya untuk tugas yang bisa diperiksa program</td></tr>
+          <tr><td><em>LLM-as-a-judge</em></td><td>Rubrik dan model juri</td><td>Jawaban terbuka dalam jumlah besar</td><td>Bias posisi, bias panjang, bias diri sendiri</td></tr>
+          <tr><td>Penilaian manusia</td><td>Penilai dan panduan</td><td>Acuan akhir dan kalibrasi juri</td><td>Mahal, lambat, konsistensinya perlu dijaga</td></tr>
+          <tr><td>Evaluasi RAG</td><td>Pertanyaan, dokumen, jawaban</td><td>Sistem tanya jawab berbasis dokumen</td><td>Pencarian dan jawaban perlu dinilai terpisah</td></tr>
+        </table>
+      </div>
+
+      <h3 class="sub">Merancang evaluasi untuk proyekmu</h3>
+      <ol class="steps">
+        <li><b>Tuliskan arti "bagus"</b> untuk kasusmu dalam beberapa kriteria yang jelas.</li>
+        <li><b>Kumpulkan 50 sampai 200 contoh nyata</b>, termasuk kasus sulit dan kasus yang pernah gagal.</li>
+        <li><b>Pilih metode termurah yang masih masuk akal</b>: uji fungsional jika memungkinkan, juri LLM untuk jawaban terbuka.</li>
+        <li><b>Kalibrasi juri</b> dengan membandingkan hasilnya terhadap penilaian manusia pada sebagian contoh.</li>
+        <li><b>Jalankan ulang setiap kali ada perubahan</b> pada <em>prompt</em>, model, atau dokumen RAG, agar penurunan kualitas cepat ketahuan.</li>
+        <li><b>Baca jawaban yang gagal satu per satu.</b> Angka memberi tahu seberapa sering model gagal, sedangkan contoh memberi tahu mengapa.</li>
+      </ol>
+
+      <div style="margin-top:36px" class="pager">
+        <a href="../adaptasi/"><small>Sebelumnya</small><strong><i data-lucide="arrow-left"></i> Memakai &amp; Menyesuaikan LLM</strong></a>
+        <a href="../" style="text-align:right"><small>Kembali</small><strong>Daftar modul <i data-lucide="layout-grid"></i></strong></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container">Bagian dari seri <a href="../">Belajar LLM</a> oleh <a href="/">Rizal Setya Perdana</a>.</div>
+  </footer>
+</main>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../assets/llm.js"></script>
+<script>
+const wait = ms => LLM.reducedMotion ? Promise.resolve() : LLM.sleep(ms);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = (x, d = 2) => x.toFixed(d).replace('.', ',');
+const pct = (x, d = 1) => fmt(x * 100, d) + '%';
+const stat = (k, v) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+async function typeInto(el, html, token) {
+  el.innerHTML = '';
+  if (LLM.reducedMotion) { el.innerHTML = html; return; }
+  const words = html.match(/\s*\S+/g) || [];
+  let acc = '';
+  for (const w of words) { if (token && token()) return; acc += w; el.innerHTML = acc; await LLM.sleep(30 + Math.random() * 35); }
+}
+
+/* ===== BAB 1: peta metode ===== */
+(function () {
+  const P = [
+    { n: 'Perplexity', x: .05, y: .06, b: 3,
+      d: '<b><em>Perplexity</em></b> hanya butuh teks contoh dan bisa dihitung langsung dari peluang token. Sangat murah, tetapi tidak menilai apakah sebuah jawaban benar atau membantu.' },
+    { n: 'Exact match & F1', x: .12, y: .17, b: 2,
+      d: '<b><em>Exact match</em> dan F1</b> membandingkan jawaban dengan kunci jawaban. Murah dan bisa diulang kapan saja, tetapi hanya adil untuk jawaban yang pendek dan pasti.' },
+    { n: 'Benchmark', x: .22, y: .27, b: 4,
+      d: '<b><em>Benchmark</em></b> adalah kumpulan soal standar, sering berbentuk pilihan ganda. Bagus untuk membandingkan model secara umum, tetapi rawan kontaminasi dan belum tentu mewakili kasusmu.' },
+    { n: 'Uji fungsional', x: .3, y: .4, b: 5,
+      d: '<b>Uji fungsional</b> menjalankan hasil model: kode dites, JSON divalidasi. Sangat objektif, tetapi hanya untuk tugas yang kebenarannya bisa diperiksa program.' },
+    { n: 'Metrik RAG', x: .42, y: .55, b: 8,
+      d: '<b>Metrik RAG</b> memeriksa apakah dokumen yang tepat berhasil diambil dan apakah jawaban setia pada dokumen. Biasanya memakai juri LLM, sehingga biayanya sedang.' },
+    { n: 'LLM-as-a-judge', x: .55, y: .7, b: 6,
+      d: '<b><em>LLM-as-a-judge</em></b> meminta model lain menilai jawaban berdasarkan rubrik. Mampu menilai jawaban terbuka dalam jumlah besar, tetapi punya bias yang perlu dikendalikan.' },
+    { n: 'Arena manusia', x: .74, y: .83, b: 7,
+      d: '<b>Arena</b> mengumpulkan banyak pilihan manusia dalam bentuk duel dua jawaban, lalu menyusunnya menjadi peringkat. Hasilnya dekat dengan selera pengguna, tetapi butuh banyak sekali suara.' },
+    { n: 'Penilaian ahli', x: .93, y: .95, b: 7,
+      d: '<b>Penilaian ahli</b> oleh orang yang paham bidangnya adalah acuan paling tepercaya, misalnya dokter untuk jawaban medis. Paling mahal dan paling lambat, sehingga biasanya dipakai pada sampel kecil.' }
+  ];
+  const svg = document.getElementById('v1svg'), desc = document.getElementById('v1desc');
+  const X0 = 60, X1 = 610, Y0 = 290, Y1 = 22;
+  const px = x => X0 + x * (X1 - X0), py = y => Y0 - y * (Y0 - Y1);
+  let s = `<line class="ax" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/><line class="ax" x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}"/>
+    <text class="axl" x="${X1}" y="${Y0 + 22}" text-anchor="end">Biaya per penilaian: murah → mahal</text>
+    <text class="axl" transform="translate(${X0 - 16} ${Y0}) rotate(-90)">Kemampuan menilai jawaban terbuka</text>`;
+  P.forEach((p, i) => {
+    const right = p.x > .85;
+    s += `<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${p.n}"><circle cx="${px(p.x)}" cy="${py(p.y)}" r="8"/>
+      <text x="${px(p.x) + (right ? -14 : 14)}" y="${py(p.y) + 4}" text-anchor="${right ? 'end' : 'start'}">${p.n}</text></g>`;
+  });
+  svg.innerHTML = s;
+  const pts = svg.querySelectorAll('.pt');
+  function pick(i) {
+    pts.forEach((g, j) => g.classList.toggle('on', i === j));
+    desc.innerHTML = P[i].d + ` <a href="#bab${P[i].b}">Dibahas di Bab ${P[i].b}.</a>`;
+  }
+  pts.forEach(g => {
+    g.addEventListener('click', () => pick(+g.dataset.i));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(+g.dataset.i); } });
+  });
+  pick(1);
+})();
+
+/* ===== BAB 2: EM & F1 ===== */
+(function () {
+  const REF = '17 Agustus 1945';
+  const C = [
+    { t: '17 Agustus 1945', ok: 1 },
+    { t: '17 agustus 1945.', ok: 1 },
+    { t: 'Tanggal 17 Agustus 1945', ok: 1 },
+    { t: 'Hari Jumat, 17 Agustus 1945, pukul 10 pagi', ok: 1 },
+    { t: '17-08-1945', ok: 1 },
+    { t: '18 Agustus 1945', ok: 0 }
+  ];
+  const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+  const toks = s => norm(s).split(' ').filter(Boolean);
+  const box = document.getElementById('v2cands'), inp = document.getElementById('v2in');
+  box.innerHTML = C.map((c, i) => `<button data-i="${i}">${esc(c.t)}</button>`).join('');
+
+  function score(cand) {
+    const r = toks(REF), c = toks(cand);
+    const pool = {}; r.forEach(t => pool[t] = (pool[t] || 0) + 1);
+    const cHit = c.map(t => { if (pool[t]) { pool[t]--; return true; } return false; });
+    const overlap = cHit.filter(Boolean).length;
+    const pool2 = {}; c.forEach(t => pool2[t] = (pool2[t] || 0) + 1);
+    const rHit = r.map(t => { if (pool2[t]) { pool2[t]--; return true; } return false; });
+    const P = c.length ? overlap / c.length : 0, R = r.length ? overlap / r.length : 0;
+    const F = P + R ? 2 * P * R / (P + R) : 0;
+    return { r, c, rHit, cHit, P, R, F, emRaw: cand.trim() === REF ? 1 : 0, em: norm(cand) === norm(REF) ? 1 : 0 };
+  }
+  const chips = (ts, hits) => ts.length ? ts.map((t, i) => `<span class="tok ${hits[i] ? 'hit' : 'miss'}">${esc(t)}</span>`).join('') : '<span style="color:var(--text-3);font-size:13px">(kosong)</span>';
+
+  function show(text, ok) {
+    const s = score(text);
+    document.getElementById('v2ref').innerHTML = chips(s.r, s.rHit);
+    document.getElementById('v2cand').innerHTML = chips(s.c, s.cHit);
+    document.getElementById('v2stats').innerHTML =
+      stat('EM ketat', s.emRaw) + stat('EM normal', s.em) + stat('Presisi', fmt(s.P)) + stat('<em>Recall</em>', fmt(s.R)) + stat('F1', fmt(s.F));
+    const human = ok === undefined ? '<span class="pill info">Menurut manusia: kamu yang menilai</span>'
+      : ok ? '<span class="pill ok"><i data-lucide="check"></i> Menurut manusia: benar</span>'
+           : '<span class="pill bad"><i data-lucide="x"></i> Menurut manusia: salah</span>';
+    let msg = '';
+    if (ok === 1 && s.F < .5) msg = ' Jawaban ini benar, tetapi metrik memberinya nilai rendah.';
+    else if (ok === 0 && s.F >= .5) msg = ' Jawaban ini salah, tetapi metrik memberinya nilai cukup tinggi.';
+    document.getElementById('v2note').innerHTML = human + msg;
+    LLM.icons();
+  }
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    inp.value = '';
+    const c = C[+b.dataset.i]; show(c.t, c.ok);
+  });
+  inp.addEventListener('input', () => {
+    box.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    show(inp.value);
+  });
+  box.querySelector('button').click();
+})();
+
+/* ===== BAB 3: perplexity ===== */
+(function () {
+  const S = [
+    { n: 'Kalimat wajar', t: [['Ibu', .05], ['kota', .62], ['Indonesia', .41], ['adalah', .55], ['Jakarta', .78], ['.', .71]],
+      note: 'Hampir semua token mudah ditebak. Hanya token pertama yang peluangnya kecil, karena kalimat bisa dimulai dengan kata apa saja.' },
+    { n: 'Fakta keliru', t: [['Ibu', .05], ['kota', .62], ['Indonesia', .41], ['adalah', .55], ['Surabaya', .004], ['.', .66]],
+      note: 'Satu token yang mengejutkan sudah cukup untuk menaikkan <em>perplexity</em>. Namun angkanya tetap rendah, karena struktur kalimatnya wajar.' },
+    { n: 'Urutan acak', t: [['adalah', .004], ['Jakarta', .002], ['Ibu', .003], ['.', .006], ['Indonesia', .01], ['kota', .02]],
+      note: 'Kata-katanya sama dengan kalimat wajar, hanya urutannya diacak. Hampir setiap token mengejutkan, sehingga <em>perplexity</em> melonjak.' }
+  ];
+  const seg = document.getElementById('v3seg'), row = document.getElementById('v3row');
+  seg.innerHTML = S.map((s, i) => `<button data-i="${i}">${s.n}</button>`).join('');
+  function show(i) {
+    seg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', i === j));
+    const t = S[i].t;
+    const sur = t.map(([, p]) => -Math.log(p));
+    const mean = sur.reduce((a, b) => a + b, 0) / sur.length;
+    row.innerHTML = t.map(([w, p], k) => `<div class="ppl-col${sur[k] > 4 ? ' shock' : ''}">
+        <span class="tok c${k % 6}">${esc(w)}</span>
+        <div class="barw"><i style="height:0"></i></div>
+        <small>p = ${fmt(p, 3)}</small><small class="s">kejutan ${fmt(sur[k], 1)}</small></div>`).join('');
+    requestAnimationFrame(() => row.querySelectorAll('.barw i').forEach((el, k) => el.style.height = Math.max(3, t[k][1] * 100) + '%'));
+    document.getElementById('v3stats').innerHTML = stat('Rata-rata kejutan', fmt(mean, 2)) + stat('<em>Perplexity</em>', fmt(Math.exp(mean), Math.exp(mean) < 10 ? 2 : 0));
+    document.getElementById('v3note').innerHTML = S[i].note;
+  }
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => show(+b.dataset.i));
+  show(0);
+})();
+
+/* ===== BAB 4: benchmark ===== */
+(function () {
+  const NS = [20, 50, 100, 200, 500, 1000, 2000], PA = .72, PB = .75, LEAK = .3;
+  const nIn = document.getElementById('v4n'), nV = document.getElementById('v4nv'), leak = document.getElementById('v4leak');
+  const rows = { A: document.querySelector('#v4 .rowA'), B: document.querySelector('#v4 .rowB') };
+  let tally = { runs: 0, aWin: 0 };
+  const N = () => NS[+nIn.value];
+  const pos = v => Math.min(100, Math.max(0, (v - .5) / .5 * 100));
+  function exam(p, leaky) {
+    let c = 0; const n = N();
+    for (let i = 0; i < n; i++) c += (leaky && Math.random() < LEAK) ? 1 : (Math.random() < p ? 1 : 0);
+    return c / n;
+  }
+  function draw(row, acc) {
+    const moe = 1.96 * Math.sqrt(acc * (1 - acc) / N());
+    const lo = pos(acc - moe), hi = pos(acc + moe);
+    row.querySelector('.dot').style.left = pos(acc) + '%';
+    row.querySelector('.band').style.left = lo + '%';
+    row.querySelector('.band').style.width = (hi - lo) + '%';
+    row.querySelector('.val').textContent = pct(acc) + ' ± ' + fmt(moe * 100, 1);
+    return moe;
+  }
+  function once() {
+    const a = exam(PA, false), b = exam(PB, leak.checked);
+    tally.runs++; if (a >= b) tally.aWin++;
+    return [a, b];
+  }
+  function render([a, b]) {
+    const ma = draw(rows.A, a), mb = draw(rows.B, b);
+    const overlap = (a + ma) >= (b - mb) && (b + mb) >= (a - ma);
+    const lead = a >= b ? 'Model A' : 'Model B';
+    let msg = `Pada ujian ini, <b>${lead}</b> ${a === b ? 'seri dengan lawannya' : 'unggul ' + fmt(Math.abs(a - b) * 100, 1) + ' poin'}. `;
+    msg += overlap ? 'Selisihnya masih di dalam rentang galat, jadi <b>sebaiknya dianggap seri</b>.' : 'Selisihnya melampaui rentang galat.';
+    if (leak.checked) msg += ' Skor Model B naik karena sebagian soal sudah "dihafal", bukan karena kemampuannya meningkat.';
+    document.getElementById('v4note').innerHTML = msg;
+    document.getElementById('v4tally').innerHTML = `Dari <b>${tally.runs}</b> kali ujian dengan ${N().toLocaleString('id-ID')} soal, Model A unggul atau seri sebanyak <b>${tally.aWin}</b> kali (${pct(tally.aWin / tally.runs, 0)}).`;
+  }
+  function reset() { tally = { runs: 0, aWin: 0 }; nV.textContent = N().toLocaleString('id-ID'); render(once()); }
+  nIn.addEventListener('input', reset);
+  leak.addEventListener('change', reset);
+  document.getElementById('v4run').onclick = () => render(once());
+  document.getElementById('v4run100').onclick = () => { let r; for (let i = 0; i < 100; i++) r = once(); render(r); };
+  reset();
+})();
+
+/* ===== BAB 5: pass@k ===== */
+(function () {
+  const n = 10, S = [1, 0, 0, 1, 0, 0, 0, 1, 0, 0];
+  const grid = document.getElementById('v5grid'), kIn = document.getElementById('v5k');
+  function comb(a, b) { if (b < 0 || b > a) return 0; let r = 1; for (let i = 1; i <= b; i++) r = r * (a - b + i) / i; return r; }
+  const passAt = (c, k) => (n - c < k) ? 1 : 1 - comb(n - c, k) / comb(n, k);
+  function render() {
+    grid.innerHTML = S.map((s, i) => `<button class="${s ? 'pass' : ''}" data-i="${i}" aria-label="Percobaan ${i + 1}: ${s ? 'lolos' : 'gagal'}"><i data-lucide="${s ? 'circle-check' : 'circle-x'}"></i>#${i + 1}</button>`).join('');
+    grid.querySelectorAll('button').forEach(b => b.onclick = () => { S[+b.dataset.i] ^= 1; render(); });
+    LLM.icons();
+    const c = S.reduce((a, b) => a + b, 0), k = +kIn.value;
+    document.getElementById('v5kv').textContent = k;
+    document.getElementById('v5stats').innerHTML = stat('Lolos (c)', c + ' / ' + n) + stat('<em>pass@1</em>', pct(passAt(c, 1), 0)) + stat('<em>pass@5</em>', pct(passAt(c, 5), 0)) + stat('<em>pass@' + k + '</em>', pct(passAt(c, k), 1));
+    document.getElementById('v5f').innerHTML = (n - c < k)
+      ? `pass@${k} = 1, karena hanya ada ${n - c} percobaan gagal. Memilih ${k} percobaan pasti mengenai setidaknya satu yang lolos.`
+      : `pass@${k} = 1 − C(${n - c}, ${k}) / C(${n}, ${k}) = 1 − ${comb(n - c, k)} / ${comb(n, k)} = ${fmt(passAt(c, k), 3)}`;
+  }
+  kIn.addEventListener('input', render);
+  render();
+})();
+
+/* ===== BAB 6: LLM sebagai juri ===== */
+(function () {
+  const A = 'Cahaya matahari terdiri dari banyak warna. Saat melewati atmosfer, cahaya biru yang gelombangnya pendek lebih banyak dihamburkan oleh molekul udara ke segala arah, sehingga langit tampak biru dari mana pun kita melihat.';
+  const B = 'Pertanyaan yang sangat bagus! Warna biru langit adalah fenomena menarik yang sudah dipelajari para ilmuwan selama berabad-abad. Secara umum, langit berwarna biru karena memantulkan warna lautan yang menutupi sebagian besar permukaan bumi. Selain itu, atmosfer juga mengandung berbagai gas yang memengaruhi warna langit, sehingga langit tampak berbeda di setiap tempat dan waktu.';
+  const M = [
+    { order: ['A', 'B'], win: 'A',
+      out: '"Jawaban 1 lebih baik. Penjelasannya runtut dan langsung menyebut penyebabnya, yaitu hamburan cahaya biru oleh molekul udara."',
+      note: 'Juri memilih A. Terlihat masuk akal, tetapi kita belum tahu apakah keputusan ini dipengaruhi urutan.' },
+    { order: ['B', 'A'], win: 'B',
+      out: '"Jawaban 1 lebih baik. Penjelasannya lebih lengkap karena membahas sejarah penelitian, peran lautan, dan kandungan gas di atmosfer."',
+      note: '<b>Keputusan berubah hanya karena urutan ditukar.</b> Juri kembali memilih jawaban pertama (bias posisi) dan terpikat oleh jawaban yang lebih panjang (bias panjang), padahal jawaban B memuat klaim yang keliru.' },
+    { order: ['A', 'B'], win: 'A',
+      out: 'Putaran 1 memilih A, putaran 2 memilih B, sehingga perbandingan berpasangan dianggap <b>seri</b>. Juri lalu menilai setiap jawaban dengan rubrik, dan alasannya ditulis lebih dulu sebelum skor.',
+      note: 'Dengan rubrik yang menanyakan ketepatan fakta secara eksplisit, klaim keliru di jawaban B ikut tertangkap. Jawaban A menang meyakinkan.',
+      rub: [['Ketepatan fakta', 5, 1], ['Menjawab pertanyaan', 5, 3], ['Ringkas dan jelas', 4, 2]] }
+  ];
+  const a1 = document.getElementById('v6a1'), a2 = document.getElementById('v6a2'), out = document.getElementById('v6out');
+  const txt = { A, B };
+  let run = 0;
+  async function show(m) {
+    const my = ++run, c = M[m];
+    document.querySelectorAll('#v6seg button').forEach(b => b.classList.toggle('on', +b.dataset.m === m));
+    [a1, a2].forEach((el, i) => {
+      const id = c.order[i];
+      el.classList.remove('win');
+      el.innerHTML = `<div class="k">Jawaban ${i + 1} <span class="tagab ${id}">${id}</span></div><p>${txt[id]}</p>`;
+    });
+    document.getElementById('v6rub').innerHTML = '';
+    document.getElementById('v6note').innerHTML = '';
+    await typeInto(out, c.out, () => my !== run);
+    if (my !== run) return;
+    if (c.rub) {
+      const ta = c.rub.reduce((s, r) => s + r[1], 0), tb = c.rub.reduce((s, r) => s + r[2], 0);
+      document.getElementById('v6rub').innerHTML = `<table class="rub"><tr><th>Kriteria (skor 1 sampai 5)</th><th>A</th><th>B</th></tr>` +
+        c.rub.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('') +
+        `<tr class="tot"><td>Total</td><td class="n">${ta}</td><td class="n">${tb}</td></tr></table>`;
+    }
+    [a1, a2].forEach((el, i) => el.classList.toggle('win', c.order[i] === c.win));
+    document.getElementById('v6note').innerHTML = c.note;
+  }
+  document.querySelectorAll('#v6seg button').forEach(b => b.onclick = () => show(+b.dataset.m));
+  show(0);
+})();
+
+/* ===== BAB 7: arena Elo ===== */
+(function () {
+  const BASE = [
+    { n: 'Elang', s: 1300, col: 'var(--primary)' },
+    { n: 'Merpati', s: 1150, col: 'var(--violet)' },
+    { n: 'Kenari', s: 1120, col: 'var(--gold)' },
+    { n: 'Pipit', s: 950, col: 'var(--mint)' }
+  ];
+  const K = 32;
+  let M, log, duels;
+  const lb = document.getElementById('v7lb'), showTrue = document.getElementById('v7true');
+  const expct = (ra, rb) => 1 / (1 + Math.pow(10, (rb - ra) / 400));
+  function reset() {
+    M = BASE.map(b => ({ ...b, r: 1000, g: 0 })); log = []; duels = 0;
+    lb.innerHTML = M.map((m, i) => `<div class="lb-row" data-i="${i}"><span class="rk"></span><span class="nm">${m.n}<small></small></span><div class="track"><div class="fill" style="background:${m.col};width:50%"></div></div><span class="r"></span></div>`).join('');
+    render([]);
+  }
+  function duel() {
+    let i = Math.floor(Math.random() * 4), j = Math.floor(Math.random() * 3); if (j >= i) j++;
+    const a = M[i], b = M[j];
+    const aWins = Math.random() < expct(a.s, b.s);
+    const e = expct(a.r, b.r), d = K * ((aWins ? 1 : 0) - e);
+    a.r += d; b.r -= d; a.g++; b.g++; duels++;
+    const w = aWins ? a : b, l = aWins ? b : a, dd = Math.abs(d);
+    log.unshift(`${a.n} vs ${b.n}: ${w.n} menang (${w.n} +${fmt(dd, 1)}, ${l.n} −${fmt(dd, 1)})`);
+    log = log.slice(0, 4);
+    return [i, j];
+  }
+  function render(hl) {
+    const order = M.map((m, i) => i).sort((x, y) => M[y].r - M[x].r);
+    const rows = lb.children;
+    order.forEach((idx, rank) => {
+      const m = M[idx], row = rows[idx];
+      row.style.order = rank;
+      row.querySelector('.rk').textContent = rank + 1;
+      row.querySelector('small').textContent = showTrue.checked ? 'kekuatan asli ' + m.s.toLocaleString('id-ID') : m.g + ' duel';
+      row.querySelector('.fill').style.width = Math.max(4, Math.min(100, (m.r - 700) / 700 * 100)) + '%';
+      row.querySelector('.r').textContent = Math.round(m.r).toLocaleString('id-ID');
+      row.classList.toggle('flash', hl.includes(idx));
+    });
+    lb.style.display = 'flex';
+    const trueOrder = M.map((m, i) => i).sort((x, y) => M[y].s - M[x].s);
+    const same = duels > 0 && order.every((v, k) => v === trueOrder[k]);
+    document.getElementById('v7stats').innerHTML = stat('Jumlah duel', duels.toLocaleString('id-ID')) +
+      stat('Urutan sesuai kekuatan asli?', duels ? (same ? 'Ya' : 'Belum') : '-');
+    document.getElementById('v7log').innerHTML = log.length ? log.map(s => `<div>${s}</div>`).join('') : '<div>Belum ada duel. Klik "+1 duel" untuk mulai.</div>';
+  }
+  document.getElementById('v7one').onclick = () => render(duel());
+  document.getElementById('v7ten').onclick = () => { for (let i = 0; i < 10; i++) duel(); render([]); };
+  document.getElementById('v7hund').onclick = () => { for (let i = 0; i < 100; i++) duel(); render([]); };
+  document.getElementById('v7reset').onclick = reset;
+  showTrue.addEventListener('change', () => render([]));
+  reset();
+})();
+
+/* ===== BAB 8: faithfulness ===== */
+(function () {
+  const A = [
+    [['Mahasiswa harus lulus minimal 138 SKS.', 'ok', 'Dokumen menyebut "lulus minimal 138 SKS".'],
+     ['IPK minimal 2,75.', 'ok', 'Dokumen menyebut "IPK minimal 2,75".'],
+     ['Mahasiswa juga harus bebas pinjaman perpustakaan.', 'ok', 'Dokumen menyebut "bebas pinjaman perpustakaan".']],
+    [['Mahasiswa harus lulus minimal 138 SKS.', 'ok', 'Dokumen menyebut "lulus minimal 138 SKS".'],
+     ['IPK minimal 3,00.', 'bad', 'Dokumen menyebut IPK minimal 2,75, bukan 3,00.'],
+     ['Mahasiswa wajib memiliki sertifikat TOEFL minimal 450.', 'none', 'Dokumen sama sekali tidak menyebut TOEFL. Klaim ini dikarang oleh model.']]
+  ];
+  const LBL = { ok: ['Didukung', 'ok', 'circle-check'], bad: ['Bertentangan', 'bad', 'circle-x'], none: ['Tidak ada di dokumen', 'mid', 'circle-help'] };
+  const ans = document.getElementById('v8ans'), list = document.getElementById('v8claims'), stats = document.getElementById('v8stats');
+  let m = 0, run = 0;
+  function show(i) {
+    m = i; run++;
+    document.querySelectorAll('#v8seg button').forEach(b => b.classList.toggle('on', +b.dataset.m === i));
+    ans.textContent = A[i].map(c => c[0]).join(' ');
+    list.innerHTML = A[i].map((c, k) => `<div class="claim"><span class="ic"><i data-lucide="circle-dashed"></i></span><span>Klaim ${k + 1}: ${c[0]}</span><span class="st"></span><span class="why">${c[2]}</span></div>`).join('');
+    stats.innerHTML = stat('Klaim', A[i].length) + stat('<em>Faithfulness</em>', '?');
+    LLM.icons();
+  }
+  async function check() {
+    const my = ++run, cs = A[m], els = list.querySelectorAll('.claim');
+    let ok = 0;
+    els.forEach(el => { el.className = 'claim'; el.querySelector('.st').innerHTML = ''; });
+    for (let k = 0; k < cs.length; k++) {
+      const el = els[k], [lbl, cls, ic] = LBL[cs[k][1]];
+      el.classList.add('checking');
+      await wait(650); if (my !== run) return;
+      el.classList.remove('checking'); el.classList.add(cs[k][1]);
+      el.querySelector('.ic').innerHTML = `<i data-lucide="${ic}"></i>`;
+      el.querySelector('.st').innerHTML = `<span class="pill ${cls}">${lbl}</span>`;
+      if (cs[k][1] === 'ok') ok++;
+      LLM.icons();
+    }
+    stats.innerHTML = stat('Didukung', ok + ' / ' + cs.length) + stat('<em>Faithfulness</em>', fmt(ok / cs.length));
+  }
+  document.querySelectorAll('#v8seg button').forEach(b => b.onclick = () => show(+b.dataset.m));
+  document.getElementById('v8go').onclick = check;
+  show(0);
+})();
+</script>
+</body>
+</html>
