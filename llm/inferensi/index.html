@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inferensi &amp; Efisiensi | Belajar LLM</title>
+<meta name="description" content="Bagaimana LLM dijalankan secara efisien di GPU: model roofline, TTFT, TPOT, goodput, continuous batching, chunked prefill, kuantisasi, speculative decoding, paralelisme, dan penyetelan di produksi, dijelaskan dalam bahasa Indonesia dengan visualisasi interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/llm.css">
+<style>
+  /* ---- umum ---- */
+  .seg { display: inline-flex; background: var(--bg2); border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .seg-lab { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .note { font-size: 14px; color: var(--text-2); margin-top: 12px; min-height: 1.6em; }
+  .note b { color: var(--text); }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-2); margin: 10px 0 4px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+  .sub-title { font-size: 12px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .1em; margin: 20px 0 8px; }
+  .prose .eq, .eq { display: block; font-family: var(--mono); font-size: 13.5px; background: var(--bg2); border-radius: 10px; padding: 10px 14px; margin: 12px 0; color: var(--text); overflow-x: auto; }
+  .hatch { background: repeating-linear-gradient(45deg, var(--bg2) 0 3px, var(--border-strong) 3px 5px) !important; }
+
+  /* ---- grafik SVG ---- */
+  .chart { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
+  .chart text { font-family: Inter, sans-serif; font-size: 11px; fill: var(--text-3); font-weight: 600; }
+  .chart .lbl-dark { fill: var(--text); font-weight: 700; }
+  .chart .grid { stroke: var(--border); stroke-width: 1; }
+  .chart .axis { stroke: var(--border-strong); stroke-width: 1.5; }
+  .chart .roof { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; }
+  .chart .roof-area { fill: var(--sky-soft); opacity: .6; }
+  .chart .ridge { stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .chart .limit { stroke: var(--mint-deep); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .chart .ok-area { fill: var(--mint-soft); opacity: .8; }
+
+  /* ---- Bab 3: grid batching ---- */
+  .bgrid { display: flex; flex-direction: column; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+  .brow { display: grid; gap: 3px; align-items: center; }
+  .brow .lab { font-size: 11.5px; font-weight: 700; color: var(--text-3); }
+  .bc { height: 28px; border-radius: 5px; font-size: 10.5px; font-weight: 700; color: #fff; display: grid; place-items: center; transition: opacity .2s; }
+  .bc.idle { background: repeating-linear-gradient(45deg, var(--bg2) 0 3px, var(--border-strong) 3px 5px); }
+  .bc.off { background: transparent; }
+  .bc.hide { opacity: 0; }
+  .bq { font-size: 13px; color: var(--text-2); margin-top: 10px; min-height: 1.6em; }
+
+  /* ---- Bab 4: linimasa iterasi ---- */
+  .ctl { display: flex; gap: 2px; height: 44px; margin: 6px 0 4px; }
+  .ctl div { height: 100%; border-radius: 5px; font-size: 10.5px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+  .ctl .dc { background: var(--primary); }
+  .ctl .pf { background: var(--violet); }
+  .ctl-wrap { background: var(--bg2); border-radius: 10px; padding: 6px; }
+
+  /* ---- Bab 5: tabel kuantisasi ---- */
+  table.kv { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  table.kv th { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); text-align: right; padding: 4px 8px; }
+  table.kv th:first-child, table.kv td:first-child { text-align: left; }
+  table.kv td { padding: 5px 8px; border-top: 1px solid var(--border); font-family: var(--mono); text-align: right; }
+  table.kv td.bad { color: #b03a64; font-weight: 700; }
+
+  /* ---- Bab 6: token draf ---- */
+  .spec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 44px; padding: 10px; background: var(--surface-soft); border-radius: 10px; }
+  .stok { display: inline-block; padding: 3px 8px; border-radius: 7px; font-family: var(--mono); font-size: 13.5px; white-space: pre; border: 1px solid transparent; animation: pop .3s ease-out both; }
+  .stok.ctx { background: var(--bg2); color: var(--text-2); animation: none; }
+  .stok.acc { background: var(--mint-soft); border-color: #9fd9cf; color: var(--mint-deep); }
+  .stok.rej { background: var(--rose-soft); border-color: #f5b9c9; color: #b03a64; text-decoration: line-through; }
+  .stok.fix { background: var(--violet-soft); border-color: var(--violet); color: var(--violet-deep); font-weight: 700; }
+  .stok.skip { background: transparent; border: 1px dashed var(--border-strong); color: var(--text-3); text-decoration: line-through; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* ---- Bab 7: memori multi-GPU ---- */
+  .mem { position: relative; height: 40px; background: var(--bg2); border-radius: 10px; overflow: hidden; display: flex; margin: 8px 0 4px; }
+  .mem div { height: 100%; transition: width .45s cubic-bezier(.2,.8,.2,1); }
+  .mem .w { background: var(--violet); }
+  .mem .kvb { background: var(--primary); }
+  .mem .ov { background: var(--gold); }
+  .mem .gl { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); }
+  .fit { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .fit.ok { background: var(--mint-soft); color: var(--mint-deep); }
+  .fit.no { background: var(--gold-soft); color: var(--gold-deep); }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; margin: 18px 0; background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  table.cmp th, table.cmp td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.cmp th { background: var(--bg2); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-2); }
+  table.cmp td:first-child { font-weight: 700; }
+  .tbl-wrap { overflow-x: auto; }
+
+  .refs { list-style: none; margin: 14px 0 0; }
+  .refs li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-2); }
+  .refs li:first-child { border-top: 0; }
+  .refs li svg { margin-top: 4px; color: var(--primary); }
+  .refs a { font-weight: 600; }
+</style>
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a class="sb-logo" href="../"><span class="dot"></span> Belajar LLM</a>
+    <nav class="sb-nav">
+      <div class="sb-group">
+        <div class="sb-group-title">Modul 09 · Inferensi</div>
+        <a class="sb-link" href="#mulai"><span class="num">00</span> Kenapa mahal?</a>
+        <a class="sb-link" href="#bab1"><span class="num">01</span> Model roofline</a>
+        <a class="sb-link" href="#bab2"><span class="num">02</span> Metrik yang tepat</a>
+        <a class="sb-link" href="#bab3"><span class="num">03</span> Continuous batching</a>
+        <a class="sb-link" href="#bab4"><span class="num">04</span> Chunked prefill</a>
+        <a class="sb-link" href="#bab5"><span class="num">05</span> Kuantisasi</a>
+        <a class="sb-link" href="#bab6"><span class="num">06</span> Speculative decoding</a>
+        <a class="sb-link" href="#bab7"><span class="num">07</span> GPU dan paralelisme</a>
+        <a class="sb-link" href="#bab8"><span class="num">08</span> Menyetel di produksi</a>
+        <a class="sb-link" href="#rangkuman"><span class="num"><i data-lucide="check"></i></span> Rangkuman</a>
+      </div>
+      <div class="sb-group">
+        <div class="sb-group-title">Navigasi</div>
+        <a class="sb-link" href="../kv-cache/"><span class="num"><i data-lucide="arrow-left"></i></span> Modul 04</a>
+        <a class="sb-link" href="../"><span class="num"><i data-lucide="layout-grid"></i></span> Semua modul</a>
+      </div>
+    </nav>
+  </aside>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="mulai">
+    <div class="container">
+      <div class="hero-pill"><span class="tag">Modul 09</span> Inferensi &amp; Efisiensi · ~75 menit</div>
+      <h1>Mengapa menjalankan LLM itu mahal,<br><span class="hl">dan bagaimana menghematnya?</span></h1>
+      <p class="lead"><em>Training</em> dan melayani pengguna memakai GPU yang sama, tetapi tuntutannya berbeda. <em>Training</em> peduli pada berapa banyak token yang diproses dalam beberapa hari. Melayani pengguna peduli pada berapa lama setiap orang menunggu, padahal banyak orang berbagi satu GPU dan satu wadah memori. Modul ini menelusuri apa yang terjadi di antara <em>prompt</em> dan jawaban, lalu teknik-teknik yang membuatnya lebih cepat dan lebih murah.</p>
+      <div class="outcome" style="background:var(--surface)">
+        <ul>
+          <li><strong>Menjelaskan</strong> mengapa tahap <em>decode</em> dibatasi oleh kecepatan memori, memakai model <em>roofline</em>.</li>
+          <li><strong>Mengukur</strong> kinerja dengan TTFT, TPOT, <em>throughput</em>, dan <em>goodput</em>.</li>
+          <li><strong>Membedakan</strong> teknik yang membagi satu pembacaan bobot ke lebih banyak pengguna dengan teknik yang mengurangi jumlah bacaan.</li>
+          <li><strong>Memperkirakan</strong> jumlah GPU yang dibutuhkan dan menyetel konfigurasi terhadap target latensi.</li>
+        </ul>
+      </div>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#bab1">Mulai Bab 1 <i data-lucide="arrow-right"></i></a>
+        <a class="btn btn-ghost" href="../kv-cache/#bab3">Ingat lagi <em>prefill</em> dan <em>decode</em></a>
+      </div>
+      <p style="font-size:13.5px;color:var(--text-3);margin-top:22px">Alur modul ini mengacu pada artikel <a href="https://machinelearningmastery.com/llm-inference-engineering-roadmap/" target="_blank" rel="noopener"><em>LLM Inference Engineering Roadmap</em></a> oleh Bala Priya C di Machine Learning Mastery.</p>
+    </div>
+  </section>
+
+  <!-- ================= BAB 1 ================= -->
+  <section class="bab" id="bab1">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 01</span>
+        <h2><em>Roofline</em>: <span class="hl">siapa yang membatasi, memori atau hitungan?</span></h2>
+        <p class="bab-lead">GPU modern mampu melakukan ratusan triliun hitungan per detik. Mengapa LLM tetap menulis hanya puluhan sampai ratusan token per detik untuk satu pengguna?</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan arti <strong>intensitas aritmetika</strong> dan <strong>titik tekuk</strong> pada model <em>roofline</em>.</li>
+        <li>Menjelaskan mengapa <em>decode</em> <strong>dibatasi memori</strong> sedangkan <em>prefill</em> <strong>dibatasi hitungan</strong>.</li>
+        <li>Memperkirakan kecepatan <em>decode</em> satu pengguna dari <em>bandwidth</em> memori dan ukuran model.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Di <a href="../kv-cache/#bab3">Modul 04</a> kita mengenal dua tahap: <em>prefill</em> memproses seluruh <em>prompt</em> sekaligus, lalu <em>decode</em> menghasilkan jawaban satu token demi satu token. Kedua tahap ini membebani GPU dengan cara yang sangat berbeda, dan model <em>roofline</em> membantu kita melihat perbedaannya.</p>
+        <p>Bayangkan dapur dengan koki yang sangat cepat, tetapi bahan masakannya diantar dari gudang lewat satu lorong sempit. Jika setiap bahan hanya dipakai untuk satu irisan, koki lebih banyak menunggu kiriman daripada memasak. Jika setiap bahan dipakai untuk ribuan irisan, barulah kecepatan koki yang menentukan.</p>
+        <p>Ukuran "berapa irisan per bahan" itu disebut <strong>intensitas aritmetika</strong>: jumlah operasi hitung untuk setiap byte yang dibaca dari memori. Grafik <em>roofline</em> berbentuk atap. Sisi kiri yang miring adalah batas <em>bandwidth</em> memori, sisi kanan yang datar adalah batas kecepatan hitung puncak GPU. Sudut pertemuannya disebut <strong>titik tekuk</strong> (<em>ridge point</em>). Pekerjaan di sebelah kiri titik itu menunggu data (<em>memory-bound</em>), sedangkan pekerjaan di sebelah kanan membuat unit hitung sibuk (<em>compute-bound</em>).</p>
+        <p>Untuk menghasilkan satu token, GPU harus membaca <strong>setiap bobot</strong> dari memori, dan setiap bobot hanya dipakai untuk satu perkalian lalu penjumlahan. Karena itu <em>decode</em> berada jauh di kiri, dan kecepatan satu pengguna tertahan di angka <em>bandwidth</em> memori dibagi ukuran model dalam byte. Sebaliknya, pada <em>prefill</em> seluruh <em>prompt</em> lewat di setiap bobot yang dibaca, sehingga satu bacaan melayani ribuan token.</p>
+      </div>
+
+      <div class="viz" id="v1">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Grafik <em>roofline</em> untuk model 8 miliar parameter (16 bit)</span></div>
+        <div class="viz-body">
+          <div class="controls"><span class="seg-lab">GPU</span><div class="seg" id="v1gpu"></div></div>
+          <div class="controls">
+            <label>Pengguna dalam satu <em>batch</em> <input type="range" id="v1b" min="0" max="9" value="0"><span class="val" id="v1bv"></span></label>
+          </div>
+          <svg class="chart" id="v1svg" viewBox="0 0 600 300" role="img" aria-label="Grafik roofline: kinerja terhadap intensitas aritmetika"></svg>
+          <div class="legend"><span><i style="background:var(--primary)"></i> <em>Decode</em></span><span><i style="background:var(--violet)"></i> <em>Prefill</em> 2.000 token</span><span><i style="background:var(--text)"></i> Atap kinerja GPU</span></div>
+          <div class="stat-row" id="v1stats"></div>
+          <div class="note" id="v1note"></div>
+        </div>
+        <div class="viz-foot">Angka spesifikasi GPU dibulatkan dari lembar data (kecepatan hitung 16 bit tanpa <em>sparsity</em>). Perhitungan mengabaikan pembacaan <em>KV cache</em>, sehingga angka nyata sedikit lebih rendah.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Kunci modul ini</div>
+        <p><em>Batching</em> menggeser <em>decode</em> ke kanan. Ketika beberapa pengguna menjalani <em>decode</em> bersama, satu kali pembacaan bobot menghasilkan satu token untuk setiap pengguna. Hampir semua teknik di modul ini bekerja dengan cara yang sama: <strong>menambah kerja yang dihasilkan dari setiap byte yang dibaca</strong>, atau <strong>mengurangi byte yang perlu dibaca</strong>.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 01</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Hitung titik tekuk sendiri</h3>
+        <p>A100 80GB punya kecepatan hitung sekitar 312 TFLOPS dan <em>bandwidth</em> memori sekitar 2 TB per detik. Berapa titik tekuknya? Kira-kira berapa pengguna yang harus digabung dalam satu <em>batch</em> agar <em>decode</em> model 8B menjadi <em>compute-bound</em>? Cocokkan jawabanmu dengan grafik.</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Titik tekuk sama dengan kecepatan hitung dibagi <em>bandwidth</em>: 312 dibagi 2, yaitu sekitar 156 FLOP per byte. Pada 16 bit, setiap bobot 2 byte dipakai untuk 2 operasi per pengguna, sehingga intensitasnya kurang lebih sama dengan jumlah pengguna. Perlu sekitar 156 pengguna sekaligus. Untuk satu pengguna, kecepatannya sekitar 2.000 GB per detik dibagi 16 GB, yaitu 125 token per detik.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 2 ================= -->
+  <section class="bab" id="bab2">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 02</span>
+        <h2>TTFT, TPOT, dan <em>goodput</em>: <span class="hl">mengukur yang dirasakan pengguna</span></h2>
+        <p class="bab-lead">Satu angka <em>throughput</em> bisa terlihat sehat padahal sebagian pengguna menunggu beberapa detik sebelum kata pertama muncul. Sebelum mengoptimasi, kita perlu ukuran yang tepat.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Membedakan <strong>TTFT</strong>, <strong>TPOT</strong>, <strong><em>throughput</em></strong>, dan <strong><em>goodput</em></strong>.</li>
+        <li>Menghitung total waktu tunggu satu permintaan dari TTFT dan TPOT.</li>
+        <li>Menjelaskan mengapa <strong>persentil</strong> lebih jujur daripada rata-rata.</li>
+      </ul></div>
+
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <tr><th>Metrik</th><th>Yang diukur</th></tr>
+          <tr><td>TTFT (<em>time to first token</em>)</td><td>Waktu sampai token pertama tiba, termasuk antrean dan <em>prefill</em></td></tr>
+          <tr><td>TPOT (<em>time per output token</em>)</td><td>Rata-rata jeda antartoken setelah token pertama</td></tr>
+          <tr><td><em>Throughput</em></td><td>Token atau permintaan yang selesai per detik, dari semua pengguna</td></tr>
+          <tr><td><em>Goodput</em></td><td>Permintaan per detik yang <strong>memenuhi target latensi</strong></td></tr>
+        </table>
+      </div>
+
+      <div class="prose">
+        <p>Untuk satu permintaan dengan N token keluaran, token pertama tiba setelah TTFT, lalu setiap token sisanya butuh satu TPOT:</p>
+        <span class="eq">latensi total = TTFT + TPOT × (N − 1)</span>
+        <p>Misalnya TTFT 0,5 detik, TPOT 30 milidetik, dan jawaban 301 token. Total waktunya 0,5 ditambah 0,03 kali 300, yaitu 9,5 detik. <em>Goodput</em> dibangun dari batas yang kamu tentukan sendiri, misalnya TTFT paling lama 1 detik dan TPOT paling lama 50 milidetik. Permintaan yang memenuhi semua batas dihitung, lalu dibagi lama jendela pengukuran.</p>
+        <p>Laporkan TTFT dan TPOT sebagai <strong>persentil</strong>, misalnya P95 atau P99. P95 berarti 95 persen permintaan lebih cepat dari angka itu. Rata-rata menyembunyikan permintaan lambat, padahal justru permintaan lambat itulah yang memicu keluhan.</p>
+      </div>
+
+      <div class="viz" id="v2">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">40 permintaan dalam 10 detik: mana yang memenuhi target?</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Batas TTFT <input type="range" id="v2t" min="0" max="6" value="3"><span class="val" id="v2tv"></span></label>
+            <label>Batas TPOT <input type="range" id="v2p" min="0" max="5" value="3"><span class="val" id="v2pv"></span></label>
+          </div>
+          <svg class="chart" id="v2svg" viewBox="0 0 600 280" role="img" aria-label="Sebaran TTFT dan TPOT untuk 40 permintaan"></svg>
+          <div class="legend"><span><i style="background:var(--mint)"></i> Memenuhi semua batas</span><span><i style="background:var(--rose)"></i> Melanggar salah satu batas</span><span><i style="background:var(--mint-soft);border:1px dashed var(--mint-deep)"></i> Daerah target</span></div>
+          <div class="stat-row" id="v2stats"></div>
+          <div class="note" id="v2note"></div>
+        </div>
+        <div class="viz-foot">Data disimulasikan: sebagian besar permintaan cepat, tetapi beberapa terjebak antrean panjang atau berbagi <em>batch</em> yang padat. Alat <em>benchmark</em> yang berbeda kadang mendefinisikan metrik ini sedikit berbeda, jadi periksa definisinya sebelum membandingkan angka.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 02</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Rata-rata yang menipu</h3>
+        <p>Dengan batas TTFT 1 detik dan TPOT 50 milidetik, bandingkan rata-rata TTFT dengan P95 TTFT. Jika atasanmu hanya melihat rata-rata, kesimpulan apa yang keliru? Lalu ketatkan batas TTFT menjadi 0,5 detik. Berapa <em>goodput</em>-nya sekarang, padahal <em>throughput</em> tidak berubah?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Rata-rata TTFT terlihat di bawah 1 detik, sehingga seolah semua pengguna puas. P95 menunjukkan sebagian pengguna menunggu jauh lebih lama. Saat batas TTFT diketatkan menjadi 0,5 detik, <em>goodput</em> turun dari 2,9 menjadi 2,5 permintaan per detik, walaupun <em>throughput</em> tetap 4 permintaan per detik. Server yang sama bisa terlihat bagus atau buruk tergantung target yang dipakai, karena itu target harus ditulis lebih dulu.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 3 ================= -->
+  <section class="bab" id="bab3">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 03</span>
+        <h2><em>Continuous batching</em>: <span class="hl">kursi kosong langsung diisi</span></h2>
+        <p class="bab-lead">Menggabungkan banyak pengguna dalam satu <em>batch</em> membuat setiap pembacaan bobot lebih bermanfaat. Pertanyaannya, kapan pengguna baru boleh masuk?</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan pemborosan pada <strong><em>static batching</em></strong>.</li>
+        <li>Menjelaskan cara kerja <strong><em>continuous batching</em></strong> yang menjadwal ulang di setiap iterasi.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Bayangkan wahana di taman bermain dengan empat kursi. Pada <strong><em>static batching</em></strong>, empat penumpang naik bersamaan, dan wahana baru menerima rombongan berikutnya setelah <strong>penumpang terlama</strong> turun. Penumpang yang turun lebih awal meninggalkan kursi kosong, sementara antrean tetap mengular.</p>
+        <p>Jawaban LLM panjangnya tidak bisa ditebak. Ada yang selesai dalam belasan token, ada yang ratusan. Pada <strong><em>continuous batching</em></strong>, susunan <em>batch</em> diperiksa ulang <strong>di setiap iterasi model</strong>. Begitu satu permintaan selesai, permintaan dari antrean langsung mengambil tempatnya, sehingga GPU tetap sibuk.</p>
+      </div>
+
+      <div class="viz" id="v3">
+        <div class="viz-head"><span class="badge">Simulasi</span><span class="title">Empat <em>slot</em>, sepuluh permintaan dengan panjang berbeda</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <div class="seg" id="v3mode"><button data-m="0" class="on"><em>Static batching</em></button><button data-m="1"><em>Continuous batching</em></button></div>
+            <button class="btn btn-primary btn-sm" id="v3play"><i data-lucide="play"></i> Putar</button>
+          </div>
+          <div class="bgrid" id="v3grid"></div>
+          <div class="legend"><span><i style="background:#ff8a5a"></i> Permintaan sedang menghasilkan token (warna per permintaan)</span><span><i class="hatch"></i> <em>Slot</em> menganggur</span></div>
+          <div class="bq" id="v3q"></div>
+          <div class="stat-row" id="v3stats"></div>
+        </div>
+        <div class="viz-foot">Setiap kolom adalah satu iterasi <em>decode</em>. Panjang jawaban (dalam iterasi) untuk R1 sampai R10: 3, 9, 2, 4, 6, 2, 5, 3, 7, 2.</div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 03</div>
+        <div class="mission-meta"><span class="meta-pill lvl-1">Tingkat 1 · Mudah</span><span class="meta-pill">~3 menit</span></div>
+        <h3>Siapa yang paling diuntungkan?</h3>
+        <p>Putar kedua mode. Berapa iterasi yang dibutuhkan masing-masing untuk menyelesaikan semua permintaan? Lihat R5 dan R10: berapa iterasi mereka menunggu sebelum mulai di setiap mode? Pengguna seperti apa yang paling dirugikan oleh <em>static batching</em>?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body"><em>Static batching</em> butuh 22 iterasi, <em>continuous batching</em> hanya 15. R5 menunggu 9 iterasi pada mode statis, karena harus menunggu R2 yang panjangnya 9, tetapi hanya 3 iterasi pada mode <em>continuous</em>. Yang paling dirugikan adalah pengguna dengan permintaan pendek yang kebetulan satu rombongan dengan permintaan panjang, atau yang datang tepat setelah rombongan berangkat.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 4 ================= -->
+  <section class="bab" id="bab4">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 04</span>
+        <h2><em>Chunked prefill</em>: <span class="hl"><em>prompt</em> panjang jangan menyerobot</span></h2>
+        <p class="bab-lead">Dengan <em>continuous batching</em>, pengguna baru bisa masuk kapan saja. Masalahnya, <em>prefill</em> sebuah <em>prompt</em> panjang bisa memakan satu iterasi penuh dan membuat pengguna lain tersendat.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan mengapa <em>prompt</em> panjang <strong>memperbesar jeda antartoken</strong> pengguna lain.</li>
+        <li>Menjelaskan cara <strong><em>chunked prefill</em></strong> membagi <em>prompt</em> dengan anggaran token per iterasi.</li>
+        <li>Mengenali <strong>tarik-ulur</strong> antara TTFT pengguna baru dan TPOT pengguna lama.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Misalkan tiga pengguna sedang menerima jawaban token demi token. Lalu datang pengguna keempat yang menempelkan dokumen sepanjang 6.000 token. Jika seluruh dokumen di-<em>prefill</em> dalam satu iterasi, iterasi itu menjadi jauh lebih lama, dan ketiga pengguna lama melihat tulisan di layarnya berhenti sejenak.</p>
+        <p><strong><em>Chunked prefill</em></strong> memberi setiap iterasi <strong>anggaran token</strong> yang tetap. Permintaan yang sedang <em>decode</em> dilayani lebih dulu, lalu sisa anggaran dipakai untuk memproses sepotong <em>prompt</em> baru. <em>Prompt</em> panjang maju sedikit demi sedikit, sementara pengguna lama tetap menerima token dengan lancar.</p>
+      </div>
+
+      <div class="viz" id="v4">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Linimasa iterasi saat <em>prompt</em> 6.000 token datang</span></div>
+        <div class="viz-body">
+          <div class="controls"><span class="seg-lab">Anggaran token per iterasi</span><div class="seg" id="v4bud"></div></div>
+          <div class="ctl-wrap"><div class="ctl" id="v4tl"></div></div>
+          <div class="legend"><span><i style="background:var(--primary)"></i> Iterasi <em>decode</em> saja</span><span><i style="background:var(--violet)"></i> Iterasi berisi potongan <em>prefill</em> (angka: token <em>prompt</em> yang diproses)</span></div>
+          <div class="stat-row" id="v4stats"></div>
+          <div class="note" id="v4note"></div>
+        </div>
+        <div class="viz-foot">Model waktu sederhana: setiap iterasi butuh 8 milidetik untuk membaca bobot, ditambah 0,02 milidetik per token yang diproses. Lebar balok sebanding dengan lamanya iterasi.</div>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Sudah dibahas di Modul 04</div>
+        <p>Dua teknik pengelolaan memori lain bekerja berdampingan dengan <em>batching</em>. <a href="../kv-cache/#bab6">PagedAttention</a> memotong <em>KV cache</em> menjadi blok kecil sehingga lebih banyak pengguna muat sekaligus. <a href="../kv-cache/#bab7"><em>Prefix caching</em></a> memakai ulang <em>cache</em> untuk awalan <em>prompt</em> yang sama persis, sehingga <em>system prompt</em> panjang cukup di-<em>prefill</em> sekali.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 04</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Cari anggaran yang seimbang</h3>
+        <p>Targetmu: jeda antartoken pengguna lama tidak boleh lebih dari 30 milidetik, dan TTFT pengguna baru sesingkat mungkin. Anggaran mana yang kamu pilih? Mengapa anggaran terkecil belum tentu yang terbaik?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Anggaran 1.024 token memberi jeda sekitar 28 milidetik dengan TTFT sekitar 168 milidetik, sehingga memenuhi target. Anggaran 256 memberi jeda paling kecil, tetapi TTFT pengguna baru membengkak sampai sekitar 313 milidetik, karena setiap iterasi tetap membayar biaya tetap untuk membaca bobot. Anggaran yang terlalu kecil membuat <em>prompt</em> dipotong menjadi terlalu banyak bagian.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 5 ================= -->
+  <section class="bab" id="bab5">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 05</span>
+        <h2>Kuantisasi: <span class="hl">bobot lebih ringkas, bacaan lebih sedikit</span></h2>
+        <p class="bab-lead"><em>Batching</em> membagi satu pembacaan bobot kepada lebih banyak pengguna. Kuantisasi menyerang dari sisi lain: mengecilkan apa yang harus dibaca.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan cara kerja kuantisasi dengan <strong>faktor skala</strong> dan pembulatan ke bilangan bulat.</li>
+        <li>Menghubungkan jumlah bit dengan <strong>memori</strong>, <strong>kecepatan <em>decode</em></strong>, dan <strong>galat</strong>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Bobot model biasanya disimpan sebagai bilangan pecahan 16 bit. Kuantisasi menyimpannya dalam bit yang lebih sedikit, misalnya 8 atau 4 bit. Caranya, cari bobot dengan nilai mutlak terbesar, lalu tentukan <strong>faktor skala</strong> agar rentang bobot pas dengan rentang bilangan bulat yang tersedia. Setiap bobot dibagi skala, lalu dibulatkan. Saat dipakai, bilangan bulat itu dikalikan kembali dengan skala.</p>
+        <p>Bobot 4 bit memakan kira-kira seperempat memori bobot 16 bit, sehingga <em>decode</em> membaca seperempat byte untuk setiap token. Harganya adalah <strong>galat pembulatan</strong>, yang membesar ketika jumlah bit menyusut. Dalam praktik, satu faktor skala dipakai untuk satu kelompok kecil bobot (misalnya 128 bobot), bukan untuk seluruh matriks, agar galatnya tetap kecil.</p>
+      </div>
+
+      <div class="viz" id="v5">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Delapan bobot dibulatkan ke tingkat-tingkat yang tersedia</span></div>
+        <div class="viz-body">
+          <div class="controls"><span class="seg-lab">Jumlah bit</span><div class="seg" id="v5bits"><button data-b="8">8 bit</button><button data-b="4" class="on">4 bit</button><button data-b="3">3 bit</button><button data-b="2">2 bit</button></div></div>
+          <svg class="chart" id="v5svg" viewBox="0 0 600 150" role="img" aria-label="Bobot asli dan hasil kuantisasi pada garis bilangan"></svg>
+          <div class="legend"><span><i style="background:var(--violet)"></i> Bobot asli</span><span><i style="background:var(--primary)"></i> Setelah kuantisasi</span><span><i style="background:var(--border-strong)"></i> Tingkat yang tersedia</span></div>
+          <div class="tbl-wrap"><table class="kv" id="v5tbl"></table></div>
+          <div class="stat-row" id="v5stats"></div>
+          <div class="note" id="v5note"></div>
+        </div>
+        <div class="viz-foot">Contoh memakai kuantisasi simetris dengan satu skala untuk delapan bobot. Memori dan kecepatan dihitung untuk model 8 miliar parameter di GPU dengan <em>bandwidth</em> 3,35 TB per detik, satu pengguna.</div>
+      </div>
+
+      <div class="prose">
+        <p>Perhatikan bahwa bobot terbesar (−1,23) menentukan skala untuk semua bobot lain. Satu bobot ekstrem bisa membuat bobot-bobot kecil kehilangan ketelitian. Metode seperti <strong>GPTQ</strong> dan <strong>AWQ</strong> mengkuantisasi model yang sudah dilatih sambil menekan kerusakan ini, misalnya dengan melindungi bobot yang paling berpengaruh. Apa pun metodenya, <strong>evaluasi model hasil kuantisasi pada tugasmu sendiri</strong> sebelum dipakai, memakai cara-cara di <a href="../evaluasi/">Modul 03</a>.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 05</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~4 menit</span></div>
+        <h3>Di mana batas wajarnya?</h3>
+        <p>Pindah-pindah antara 8, 4, 3, dan 2 bit. Pada jumlah bit berapa ada bobot yang berubah tanda atau menjadi nol? Mengapa bobot 0,07 dan 0,19 paling cepat rusak? Jika kamu harus memilih satu pengaturan untuk <em>chatbot</em> layanan pelanggan, mana yang kamu coba lebih dulu?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Pada 3 bit, bobot 0,07 dan 0,19 sudah dibulatkan menjadi nol, dan pada 2 bit hanya tersisa tiga tingkat (−1,23, 0, dan 1,23). Bobot kecil paling cepat rusak karena jarak antartingkat ditentukan oleh bobot terbesar. Titik awal yang wajar adalah 8 bit, yang hampir tanpa penurunan kualitas, atau 4 bit dengan GPTQ atau AWQ, lalu ukur kualitasnya pada percakapan nyata.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 6 ================= -->
+  <section class="bab" id="bab6">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 06</span>
+        <h2><em>Speculative decoding</em>: <span class="hl">menebak dulu, memeriksa sekaligus</span></h2>
+        <p class="bab-lead">Jika membaca bobot adalah bagian termahal, bisakah satu kali pembacaan menghasilkan lebih dari satu token?</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menjelaskan peran <strong>model <em>draft</em></strong> dan <strong>model target</strong>.</li>
+        <li>Menjelaskan mengapa hasilnya <strong>tetap sama</strong> dengan model besar.</li>
+        <li>Memperkirakan percepatan dari <strong>tingkat penerimaan</strong> dan panjang <em>draft</em>.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p><em>Speculative decoding</em> memanfaatkan satu fakta penting: memeriksa beberapa token sekaligus hampir sama mahalnya dengan menghasilkan satu token, karena keduanya butuh satu kali pembacaan bobot. Jadi, sebuah <strong>model <em>draft</em></strong> yang kecil dan cepat menebak beberapa token ke depan, lalu <strong>model target</strong> yang besar memeriksa seluruh tebakan itu dalam satu kali jalan.</p>
+        <p>Setiap token tebakan diterima dengan peluang yang bergantung pada seberapa setuju kedua model. Begitu ada tebakan yang ditolak, model besar mengambil token pengganti dari distribusi yang sudah dikoreksi, dan sisa tebakan dibuang. Prosedur ini terbukti menghasilkan <strong>distribusi keluaran yang persis sama</strong> dengan model besar, sehingga kualitas tidak berubah. Jika tebakannya benar, satu kali jalan menghasilkan beberapa token. Jika salah, ruginya kecil, karena satu kali jalan pemeriksaan biayanya hampir sama dengan satu langkah biasa.</p>
+      </div>
+
+      <div class="viz" id="v6">
+        <div class="viz-head"><span class="badge">Simulasi</span><span class="title">Satu putaran: model kecil menebak, model besar memeriksa</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Panjang <em>draft</em> <input type="range" id="v6k" min="1" max="10" value="4"><span class="val" id="v6kv"></span></label>
+            <label>Tingkat penerimaan <input type="range" id="v6a" min="30" max="95" step="5" value="70"><span class="val" id="v6av"></span></label>
+          </div>
+          <div class="controls">
+            <button class="btn btn-primary btn-sm" id="v6go"><i data-lucide="step-forward"></i> Jalankan satu putaran</button>
+            <button class="btn btn-ghost btn-sm" id="v6sim"><i data-lucide="repeat"></i> Simulasikan 1.000 putaran</button>
+          </div>
+          <div class="spec" id="v6row"></div>
+          <div class="legend"><span><i style="background:var(--mint-soft);border:1px solid #9fd9cf"></i> Tebakan diterima</span><span><i style="background:var(--rose-soft);border:1px solid #f5b9c9"></i> Tebakan ditolak</span><span><i style="background:var(--violet-soft);border:1px solid var(--violet)"></i> Token dari model besar</span><span><i style="border:1px dashed var(--border-strong)"></i> Tebakan dibuang</span></div>
+          <div class="stat-row" id="v6stats"></div>
+          <div class="note" id="v6note"></div>
+        </div>
+        <div class="viz-foot">Perkiraan percepatan mengikuti rumus Leviathan dan kawan-kawan (2023), dengan asumsi biaya satu langkah model <em>draft</em> sekitar 5 persen biaya model besar. Simulasi menganggap setiap tebakan diterima secara independen.</div>
+      </div>
+
+      <h3 class="sub"><em>FlashAttention</em>: logika yang sama di dalam <em>attention</em></h3>
+      <div class="prose">
+        <p><em>Attention</em> standar menulis skor untuk <strong>setiap pasangan token</strong> ke memori utama GPU, lalu membacanya lagi untuk <em>softmax</em>. Untuk 32.768 token, matriks skor ini berukuran sekitar 2 GB per <em>head</em> dalam 16 bit, dan seluruhnya bolak-balik lewat memori yang lambat.</p>
+        <p><strong><em>FlashAttention</em></strong> memotong perhitungan menjadi ubin-ubin kecil yang muat di memori kecil di dalam chip GPU, yang jauh lebih cepat. Algoritma ini menyimpan nilai maksimum dan jumlah berjalan, sehingga hasil <em>softmax</em> tetap persis setelah ubin terakhir. Matriks skor lengkap tidak pernah ditulis ke memori utama. Hasilnya sama, tetapi lalu lintas memorinya jauh lebih sedikit.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 06</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
+        <h3>Berapa panjang tebakan yang ideal?</h3>
+        <p>Atur tingkat penerimaan 60 persen, lalu geser panjang <em>draft</em> dari 1 sampai 10. Pada panjang berapa perkiraan percepatan paling tinggi? Ulangi dengan tingkat penerimaan 90 persen. Mengapa jawabannya berbeda, dan apa yang perlu kamu ukur sebelum memasang teknik ini?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Dengan penerimaan 60 persen, puncaknya sekitar <em>draft</em> 4 token dengan percepatan sekitar 1,9 kali. Tebakan yang lebih panjang jarang sampai ujung, sehingga biaya model kecil terbuang. Dengan penerimaan 90 persen, tebakan panjang sering diterima, dan percepatan terus naik sampai lebih dari 4 kali pada <em>draft</em> 10, walaupun pertambahannya mengecil. Ukur tingkat penerimaan pada lalu lintas nyatamu, karena teks yang mudah ditebak (kode, format tetap) memberi penerimaan lebih tinggi daripada tulisan kreatif.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 7 ================= -->
+  <section class="bab" id="bab7">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 07</span>
+        <h2>Memilih GPU dan paralelisme: <span class="hl">apakah modelnya muat?</span></h2>
+        <p class="bab-lead">Setelah tahu apa yang perlu dioptimasi, keputusan berikutnya adalah di mana model dijalankan. Mulailah dari pertanyaan paling dasar: apakah bobotnya muat?</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Menghitung kebutuhan memori dari <strong>jumlah parameter</strong>, <strong>presisi</strong>, dan <strong><em>KV cache</em></strong>.</li>
+        <li>Membedakan <strong><em>tensor</em>, <em>pipeline</em>, dan <em>data parallelism</em></strong>, serta pemisahan <em>prefill</em> dan <em>decode</em>.</li>
+        <li>Mengenali mesin inferensi populer dan pengaruh pilihan model terhadap biaya.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Ukuran bobot sama dengan jumlah parameter dikali byte per parameter. Model 16 bit memakan 2 byte per parameter, sedangkan model 4 bit sekitar setengah byte. Tambahkan <em>KV cache</em> (lihat kalkulator di <a href="../kv-cache/#bab4">Modul 04</a>) dan ruang kerja mesin inferensi, lalu bandingkan totalnya dengan memori satu GPU.</p>
+      </div>
+
+      <div class="viz" id="v7">
+        <div class="viz-head"><span class="badge">Kalkulator</span><span class="title">Berapa GPU minimal yang dibutuhkan?</span></div>
+        <div class="viz-body">
+          <div class="controls"><span class="seg-lab">Model</span><div class="seg" id="v7model"></div></div>
+          <div class="controls">
+            <span class="seg-lab">Presisi bobot</span><div class="seg" id="v7prec"><button data-b="2" class="on">16 bit</button><button data-b="1">8 bit</button><button data-b="0.5">4 bit</button></div>
+            <span class="seg-lab">Memori per GPU</span><div class="seg" id="v7gpu"><button data-g="24">24 GB</button><button data-g="48">48 GB</button><button data-g="80" class="on">80 GB</button></div>
+          </div>
+          <div class="controls">
+            <label>Anggaran <em>KV cache</em> <input type="range" id="v7kv" min="0" max="6" value="3"><span class="val" id="v7kvv"></span></label>
+          </div>
+          <div class="mem" id="v7mem"><div class="w"></div><div class="kvb"></div><div class="ov"></div></div>
+          <div class="legend"><span><i style="background:var(--violet)"></i> Bobot</span><span><i style="background:var(--primary)"></i> <em>KV cache</em></span><span><i style="background:var(--gold)"></i> Ruang kerja (sekitar 10 persen)</span><span><i style="background:var(--text)"></i> Batas antar-GPU</span></div>
+          <div class="stat-row" id="v7stats"></div>
+          <div class="note" id="v7note"></div>
+        </div>
+        <div class="viz-foot">Ruang kerja diperkirakan 10 persen dari bobot dan <em>KV cache</em>. Angka nyata bergantung pada mesin inferensi dan pengaturannya.</div>
+      </div>
+
+      <div class="prose">
+        <p>Jika tidak muat, atau kamu butuh <em>throughput</em> lebih tinggi dan latensi lebih rendah, beban dibagi ke beberapa GPU:</p>
+      </div>
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <tr><th>Strategi</th><th>Yang dilakukan</th><th>Catatan</th></tr>
+          <tr><td><em>Tensor parallelism</em></td><td>Membagi bobot setiap <em>layer</em> ke beberapa GPU</td><td>GPU bersinkronisasi di setiap <em>layer</em>, butuh sambungan antar-GPU yang sangat cepat</td></tr>
+          <tr><td><em>Pipeline parallelism</em></td><td>Menaruh <em>layer</em> berurutan di GPU yang berbeda</td><td>Ada tahap yang menganggur jika <em>pipeline</em> belum penuh, dikurangi dengan memecah <em>batch</em> menjadi <em>micro-batch</em></td></tr>
+          <tr><td><em>Data parallelism</em></td><td>Menjalankan beberapa salinan model utuh</td><td>Menambah kapasitas, setiap salinan harus muat sendiri</td></tr>
+          <tr><td>Pemisahan <em>prefill</em> dan <em>decode</em></td><td>Menjalankan kedua tahap di kelompok GPU terpisah</td><td>Keduanya tidak saling mengganggu, tetapi <em>KV cache</em> harus dipindahkan antarkelompok</td></tr>
+        </table>
+      </div>
+
+      <div class="prose">
+        <p>Setelah tata letaknya jelas, pilih <strong>mesin inferensi</strong> yang menyediakan teknik <em>batching</em>, <em>caching</em>, dan kompresi yang kamu butuhkan. <strong>vLLM</strong>, <strong>SGLang</strong>, dan <strong>TensorRT-LLM</strong> sama-sama menerapkan teknik di Bab 3 sampai Bab 6, tetapi kekuatannya berbeda. Bandingkan ketiganya dengan model, campuran <em>prompt</em>, dan perangkat kerasmu sendiri.</p>
+        <p>Pilihan model juga memengaruhi biaya. Model kecil yang cukup untuk tugasmu lebih murah per token. Model <em>mixture-of-experts</em> (MoE) hanya mengaktifkan beberapa <em>expert</em> untuk setiap token, sehingga hitungan dan pembacaan bobot per token lebih kecil, walaupun semua <em>expert</em> tetap harus muat di memori. Coba pilih Mixtral 8x7B di kalkulator.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 07</div>
+        <div class="mission-meta"><span class="meta-pill lvl-2">Tingkat 2 · Sedang</span><span class="meta-pill">~5 menit</span></div>
+        <h3>Konfigurasi termurah untuk model 70B</h3>
+        <p>Kamu ingin menjalankan Llama 3 70B dengan anggaran <em>KV cache</em> 20 GB di GPU 80 GB. Berapa GPU yang dibutuhkan pada 16, 8, dan 4 bit? Konfigurasi mana yang kamu pilih, dan apa yang harus kamu periksa sebelum memilih yang paling murah?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">16 bit butuh sekitar 177 GB, yaitu 3 GPU, yang biasanya dibulatkan menjadi 4 untuk <em>tensor parallelism</em>. 8 bit butuh sekitar 100 GB, yaitu 2 GPU. 4 bit butuh sekitar 61 GB, sehingga muat di 1 GPU. Pilihan 4 bit paling murah, tetapi kualitasnya harus dievaluasi lebih dulu (Bab 5). Ingat juga bahwa sisa memori untuk <em>KV cache</em> menentukan berapa pengguna yang bisa dilayani sekaligus.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BAB 8 ================= -->
+  <section class="bab" id="bab8">
+    <div class="container">
+      <div class="bab-header">
+        <span class="bab-num">Bab 08</span>
+        <h2>Menyetel dan memantau: <span class="hl">menjaga target latensi di produksi</span></h2>
+        <p class="bab-lead">Setelah model berjalan, pekerjaannya bergeser: menentukan apa arti "kinerja bagus", lalu menjaga sistem tetap di sana.</p>
+      </div>
+
+      <div class="outcome"><ul>
+        <li>Mengenali <strong>empat pengaturan</strong> yang paling berpengaruh pada kinerja.</li>
+        <li>Mencari tingkat konkurensi yang memberi <strong><em>goodput</em> tertinggi</strong>.</li>
+        <li>Merencanakan kapasitas dengan <strong>hukum Little</strong> dan memilih metrik pemantauan.</li>
+      </ul></div>
+
+      <div class="prose">
+        <p>Mulailah dengan menuliskan batas latensi, misalnya TTFT dan TPOT pada persentil ke-95. Setelah itu, empat pengaturan ini melakukan sebagian besar penyetelan:</p>
+        <ul>
+          <li>Jumlah maksimum permintaan yang berjalan bersamaan (konkurensi).</li>
+          <li>Panjang konteks maksimum.</li>
+          <li>Ukuran potongan untuk <em>chunked prefill</em> (Bab 4).</li>
+          <li>Porsi memori GPU yang diberikan untuk <em>KV cache</em>.</li>
+        </ul>
+        <p>Menaikkan konkurensi menambah <em>throughput</em>, tetapi juga memperlambat setiap pengguna. Pada suatu titik, makin banyak permintaan yang melanggar batas TPOT. Naikkan konkurensi sampai <em>goodput</em> mencapai puncak, lalu mundur sedikit dari situ.</p>
+      </div>
+
+      <div class="viz" id="v8">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title"><em>Throughput</em> dan <em>goodput</em> terhadap konkurensi</span></div>
+        <div class="viz-body">
+          <div class="controls">
+            <label>Batas TPOT <input type="range" id="v8lim" min="0" max="5" value="2"><span class="val" id="v8limv"></span></label>
+          </div>
+          <svg class="chart" id="v8svg" viewBox="0 0 600 260" role="img" aria-label="Kurva throughput dan goodput terhadap konkurensi"></svg>
+          <div class="legend"><span><i style="background:var(--sky)"></i> <em>Throughput</em> (permintaan per detik)</span><span><i style="background:var(--primary)"></i> <em>Goodput</em> (permintaan per detik yang memenuhi batas)</span></div>
+          <div class="stat-row" id="v8stats"></div>
+        </div>
+        <div class="viz-foot">Model sederhana: TPOT rata-rata naik dari 15 milidetik ditambah 0,35 milidetik per permintaan yang berjalan bersamaan, dengan sebaran antarpermintaan. Setiap jawaban 300 token.</div>
+      </div>
+
+      <h3 class="sub">Merencanakan kapasitas dengan hukum Little</h3>
+      <div class="prose">
+        <p>Hukum Little berbunyi: rata-rata jumlah permintaan yang sedang berjalan sama dengan laju kedatangan dikali rata-rata waktu setiap permintaan berada di sistem. Jika kamu tahu berapa permintaan per detik yang ingin dilayani dan berapa lama setiap permintaan berlangsung, hasil kalinya adalah jumlah permintaan yang harus berjalan bersamaan. Dari situ kamu bisa menghitung kebutuhan <em>KV cache</em>.</p>
+      </div>
+
+      <div class="viz" id="v8b">
+        <div class="viz-head"><span class="badge">Kalkulator</span><span class="title">Dari laju permintaan ke kebutuhan memori</span></div>
+        <div class="viz-body">
+          <div class="controls"><span class="seg-lab">Model</span><div class="seg" id="v8bm"><button data-k="131072" class="on">Llama 3 8B</button><button data-k="327680">Llama 3 70B</button></div></div>
+          <div class="controls">
+            <label>Laju kedatangan <input type="range" id="v8br" min="0" max="6" value="4"><span class="val" id="v8brv"></span></label>
+            <label>Lama per permintaan <input type="range" id="v8bw" min="0" max="4" value="2"><span class="val" id="v8bwv"></span></label>
+            <label>Konteks rata-rata <input type="range" id="v8bt" min="0" max="4" value="2"><span class="val" id="v8btv"></span></label>
+          </div>
+          <div class="stat-row" id="v8bstats"></div>
+          <div class="note" id="v8bnote"></div>
+        </div>
+        <div class="viz-foot"><em>KV cache</em> per token dalam 16 bit: Llama 3 8B sekitar 128 KB, Llama 3 70B sekitar 320 KB (keduanya memakai GQA dengan 8 <em>head</em> K/V).</div>
+      </div>
+
+      <h3 class="sub">Yang dipantau setelah peluncuran</h3>
+      <div class="prose">
+        <ul>
+          <li><strong>Persentil TTFT dan TPOT</strong>, bukan rata-ratanya.</li>
+          <li><strong>Kedalaman antrean</strong>. Untuk <em>autoscaling</em>, kedalaman antrean atau jumlah permintaan berjalan lebih mencerminkan beban GPU daripada pemakaian CPU.</li>
+          <li><strong>Pemakaian <em>KV cache</em></strong>. Ini peringatan dini: ketika <em>cache</em> penuh, permintaan baru harus menunggu sehingga TTFT naik, dan sebagian mesin bahkan mengeluarkan permintaan yang sedang berjalan.</li>
+          <li><strong><em>Goodput</em></strong>, karena inilah angka yang paling dekat dengan kepuasan pengguna.</li>
+        </ul>
+        <p>Jalankan ulang evaluasi kualitas setiap kali kamu mengganti kuantisasi, versi mesin inferensi, atau model, karena perubahan itu bisa mengubah keluaran.</p>
+      </div>
+
+      <div class="mission">
+        <div class="mission-tag">Misi 08</div>
+        <div class="mission-meta"><span class="meta-pill lvl-3">Tingkat 3 · Menantang</span><span class="meta-pill">~6 menit</span></div>
+        <h3>Rencanakan layanan untuk satu kampus</h3>
+        <p>Sebuah kampus ingin asisten berbasis Llama 3 8B. Pada jam sibuk diperkirakan datang 10 permintaan per detik, setiap permintaan berlangsung sekitar 10 detik, dan konteks rata-ratanya 4.000 token. Berapa permintaan yang berjalan bersamaan, dan berapa GB <em>KV cache</em> yang dibutuhkan? Lalu, dengan batas TPOT 50 milidetik di grafik <em>goodput</em>, apakah satu GPU sanggup melayani konkurensi sebesar itu?</p>
+        <details class="hint"><summary>Petunjuk kalau buntu</summary>
+          <div class="hint-body">Hukum Little: 10 kali 10 sama dengan 100 permintaan bersamaan. <em>KV cache</em>-nya 100 kali 4.000 token kali 128 KB, sekitar 52 GB. Ditambah bobot 16 GB, masih muat di GPU 80 GB. Grafik <em>goodput</em> untuk batas 50 milidetik memuncak di sekitar 59 permintaan bersamaan. Pada 100 permintaan, TPOT sudah terlalu lambat dan <em>goodput</em> anjlok. Lebih aman memakai dua GPU dengan <em>data parallelism</em>, masing-masing sekitar 50 permintaan, sehingga keduanya tetap di bawah puncak.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RANGKUMAN ================= -->
+  <section class="bab" id="rangkuman">
+    <div class="container">
+      <span class="bab-num">Rangkuman</span>
+      <h2>Semua berujung pada pembacaan memori</h2>
+      <p class="bab-lead"><em>Decode</em> menghabiskan waktunya untuk membaca memori, dan setiap bab di modul ini mendekati biaya itu dari sisi yang berbeda. Ada teknik yang membuat setiap bacaan melayani lebih banyak pengguna, ada yang mengecilkan apa yang dibaca, ada yang menghasilkan beberapa token dari satu bacaan. Pilihan mesin, paralelisme, dan penyetelan menentukan seberapa baik semuanya berpadu.</p>
+
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <tr><th>Teknik</th><th>Cara kerjanya</th><th>Yang membaik</th></tr>
+          <tr><td><em>Continuous batching</em></td><td>Satu bacaan bobot melayani lebih banyak pengguna, <em>slot</em> kosong langsung diisi</td><td><em>Throughput</em>, waktu tunggu</td></tr>
+          <tr><td>PagedAttention</td><td>Memori <em>KV cache</em> tidak terbuang, lebih banyak pengguna muat</td><td><em>Throughput</em></td></tr>
+          <tr><td><em>Prefix caching</em></td><td>Awalan yang sama cukup di-<em>prefill</em> sekali</td><td>TTFT, biaya</td></tr>
+          <tr><td><em>Chunked prefill</em></td><td><em>Prompt</em> panjang diproses bertahap dengan anggaran per iterasi</td><td>TPOT pengguna lain</td></tr>
+          <tr><td>Kuantisasi</td><td>Bobot disimpan dalam bit lebih sedikit, bacaan lebih kecil</td><td>Memori, kecepatan <em>decode</em></td></tr>
+          <tr><td><em>Speculative decoding</em></td><td>Beberapa token dari satu kali jalan model besar</td><td>TPOT</td></tr>
+          <tr><td><em>FlashAttention</em></td><td>Matriks skor tidak pernah ditulis ke memori utama</td><td>Kecepatan <em>attention</em>, konteks panjang</td></tr>
+          <tr><td>Paralelisme</td><td>Beban dibagi ke beberapa GPU</td><td>Model besar bisa jalan, kapasitas</td></tr>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="lbl">Bekal praktis</div>
+        <p>Pilih satu model terbuka dan jalankan dengan vLLM. Catat TTFT, TPOT, dan <em>goodput</em> pada beberapa tingkat konkurensi sebagai titik awal. Setelah itu ubah <strong>satu hal setiap kali</strong>: aktifkan <em>prefix caching</em>, coba versi terkuantisasi, atau ubah ukuran potongan <em>prefill</em>. Catatan setiap perubahan beserta dampaknya pada <em>goodput</em> akan menjadi rujukanmu sendiri tentang apa yang berhasil di perangkat kerasmu.</p>
+      </div>
+
+      <h3 class="sub">Acuan dan bacaan lanjutan</h3>
+      <ul class="refs">
+        <li><i data-lucide="book-open"></i><span><a href="https://machinelearningmastery.com/llm-inference-engineering-roadmap/" target="_blank" rel="noopener"><em>LLM Inference Engineering Roadmap</em></a>, Bala Priya C, Machine Learning Mastery (2026). Acuan utama alur modul ini, lengkap dengan latihan untuk setiap langkah.</span></li>
+        <li><i data-lucide="book-open"></i><span><a href="https://modal.com/gpu-glossary/perf/roofline-model" target="_blank" rel="noopener"><em>Roofline Model</em></a>, GPU Glossary dari Modal. Penjelasan singkat model <em>roofline</em> dan hukum Little.</span></li>
+        <li><i data-lucide="book-open"></i><span><a href="https://huggingface.co/blog/continuous_batching" target="_blank" rel="noopener"><em>Continuous Batching</em></a>, blog Hugging Face.</span></li>
+        <li><i data-lucide="file-text"></i><span><a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener"><em>Fast Inference from Transformers via Speculative Decoding</em></a>, Leviathan dan kawan-kawan (2023).</span></li>
+        <li><i data-lucide="file-text"></i><span><a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener"><em>FlashAttention</em></a>, Dao dan kawan-kawan (2022).</span></li>
+        <li><i data-lucide="file-text"></i><span><a href="https://arxiv.org/abs/2306.00978" target="_blank" rel="noopener">AWQ</a> dan <a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">GPTQ</a>, dua metode kuantisasi bobot yang banyak dipakai.</span></li>
+      </ul>
+
+      <div style="margin-top:36px" class="pager">
+        <a href="../kv-cache/"><small>Sebelumnya</small><strong><i data-lucide="arrow-left"></i> KV Cache</strong></a>
+        <a href="../" style="text-align:right"><small>Kembali</small><strong>Daftar modul <i data-lucide="layout-grid"></i></strong></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container">Bagian dari seri <a href="../">Belajar LLM</a> oleh <a href="/">Rizal Setya Perdana</a>.</div>
+  </footer>
+</main>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../assets/llm.js"></script>
+<script>
+const wait = ms => LLM.reducedMotion ? Promise.resolve() : LLM.sleep(ms);
+const fmt = (x, d = 1) => x.toFixed(d).replace('.', ',');
+const num = x => Math.round(x).toLocaleString('id-ID');
+const stat = (k, v) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const segOn = (seg, btn) => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+const pctl = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.max(0, Math.ceil(p * s.length) - 1)]; };
+
+/* ===== BAB 1: roofline ===== */
+(function () {
+  const GPUS = [
+    { n: 'H100 SXM', tf: 990, bw: 3.35 },
+    { n: 'A100 80GB', tf: 312, bw: 2.0 },
+    { n: 'L4', tf: 121, bw: 0.3 }
+  ];
+  const PARAMS = 8e9, PROMPT = 2000, BS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512];
+  const svg = document.getElementById('v1svg'), bIn = document.getElementById('v1b'), seg = document.getElementById('v1gpu');
+  const W = 600, H = 300, L = 52, R = 18, T = 14, B = 38;
+  const X0 = Math.log10(0.5), X1 = Math.log10(8192), Y0 = Math.log10(0.1), Y1 = Math.log10(3000);
+  const lx = v => L + (Math.log10(v) - X0) / (X1 - X0) * (W - L - R);
+  const ly = v => H - B - (Math.log10(v) - Y0) / (Y1 - Y0) * (H - T - B);
+  let gi = 0;
+  seg.innerHTML = GPUS.map((g, i) => `<button data-i="${i}"${i === 0 ? ' class="on"' : ''}>${g.n}</button>`).join('');
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(seg, b); gi = +b.dataset.i; render(); });
+
+  function render() {
+    const G = GPUS[gi], ridge = G.tf / G.bw, bs = BS[+bIn.value];
+    const perf = I => Math.min(G.tf, G.bw * I);
+    document.getElementById('v1bv').textContent = bs;
+    let s = '';
+    [1, 10, 100, 1000].forEach(v => {
+      s += `<line class="grid" x1="${lx(v)}" y1="${T}" x2="${lx(v)}" y2="${H - B}"/><text x="${lx(v)}" y="${H - B + 15}" text-anchor="middle">${num(v)}</text>`;
+      s += `<line class="grid" x1="${L}" y1="${ly(v)}" x2="${W - R}" y2="${ly(v)}"/><text x="${L - 6}" y="${ly(v) + 4}" text-anchor="end">${num(v)}</text>`;
+    });
+    s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Intensitas aritmetika (FLOP per byte yang dibaca)</text>`;
+    s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">TFLOPS tercapai</text>`;
+    const pts = `${lx(0.5)},${ly(perf(0.5))} ${lx(ridge)},${ly(G.tf)} ${lx(8192)},${ly(G.tf)}`;
+    s += `<polygon class="roof-area" points="${lx(0.5)},${H - B} ${pts} ${lx(8192)},${H - B}"/>`;
+    s += `<polyline class="roof" points="${pts}"/>`;
+    s += `<line class="ridge" x1="${lx(ridge)}" y1="${ly(G.tf)}" x2="${lx(ridge)}" y2="${H - B}"/>`;
+    s += `<text x="${lx(ridge) - 6}" y="${ly(G.tf) - 8}" text-anchor="end" class="lbl-dark">titik tekuk ${num(ridge)}</text>`;
+    s += `<text x="${lx(1.4)}" y="${ly(perf(1.4)) - 14}" class="lbl-dark">dibatasi memori</text>`;
+    s += `<text x="${lx(ridge) + 8}" y="${ly(G.tf) - 8}" class="lbl-dark">dibatasi hitungan</text>`;
+    // titik prefill dan decode
+    s += `<circle cx="${lx(PROMPT)}" cy="${ly(perf(PROMPT))}" r="7" fill="var(--violet)" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${lx(PROMPT)}" y="${ly(perf(PROMPT)) + 22}" text-anchor="middle" fill="var(--violet-deep)">Prefill</text>`;
+    s += `<circle cx="${lx(bs)}" cy="${ly(perf(bs))}" r="8" fill="var(--primary)" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${lx(bs) + 12}" y="${ly(perf(bs)) + 18}" fill="var(--primary-deep)">Decode, ${bs} pengguna</text>`;
+    svg.innerHTML = s;
+
+    const p = perf(bs), tot = p * 1e12 / (2 * PARAMS);
+    document.getElementById('v1stats').innerHTML =
+      stat('Intensitas', num(bs) + ' FLOP/byte') +
+      stat('Kinerja tercapai', fmt(p, p < 10 ? 2 : 0) + ' TFLOPS') +
+      stat('Total token/detik', num(tot)) +
+      stat('Per pengguna', num(tot / bs) + ' token/detik');
+    const util = p / G.tf * 100;
+    document.getElementById('v1note').innerHTML = bs < ridge
+      ? `<b>Masih dibatasi memori.</b> GPU baru memakai sekitar ${fmt(util, util < 1 ? 1 : 0)} persen kemampuan hitungnya. Menambah pengguna hampir tidak memperlambat masing-masing pengguna, tetapi melipatgandakan total token.`
+      : `<b>Sudah dibatasi hitungan.</b> Unit hitung GPU sudah penuh. Menambah pengguna tidak lagi menambah total token, hanya membagi kecepatan yang sama ke lebih banyak orang.`;
+  }
+  bIn.oninput = render; render();
+})();
+
+/* ===== BAB 2: metrik ===== */
+(function () {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const reqs = Array.from({ length: 40 }, () => {
+    const slowQ = rnd() < 0.15, busy = rnd() < 0.12;
+    return {
+      ttft: 0.22 + 0.35 * rnd() + (slowQ ? 0.7 + 1.9 * rnd() : 0),
+      tpot: 20 + 16 * rnd() + (busy ? 28 + 45 * rnd() : 0)
+    };
+  });
+  const TL = [0.3, 0.5, 0.75, 1, 1.5, 2, 3], PL = [25, 30, 40, 50, 75, 100], WIN = 10;
+  const svg = document.getElementById('v2svg'), tIn = document.getElementById('v2t'), pIn = document.getElementById('v2p');
+  const W = 600, H = 280, L = 50, R = 16, T = 14, B = 38, XM = 3.4, YM = 120;
+  const lx = v => L + Math.min(v, XM) / XM * (W - L - R);
+  const ly = v => H - B - Math.min(v, YM) / YM * (H - T - B);
+
+  function render() {
+    const tl = TL[+tIn.value], pl = PL[+pIn.value];
+    document.getElementById('v2tv').textContent = fmt(tl, tl < 1 ? 2 : 1).replace(/,?0+$/, '') + ' s';
+    document.getElementById('v2pv').textContent = pl + ' ms';
+    let s = '';
+    for (let v = 0; v <= 3; v += 0.5) s += `<line class="grid" x1="${lx(v)}" y1="${T}" x2="${lx(v)}" y2="${H - B}"/><text x="${lx(v)}" y="${H - B + 15}" text-anchor="middle">${fmt(v)}</text>`;
+    for (let v = 0; v <= 120; v += 20) s += `<line class="grid" x1="${L}" y1="${ly(v)}" x2="${W - R}" y2="${ly(v)}"/><text x="${L - 6}" y="${ly(v) + 4}" text-anchor="end">${v}</text>`;
+    s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">TTFT (detik)</text>`;
+    s += `<text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">TPOT (milidetik)</text>`;
+    s += `<rect class="ok-area" x="${L}" y="${ly(pl)}" width="${lx(tl) - L}" height="${H - B - ly(pl)}"/>`;
+    s += `<line class="limit" x1="${lx(tl)}" y1="${T}" x2="${lx(tl)}" y2="${H - B}"/><line class="limit" x1="${L}" y1="${ly(pl)}" x2="${W - R}" y2="${ly(pl)}"/>`;
+    let good = 0;
+    reqs.forEach(r => {
+      const ok = r.ttft <= tl && r.tpot <= pl; if (ok) good++;
+      s += `<circle cx="${lx(r.ttft)}" cy="${ly(r.tpot)}" r="5.5" fill="${ok ? 'var(--mint)' : 'var(--rose)'}" stroke="#fff" stroke-width="1.5" opacity=".9"/>`;
+    });
+    svg.innerHTML = s;
+    const tt = reqs.map(r => r.ttft), tp = reqs.map(r => r.tpot), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    document.getElementById('v2stats').innerHTML =
+      stat('Rata-rata TTFT', fmt(avg(tt), 2) + ' s') + stat('P95 TTFT', fmt(pctl(tt, 0.95), 2) + ' s') +
+      stat('Rata-rata TPOT', num(avg(tp)) + ' ms') + stat('P95 TPOT', num(pctl(tp, 0.95)) + ' ms') +
+      stat('<em>Throughput</em>', fmt(reqs.length / WIN) + ' req/s') + stat('<em>Goodput</em>', fmt(good / WIN) + ' req/s');
+    document.getElementById('v2note').innerHTML = `<b>${good} dari ${reqs.length}</b> permintaan memenuhi kedua batas. <em>Throughput</em> tetap ${fmt(reqs.length / WIN)} permintaan per detik, tetapi hanya ${fmt(good / WIN)} permintaan per detik yang benar-benar memuaskan pengguna.`;
+  }
+  tIn.oninput = pIn.oninput = render; render();
+})();
+
+/* ===== BAB 3: continuous batching ===== */
+(function () {
+  const REQ = [3, 9, 2, 4, 6, 2, 5, 3, 7, 2], S = 4;
+  const COL = ['#ff8a5a', '#2bb3a3', '#8b6cf6', '#f5b73c', '#4ea3e6', '#ef5d8a', '#e85420', '#178f81', '#6a4fd6', '#a87a1d'];
+  function simStatic() {
+    const rows = Array.from({ length: S }, () => []), start = [];
+    let t = 0;
+    for (let i = 0; i < REQ.length; i += S) {
+      const len = Math.max(...REQ.slice(i, i + S));
+      for (let s = 0; s < S; s++) {
+        const id = i + s;
+        if (id < REQ.length) start[id] = t;
+        for (let k = 0; k < len; k++) rows[s].push(id < REQ.length && k < REQ[id] ? id : -1);
+      }
+      t += len;
+    }
+    return { rows, start, T: t };
+  }
+  function simCont() {
+    const rows = Array.from({ length: S }, () => []), start = [], cur = Array(S).fill(-1), left = Array(S).fill(0);
+    let q = 0, t = 0;
+    while (q < REQ.length || cur.some(c => c >= 0)) {
+      for (let s = 0; s < S; s++) if (cur[s] < 0 && q < REQ.length) { cur[s] = q; left[s] = REQ[q]; start[q] = t; q++; }
+      for (let s = 0; s < S; s++) { rows[s].push(cur[s]); if (cur[s] >= 0 && --left[s] === 0) cur[s] = -1; }
+      t++;
+    }
+    return { rows, start, T: t };
+  }
+  const SIM = [simStatic(), simCont()], N = Math.max(SIM[0].T, SIM[1].T);
+  const grid = document.getElementById('v3grid'), modeSeg = document.getElementById('v3mode');
+  let mode = 0, shown = N, run = 0;
+  function render() {
+    const r = SIM[mode];
+    const cols = `56px repeat(${N}, minmax(20px, 1fr))`;
+    grid.innerHTML = r.rows.map((row, s) => {
+      let h = `<div class="brow" style="grid-template-columns:${cols}"><span class="lab">Slot ${s + 1}</span>`;
+      for (let t = 0; t < N; t++) {
+        const hide = t >= shown ? ' hide' : '';
+        if (t >= r.T) { h += `<span class="bc off"></span>`; continue; }
+        const id = row[t];
+        if (id < 0) h += `<span class="bc idle${hide}"></span>`;
+        else h += `<span class="bc${hide}" style="background:${COL[id]}">${row[t - 1] !== id ? 'R' + (id + 1) : ''}</span>`;
+      }
+      return h + '</div>';
+    }).join('');
+    const now = Math.min(shown, r.T);
+    const waiting = REQ.map((_, i) => i).filter(i => r.start[i] >= now);
+    document.getElementById('v3q').innerHTML = now >= r.T ? 'Semua permintaan selesai.' : `Antrean setelah iterasi ${now}: ${waiting.length ? waiting.map(i => 'R' + (i + 1)).join(', ') : 'kosong'}`;
+    const busy = REQ.reduce((a, b) => a + b, 0), avgW = r.start.reduce((a, b) => a + b, 0) / REQ.length;
+    document.getElementById('v3stats').innerHTML = stat('Iterasi total', r.T) + stat('Pemakaian <em>slot</em>', num(busy / (S * r.T) * 100) + '%') + stat('Rata-rata menunggu', fmt(avgW) + ' iterasi');
+  }
+  modeSeg.querySelectorAll('button').forEach(b => b.onclick = () => { run++; segOn(modeSeg, b); mode = +b.dataset.m; shown = N; render(); });
+  document.getElementById('v3play').onclick = async () => {
+    const my = ++run; shown = 0; render();
+    while (shown < SIM[mode].T) { await wait(260); if (my !== run) return; shown++; render(); }
+    shown = N; render();
+  };
+  render();
+})();
+
+/* ===== BAB 4: chunked prefill ===== */
+(function () {
+  const P = 6000, U = 3, OV = 8, PER = 0.02, BUD = [Infinity, 2048, 1024, 512, 256];
+  function sim(bud) {
+    const it = []; let rem = P;
+    for (let i = 0; i < 3; i++) it.push({ d: U, p: 0 });
+    while (rem > 0) { const p = Math.min(rem, bud - U); it.push({ d: U, p }); rem -= p; }
+    for (let i = 0; i < 3; i++) it.push({ d: U + 1, p: 0 });
+    it.forEach(x => x.ms = OV + PER * (x.d + x.p));
+    return it;
+  }
+  const ALL = BUD.map(sim), MAXT = Math.max(...ALL.map(a => a.reduce((s, x) => s + x.ms, 0)));
+  const seg = document.getElementById('v4bud');
+  seg.innerHTML = BUD.map((b, i) => `<button data-i="${i}"${i === 0 ? ' class="on"' : ''}>${b === Infinity ? 'Tanpa pemotongan' : num(b)}</button>`).join('');
+  let bi = 0;
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(seg, b); bi = +b.dataset.i; render(); });
+  function render() {
+    const it = ALL[bi], total = it.reduce((s, x) => s + x.ms, 0);
+    document.getElementById('v4tl').innerHTML = it.map(x => {
+      const w = x.ms / MAXT * 100;
+      const lab = x.p > 0 && w > 4.5 ? num(x.p) : '';
+      return `<div class="${x.p > 0 ? 'pf' : 'dc'}" style="width:${w}%" title="${x.d} token decode${x.p ? ' + ' + num(x.p) + ' token prefill' : ''}, ${fmt(x.ms)} ms">${lab}</div>`;
+    }).join('');
+    const pf = it.filter(x => x.p > 0), ttft = pf.reduce((s, x) => s + x.ms, 0), gap = Math.max(...it.map(x => x.ms));
+    document.getElementById('v4stats').innerHTML =
+      stat('Jeda token terlama', num(gap) + ' ms') + stat('TTFT pengguna baru', num(ttft) + ' ms') +
+      stat('Potongan <em>prefill</em>', pf.length) + stat('Total waktu', num(total) + ' ms');
+    document.getElementById('v4note').innerHTML = bi === 0
+      ? `Seluruh <em>prompt</em> diproses dalam satu iterasi. Tiga pengguna lama menunggu <b>${num(gap)} milidetik</b> untuk token berikutnya, padahal biasanya hanya sekitar 8 milidetik.`
+      : `<em>Prompt</em> dibagi menjadi <b>${pf.length} potongan</b>. Pengguna lama paling lama menunggu ${num(gap)} milidetik, sedangkan pengguna baru menerima token pertamanya setelah ${num(ttft)} milidetik.`;
+  }
+  render();
+})();
+
+/* ===== BAB 5: kuantisasi ===== */
+(function () {
+  const WTS = [0.82, -0.41, 0.07, -1.23, 0.55, 0.19, -0.66, 1.04];
+  const svg = document.getElementById('v5svg'), seg = document.getElementById('v5bits');
+  const W = 600, L = 24, R = 24, XM = 1.4;
+  const lx = v => L + (v + XM) / (2 * XM) * (W - L - R);
+  let bits = 4;
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(seg, b); bits = +b.dataset.b; render(); });
+  const f2 = v => (v < 0 ? '−' : '') + fmt(Math.abs(v), 2);
+  function render() {
+    const qmax = 2 ** (bits - 1) - 1, maxA = Math.max(...WTS.map(Math.abs)), scale = maxA / qmax;
+    const q = WTS.map(w => Math.round(w / scale)), dq = q.map(v => v * scale), err = WTS.map((w, i) => Math.abs(w - dq[i]));
+    let s = `<line class="axis" x1="${L}" y1="75" x2="${W - R}" y2="75"/>`;
+    if (2 * qmax + 1 <= 31) {
+      for (let k = -qmax; k <= qmax; k++) s += `<line x1="${lx(k * scale)}" y1="60" x2="${lx(k * scale)}" y2="90" stroke="var(--border-strong)" stroke-width="1.5"/>`;
+    } else {
+      s += `<rect x="${lx(-maxA)}" y="66" width="${lx(maxA) - lx(-maxA)}" height="18" fill="var(--border)" rx="3"/><text x="${W / 2}" y="79" text-anchor="middle">${2 * qmax + 1} tingkat, terlalu rapat untuk digambar</text>`;
+    }
+    [-1, 0, 1].forEach(v => s += `<text x="${lx(v)}" y="146" text-anchor="middle">${v < 0 ? '−1' : v}</text>`);
+    WTS.forEach((w, i) => {
+      s += `<line x1="${lx(w)}" y1="32" x2="${lx(dq[i])}" y2="118" stroke="${err[i] > 0.1 ? 'var(--rose)' : 'var(--border-strong)'}" stroke-width="1.5"/>`;
+      s += `<circle cx="${lx(w)}" cy="28" r="6" fill="var(--violet)" stroke="#fff" stroke-width="1.5"/>`;
+      s += `<circle cx="${lx(dq[i])}" cy="122" r="6" fill="var(--primary)" stroke="#fff" stroke-width="1.5"/>`;
+    });
+    s += `<text x="${L}" y="14">asli</text><text x="${L}" y="141">setelah kuantisasi</text>`;
+    svg.innerHTML = s;
+    document.getElementById('v5tbl').innerHTML = '<tr><th>Bobot asli</th><th>Bilangan bulat</th><th>Dikembalikan</th><th>Galat</th></tr>' +
+      WTS.map((w, i) => `<tr><td>${f2(w)}</td><td>${q[i] < 0 ? '−' + -q[i] : q[i]}</td><td>${f2(dq[i])}</td><td class="${err[i] > 0.1 ? 'bad' : ''}">${fmt(err[i], 3)}</td></tr>`).join('');
+    const gb = 8 * bits / 8, meanE = err.reduce((a, b) => a + b, 0) / err.length;
+    document.getElementById('v5stats').innerHTML =
+      stat('Skala', fmt(scale, 4)) + stat('Rata-rata galat', fmt(meanE, 3)) +
+      stat('Memori model 8B', num(gb) + ' GB') + stat('Token/detik', '±' + num(3350 / gb));
+    const msg = { 8: 'Hampir tidak ada perubahan yang terasa, dan memori sudah berkurang separuh dibanding 16 bit.', 4: 'Galat mulai terlihat, tetapi masih kecil. Pilihan ini paling umum dipakai, asalkan kualitasnya dievaluasi.', 3: 'Bobot kecil mulai hilang menjadi nol. Perlu metode khusus agar kualitas bertahan.', 2: 'Hanya tersisa tiga tingkat. Sebagian besar informasi pada bobot hilang.' };
+    document.getElementById('v5note').innerHTML = `<b>${bits} bit:</b> ${msg[bits]}`;
+  }
+  render();
+})();
+
+/* ===== BAB 6: speculative decoding ===== */
+(function () {
+  const CTX = ['Ibu', ' kota', ' Indonesia'];
+  const D = [' adalah', ' Jakarta', ',', ' kota', ' terbesar', ' di', ' Pulau', ' Jawa', ' bagian', ' barat', '.'];
+  const ALT = [' ialah', ' Nusantara', ' yang', ' sebuah', ' terpadat', ' pada', ' pulau', ' Sumatra', ' sisi', ' utara', '.'];
+  const C = 0.05;
+  const kIn = document.getElementById('v6k'), aIn = document.getElementById('v6a'), row = document.getElementById('v6row');
+  let last = null, simAvg = null;
+  const theory = (k, a) => { const E = (1 - a ** (k + 1)) / (1 - a); return { E, sp: E / (1 + k * C) }; };
+  function stats() {
+    const k = +kIn.value, a = +aIn.value / 100, th = theory(k, a);
+    document.getElementById('v6kv').textContent = k;
+    document.getElementById('v6av').textContent = aIn.value + '%';
+    document.getElementById('v6stats').innerHTML =
+      (last ? stat('Token putaran ini', last) : '') +
+      stat('Token per jalan (teori)', fmt(th.E, 2)) +
+      (simAvg ? stat('Rata-rata simulasi', fmt(simAvg, 2)) : '') +
+      stat('Perkiraan percepatan', fmt(th.sp, 2) + '×');
+  }
+  function round() {
+    const k = +kIn.value, a = +aIn.value / 100;
+    let acc = 0; while (acc < k && Math.random() < a) acc++;
+    let h = CTX.map(t => `<span class="stok ctx">${t}</span>`).join('');
+    for (let i = 0; i < k; i++) {
+      const delay = `style="animation-delay:${i * 70}ms"`;
+      if (i < acc) h += `<span class="stok acc" ${delay}>${D[i]}</span>`;
+      else if (i === acc) h += `<span class="stok rej" ${delay}>${D[i]}</span><span class="stok fix" ${delay}>${ALT[i]}</span>`;
+      else h += `<span class="stok skip" ${delay}>${D[i]}</span>`;
+    }
+    if (acc === k) h += `<span class="stok fix" style="animation-delay:${k * 70}ms">${D[k]}</span>`;
+    row.innerHTML = h;
+    last = acc + 1;
+    document.getElementById('v6note').innerHTML = acc === k
+      ? `Semua <b>${k} tebakan diterima</b>, dan model besar menambahkan satu token bonus. Satu kali jalan menghasilkan <b>${k + 1} token</b>.`
+      : `<b>${acc} tebakan diterima</b>, tebakan ke-${acc + 1} ditolak dan diganti oleh model besar${k - acc - 1 > 0 ? `, sisanya dibuang` : ''}. Satu kali jalan menghasilkan <b>${acc + 1} token</b>.`;
+    stats();
+  }
+  document.getElementById('v6go').onclick = round;
+  document.getElementById('v6sim').onclick = () => {
+    const k = +kIn.value, a = +aIn.value / 100; let tot = 0;
+    for (let n = 0; n < 1000; n++) { let acc = 0; while (acc < k && Math.random() < a) acc++; tot += acc + 1; }
+    simAvg = tot / 1000; stats();
+  };
+  kIn.oninput = aIn.oninput = () => { simAvg = null; last = null; row.innerHTML = CTX.map(t => `<span class="stok ctx">${t}</span>`).join(''); document.getElementById('v6note').innerHTML = 'Klik "Jalankan satu putaran" untuk melihat model kecil menebak.'; stats(); };
+  kIn.oninput();
+})();
+
+/* ===== BAB 7: memori multi-GPU ===== */
+(function () {
+  const MODELS = [
+    { n: 'Llama 3 8B', p: 8.0 },
+    { n: 'Llama 3 70B', p: 70.6 },
+    { n: 'Mixtral 8x7B', p: 46.7, act: 12.9 },
+    { n: 'Llama 3.1 405B', p: 405 }
+  ];
+  const KV = [0, 5, 10, 20, 40, 80, 160];
+  const mSeg = document.getElementById('v7model'), pSeg = document.getElementById('v7prec'), gSeg = document.getElementById('v7gpu'), kvIn = document.getElementById('v7kv');
+  let mi = 0, bpp = 2, gpu = 80;
+  mSeg.innerHTML = MODELS.map((m, i) => `<button data-i="${i}"${i === 0 ? ' class="on"' : ''}>${m.n}</button>`).join('');
+  mSeg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(mSeg, b); mi = +b.dataset.i; render(); });
+  pSeg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(pSeg, b); bpp = +b.dataset.b; render(); });
+  gSeg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(gSeg, b); gpu = +b.dataset.g; render(); });
+  function render() {
+    const M = MODELS[mi], kv = KV[+kvIn.value];
+    document.getElementById('v7kvv').textContent = kv + ' GB';
+    const w = M.p * bpp, ov = 0.1 * (w + kv), tot = w + kv + ov, n = Math.max(1, Math.ceil(tot / gpu));
+    const cap = n * gpu, mem = document.getElementById('v7mem');
+    mem.querySelector('.w').style.width = (w / cap * 100) + '%';
+    mem.querySelector('.kvb').style.width = (kv / cap * 100) + '%';
+    mem.querySelector('.ov').style.width = (ov / cap * 100) + '%';
+    mem.querySelectorAll('.gl').forEach(e => e.remove());
+    for (let i = 1; i < n && n <= 40; i++) { const g = document.createElement('span'); g.className = 'gl'; g.style.left = (i / n * 100) + '%'; mem.appendChild(g); }
+    const pow2 = 2 ** Math.ceil(Math.log2(n));
+    document.getElementById('v7stats').innerHTML =
+      stat('Bobot', num(w) + ' GB') + stat('<em>KV cache</em>', num(kv) + ' GB') + stat('Total', num(tot) + ' GB') +
+      stat('GPU minimal', `${n} <span class="fit ${n === 1 ? 'ok' : 'no'}">${n === 1 ? 'muat' : 'perlu dibagi'}</span>`);
+    let msg;
+    if (n === 1) msg = `<b>Muat di satu GPU.</b> Untuk melayani lebih banyak pengguna, tambahkan salinan model di GPU lain (<em>data parallelism</em>).`;
+    else if (n <= 8) msg = `<b>Perlu ${n} GPU.</b> Biasanya dipakai <em>tensor parallelism</em> di dalam satu server, dengan jumlah GPU dibulatkan ke 2, 4, atau 8${pow2 !== n ? `, jadi ${pow2} GPU` : ''}.`;
+    else msg = `<b>Perlu ${n} GPU, lebih dari satu server.</b> Gabungkan <em>tensor parallelism</em> di dalam server dengan <em>pipeline parallelism</em> antarserver.`;
+    if (M.act) msg += ` Model ini MoE: seluruh ${fmt(M.p)} miliar parameter harus muat di memori, tetapi setiap token hanya memakai sekitar ${fmt(M.act)} miliar, sehingga hitungan dan pembacaan bobot per token setara model ${num(M.act)}B.`;
+    document.getElementById('v7note').innerHTML = msg;
+  }
+  kvIn.oninput = render; render();
+})();
+
+/* ===== BAB 8: goodput vs konkurensi ===== */
+(function () {
+  const LIM = [30, 40, 50, 60, 80, 100], NTOK = 300, BMAX = 256;
+  const svg = document.getElementById('v8svg'), lIn = document.getElementById('v8lim');
+  const W = 600, H = 260, L = 44, R = 16, T = 14, B = 38;
+  const m = b => 15 + 0.35 * b;
+  const thr = b => b / (NTOK * m(b) / 1000);
+  const frac = (b, lim) => Math.max(0, Math.min(1, (lim - 0.8 * m(b)) / (0.6 * m(b))));
+  const YM = Math.ceil(thr(BMAX) * 1.1);
+  const lx = v => L + (v - 1) / (BMAX - 1) * (W - L - R);
+  const ly = v => H - B - v / YM * (H - T - B);
+  function render() {
+    const lim = LIM[+lIn.value];
+    document.getElementById('v8limv').textContent = lim + ' ms';
+    let s = '', pT = '', pG = '', best = 1, bestG = 0;
+    for (let v = 0; v <= 256; v += 32) s += `<line class="grid" x1="${lx(Math.max(v, 1))}" y1="${T}" x2="${lx(Math.max(v, 1))}" y2="${H - B}"/><text x="${lx(Math.max(v, 1))}" y="${H - B + 15}" text-anchor="middle">${Math.max(v, 1)}</text>`;
+    for (let v = 0; v <= YM; v += 2) s += `<line class="grid" x1="${L}" y1="${ly(v)}" x2="${W - R}" y2="${ly(v)}"/><text x="${L - 6}" y="${ly(v) + 4}" text-anchor="end">${v}</text>`;
+    s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Permintaan yang berjalan bersamaan</text>`;
+    s += `<text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">req/s</text>`;
+    for (let b = 1; b <= BMAX; b++) {
+      const t = thr(b), g = t * frac(b, lim);
+      pT += `${lx(b)},${ly(t)} `; pG += `${lx(b)},${ly(g)} `;
+      if (g > bestG) { bestG = g; best = b; }
+    }
+    s += `<polyline points="${pT}" fill="none" stroke="var(--sky)" stroke-width="2.5"/>`;
+    s += `<polyline points="${pG}" fill="none" stroke="var(--primary)" stroke-width="3"/>`;
+    s += `<line class="ridge" x1="${lx(best)}" y1="${T}" x2="${lx(best)}" y2="${H - B}"/>`;
+    s += `<circle cx="${lx(best)}" cy="${ly(bestG)}" r="6" fill="var(--primary)" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${lx(best) + 8}" y="${T + 12}" class="lbl-dark">puncak goodput: ${best}</text>`;
+    svg.innerHTML = s;
+    document.getElementById('v8stats').innerHTML =
+      stat('Konkurensi terbaik', best) + stat('<em>Goodput</em> puncak', fmt(bestG) + ' req/s') +
+      stat('<em>Throughput</em> di titik itu', fmt(thr(best)) + ' req/s') + stat('TPOT rata-rata', num(m(best)) + ' ms');
+  }
+  lIn.oninput = render; render();
+})();
+
+/* ===== BAB 8: hukum Little ===== */
+(function () {
+  const RATE = [0.5, 1, 2, 5, 10, 20, 50], WT = [2, 5, 10, 20, 30], TOK = [1000, 2000, 4000, 8000, 16000];
+  const seg = document.getElementById('v8bm'), rIn = document.getElementById('v8br'), wIn = document.getElementById('v8bw'), tIn = document.getElementById('v8bt');
+  let kvb = 131072;
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { segOn(seg, b); kvb = +b.dataset.k; render(); });
+  function render() {
+    const r = RATE[+rIn.value], w = WT[+wIn.value], t = TOK[+tIn.value];
+    document.getElementById('v8brv').textContent = fmt(r, r < 1 ? 1 : 0) + ' req/s';
+    document.getElementById('v8bwv').textContent = w + ' s';
+    document.getElementById('v8btv').textContent = num(t);
+    const L = r * w, gb = L * t * kvb / 1e9;
+    document.getElementById('v8bstats').innerHTML =
+      stat('Berjalan bersamaan', num(L)) + stat('<em>KV cache</em> dibutuhkan', (gb < 10 ? fmt(gb) : num(gb)) + ' GB') + stat('Setara GPU 80 GB', fmt(gb / 80) + '×');
+    document.getElementById('v8bnote').innerHTML = `${fmt(r, r < 1 ? 1 : 0)} permintaan per detik kali ${w} detik berarti rata-rata <b>${num(L)} permintaan berjalan bersamaan</b>. Masing-masing membawa sekitar ${num(t)} token konteks, sehingga butuh sekitar <b>${gb < 10 ? fmt(gb) : num(gb)} GB</b> <em>KV cache</em>, belum termasuk bobot model.`;
+  }
+  rIn.oninput = wIn.oninput = tIn.oninput = render; render();
+})();
+</script>
+</body>
+</html>
