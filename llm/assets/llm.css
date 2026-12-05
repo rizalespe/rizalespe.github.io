@@ -298,6 +298,13 @@ a.module:hover { text-decoration: none; transform: translateY(-3px); border-colo
 .m-status.ready { background: var(--mint-soft); color: var(--mint-deep); }
 .m-status.soon { background: var(--bg2); color: var(--text-3); }
 .module.locked { opacity: .62; border-style: dashed; }
+.module .m-read {
+  display: inline-flex; align-items: flex-start; gap: 6px;
+  font-size: 13.5px; font-weight: 600; color: var(--primary); line-height: 1.4;
+}
+.module .m-read svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+.module .m-read:hover { text-decoration: underline; }
+.module.locked:has(.m-read:hover) { opacity: 1; }
 .module .m-icon {
   width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
   font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px;
