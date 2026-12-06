@@ -128,7 +128,7 @@
     <div class="container">
       <div class="hero-pill"><span class="tag">Modul 09</span> Inferensi &amp; Efisiensi · ~75 menit</div>
       <h1>Mengapa menjalankan LLM itu mahal,<br><span class="hl">dan bagaimana menghematnya?</span></h1>
-      <p class="lead"><em>Training</em> dan melayani pengguna memakai GPU yang sama, tetapi tuntutannya berbeda. <em>Training</em> peduli pada berapa banyak token yang diproses dalam beberapa hari. Melayani pengguna peduli pada berapa lama setiap orang menunggu, padahal banyak orang berbagi satu GPU dan satu wadah memori. Modul ini menelusuri apa yang terjadi di antara <em>prompt</em> dan jawaban, lalu teknik-teknik yang membuatnya lebih cepat dan lebih murah.</p>
+      <p class="lead">Dari sisi GPU, <em>training</em> dan melayani pengguna adalah dua pekerjaan yang berbeda. Saat <em>training</em>, yang dikejar adalah <em>throughput</em>: sebanyak mungkin token diproses dalam waktu berminggu-minggu, tanpa ada yang menunggu jawaban. Saat melayani pengguna, yang dikejar adalah waktu tunggu setiap orang, padahal banyak orang berbagi satu GPU dan kapasitas memori yang sama. Modul ini menelusuri apa yang terjadi di antara <em>prompt</em> dan jawaban, lalu teknik-teknik yang membuatnya lebih cepat dan lebih murah.</p>
       <div class="outcome" style="background:var(--surface)">
         <ul>
           <li><strong>Menjelaskan</strong> mengapa tahap <em>decode</em> dibatasi oleh kecepatan memori, memakai model <em>roofline</em>.</li>
