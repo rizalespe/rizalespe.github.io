@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mechanistic Interpretability: Catatan Belajar</title>
-<meta name="description" content="Catatan belajar mechanistic interpretability dalam bahasa Indonesia: enam modul dengan visualisasi interaktif, peta belajar, dan daftar bacaan.">
+<meta name="description" content="Catatan belajar mechanistic interpretability dalam bahasa Indonesia: enam modul dengan visualisasi interaktif, roadmap praktik, dan daftar bacaan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,9 +16,8 @@
 <main>
   <section class="hero">
     <div class="container">
-      <div class="hero-pill"><span class="tag">Catatan</span> Mulai Desember 2026</div>
-      <h1>Belajar <span class="hl"><em>mechanistic interpretability</em></span> dari awal.</h1>
-      <p class="lead">Kita bisa melatih LLM yang pandai menulis dan berhitung, tetapi belum benar-benar tahu cara kerjanya di dalam. Di sini saya mencatat proses mempelajari bidang yang mencoba membongkarnya, dalam bentuk yang semoga juga berguna untukmu.</p>
+      <h1>Memahami <span class="hl"><em>mechanistic interpretability</em></span> dari awal.</h1>
+      <p class="lead">Kita bisa melatih LLM yang pandai menulis dan berhitung, tetapi belum benar-benar tahu cara kerjanya di dalam. Catatan ini berisi hasil belajar saya tentang bidang yang mencoba membongkar cara kerja itu, ditulis agar mudah dipahami.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="#gagasan">Mulai membaca</a>
         <a class="btn btn-ghost" href="#modul">Lihat enam modul</a>
@@ -30,17 +29,21 @@
   <section id="gagasan" class="bab">
     <div class="container prose">
       <h2>Ditumbuhkan, bukan dirancang</h2>
-      <p class="bab-lead">Insinyur jembatan tahu fungsi setiap baut karena mereka yang merancangnya. Jaringan saraf berbeda.</p>
-      <p>Saat melatih model, kita menyiapkan data, daya komputasi, dan algoritma belajar. Setelah itu, angka-angka di dalam model digeser sedikit demi sedikit sampai jawabannya membaik. Tidak ada orang yang menuliskan cara menyelesaikan tugasnya. Neel Nanda, salah satu peneliti yang membesarkan bidang ini, mengibaratkannya dengan tanaman: kita tahu cara merawatnya, tetapi belum tentu paham apa yang terjadi di dalam selnya.</p>
-      <figure class="panel"><img src="assets/img/ditumbuhkan.webp" width="561" height="278" loading="lazy" alt="Panel berjudul Ditumbuhkan, bukan dirancang. Tunas tumbuh menjadi pohon, dan akarnya berbentuk jaringan titik yang saling terhubung."><figcaption>Kita menyiapkan kondisinya, tetapi tidak merancang setiap detail yang tumbuh di dalamnya.</figcaption></figure>
-      <p><span class="term"><em>Mechanistic interpretability</em></span> berusaha memahami bagian dalam itu. Ada dua pertanyaan utama:</p>
-      <ul>
-        <li><strong>Konsep apa yang dipakai model?</strong> Misalnya, apakah ada bagian yang menandai kalimat bernada positif.</li>
-        <li><strong>Langkah apa yang dijalankan model?</strong> Misalnya, bagaimana beberapa komponen bekerja sama untuk melanjutkan pola yang berulang.</li>
-      </ul>
+      <p class="bab-lead">Insinyur jembatan tahu fungsi setiap baut karena merancangnya sendiri. <em>Neural network</em> berbeda.</p>
+      <p>Saat melatih model, kita menyiapkan data latih (<em>training data</em>), daya komputasi (<em>compute</em>), dan algoritma belajar (<em>learning algorithm</em>). Setelah itu, angka-angka di dalam model digeser sedikit demi sedikit sampai jawabannya membaik. Tidak ada orang yang menuliskan cara menyelesaikan tugasnya.</p>
+      <div class="sorot">
+        <p>Seperti tanaman: kita tahu cara merawatnya, tetapi <strong>belum tentu paham apa yang terjadi di dalam selnya</strong>.</p>
+        <p class="asal">Perumpamaan dari <a href="https://www.neelnanda.io/about" target="_blank" rel="noopener" title="Tentang Neel Nanda (neelnanda.io, buka di tab baru)">Neel Nanda</a>, salah satu peneliti yang membesarkan bidang ini.</p>
+      </div>
+      <figure class="panel"><img src="assets/img/ditumbuhkan.webp" width="559" height="276" loading="lazy" alt="Panel berjudul Ditumbuhkan, bukan dirancang. Tunas tumbuh menjadi pohon, dan akarnya berbentuk jaringan titik yang saling terhubung."><figcaption>Kita menyiapkan kondisinya, tetapi tidak merancang setiap detail yang tumbuh di dalamnya.</figcaption></figure>
+      <p><span class="term">Mechanistic interpretability</span> berusaha memahami bagian dalam itu. Ada dua pertanyaan utama:</p>
+      <ol>
+        <li><strong>Konsep apa yang dipakai model?</strong> Misalnya, adakah bagian yang menandai kalimat bersentimen positif?</li>
+        <li><strong>Langkah apa yang dijalankan model?</strong> Misalnya, bagaimana beberapa komponen bekerja sama untuk melanjutkan pola yang berulang?</li>
+      </ol>
       <div class="callout">
         <div class="lbl">Mengapa tidak bertanya saja ke modelnya?</div>
-        <p>Penjelasan yang ditulis model belum tentu sama dengan proses yang menghasilkan jawabannya. Karena itu, kita perlu memeriksa perhitungan di dalamnya juga. <a href="studi-kasus/#bab6">Lihat contoh 36 + 59</a>.</p>
+        <p>Penjelasan yang ditulis model belum tentu sama dengan proses yang menghasilkan jawabannya. Karena itu, kita juga perlu memeriksa perhitungan di dalamnya. <a href="studi-kasus/#bab6">Lihat contoh 36 + 59</a>.</p>
       </div>
     </div>
   </section>
@@ -50,12 +53,12 @@
       <div class="prose">
         <h2>Konsep sebagai arah</h2>
         <p class="bab-lead">Di dalam LLM, setiap token diwakili oleh deretan angka, yaitu sebuah vektor. Banyak konsep ternyata tampak sebagai arah di ruang vektor tersebut.</p>
-        <figure class="panel"><img src="assets/img/arah-konsep.webp" width="499" height="278" loading="lazy" alt="Panel berjudul Konsep sebagai arah. Dua panah berangkat dari titik asal grafik. Panah merah menuju kelompok titik berlabel kucing, panah biru menuju kelompok lain."><figcaption>Banyak konsep tampak sebagai arah, tetapi tidak semuanya. <a href="feature/#bab3">Lihat pengecualiannya</a>.</figcaption></figure>
+        <figure class="panel"><img src="assets/img/arah-konsep.webp" width="495" height="276" loading="lazy" alt="Panel berjudul Konsep sebagai arah. Dua panah berangkat dari titik asal grafik. Panah merah menuju kelompok titik berlabel kucing, panah biru menuju kelompok lain."><figcaption>Banyak konsep tampak sebagai arah, tetapi tidak semuanya. <a href="feature/#bab3">Lihat pengecualiannya</a>.</figcaption></figure>
         <p>Jika arahnya sudah ditemukan, kita bisa melakukan tiga hal: <strong>membaca</strong> seberapa kuat konsepnya, <strong>menambah atau menguranginya</strong> (<em>steering</em>), dan <strong>menghapusnya</strong> (<em>ablation</em>). Coba sendiri di bawah ini.</p>
       </div>
 
       <div class="viz">
-        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Membaca dan mengubah satu konsep</span></div>
+        <div class="viz-head"><span class="title">Membaca dan mengubah satu konsep</span></div>
         <div class="viz-body dir-grid">
           <svg class="dir-svg" viewBox="0 0 440 385" role="img" aria-labelledby="dirTitle">
             <title id="dirTitle">Vektor aktivasi, arah konsep, dan vektor setelah diubah</title>
@@ -93,8 +96,8 @@
       </div>
 
       <div class="prose">
-        <p>Angka "konsep" di atas adalah <em>dot product</em> antara aktivasi dan arah konsep. Inilah alasan aljabar linear menjadi bekal pertama di peta belajar.</p>
-        <p>Contoh nyatanya adalah penelitian tentang penolakan. Pada 13 model <em>chat</em> terbuka, ada satu arah yang sangat berpengaruh: saat dihapus, model tidak lagi menolak instruksi berbahaya, dan saat ditambahkan, model menolak instruksi yang wajar (<a href="https://arxiv.org/abs/2406.11717">Arditi dkk., 2024</a>). Penelitian berikutnya menemukan bahwa arah itu bukan satu-satunya. <a href="teknik/#bab4">Ceritanya ada di Modul 03</a>.</p>
+        <p>Angka "konsep" di atas adalah <em>dot product</em> antara aktivasi dan arah konsep. Inilah alasan aljabar linear menjadi bekal pertama di <a href="#roadmap">roadmap praktik</a>.</p>
+        <p>Contoh nyatanya adalah penelitian tentang penolakan (<em>refusal</em>), yaitu saat model menolak menjalankan suatu permintaan. Pada 13 model <em>chat</em> terbuka, ada satu arah yang sangat berpengaruh: saat dihapus, model tidak lagi menolak instruksi berbahaya, dan saat ditambahkan, model menolak instruksi yang wajar (<a href="https://arxiv.org/abs/2406.11717">Arditi dkk., 2024</a>). Penelitian berikutnya menemukan bahwa arah itu bukan satu-satunya. <a href="teknik/#bab4">Ceritanya ada di Modul 03</a>.</p>
       </div>
     </div>
   </section>
@@ -110,22 +113,64 @@
   <section id="modul" class="bab">
     <div class="container">
       <h2>Enam modul pendalaman</h2>
-      <p class="bab-lead">Baca berurutan jika baru mulai. Penjelasannya memakai bahasa sehari-hari, dilengkapi batas analogi, kekuatan bukti, dan pertanyaan untuk menguji diri.</p>
-      <ol class="path"><li><a href="dasar/"><span class="n">1</span><div><h3>Bekal untuk membedah model</h3><p><em>Dot product</em>, basis, logit, <em>residual stream</em>, dan <em>attention</em>, sebatas yang dipakai.</p></div></a></li><li><a href="feature/"><span class="n">2</span><div><h3>Feature dan superposition</h3><p>Mengapa satu neuron merespons banyak hal, dan kapan konsep tidak berupa satu arah.</p></div></a></li><li><a href="teknik/"><span class="n">3</span><div><h3>Teknik membaca dan menguji</h3><p><em>Probe</em>, <em>logit lens</em>, <em>activation patching</em>, dan <em>steering</em>. Apa bedanya melihat dan membuktikan?</p></div></a></li><li><a href="sae/"><span class="n">4</span><div><h3>SAE dan attribution graph</h3><p>Memisahkan konsep yang bertumpuk, melacak langkahnya, dan mengenali kelemahannya.</p></div></a></li><li><a href="studi-kasus/"><span class="n">5</span><div><h3>Studi kasus</h3><p>Enam cerita, dari pola berulang sampai alasan yang tidak sesuai dengan prosesnya.</p></div></a></li><li><a href="perdebatan/"><span class="n">6</span><div><h3>Perdebatan dan cara menjelaskan</h3><p>Tiga pandangan, koreksi penjelasan populer, dan cara menjelaskan dalam 30 detik.</p></div></a></li></ol>
+      <p class="bab-lead">Baca berurutan jika baru mulai. Penjelasannya memakai bahasa sehari-hari, disertai keterangan tentang batas analogi dan kekuatan bukti, serta pertanyaan untuk menguji diri.</p>
+      <ol class="path"><li><a href="dasar/"><span class="n">1</span><div><h3>Bekal untuk membedah model</h3><p><em>Dot product</em>, basis, logit, <em>residual stream</em>, dan <em>attention</em>, sebatas yang dipakai.</p></div></a></li><li><a href="feature/"><span class="n">2</span><div><h3><em>Feature</em> dan <em>superposition</em></h3><p>Mengapa satu neuron merespons banyak hal, dan kapan konsep tidak berupa satu arah.</p></div></a></li><li><a href="teknik/"><span class="n">3</span><div><h3>Teknik membaca dan menguji</h3><p><em>Probe</em>, <em>logit lens</em>, <em>activation patching</em>, dan <em>steering</em>. Apa bedanya melihat dan membuktikan?</p></div></a></li><li><a href="sae/"><span class="n">4</span><div><h3>SAE dan <em>attribution graph</em></h3><p>Memisahkan konsep yang bertumpuk, melacak langkahnya, dan mengenali kelemahannya.</p></div></a></li><li><a href="studi-kasus/"><span class="n">5</span><div><h3>Studi kasus</h3><p>Enam cerita, dari pola berulang sampai alasan model yang tidak sesuai dengan proses sebenarnya.</p></div></a></li><li><a href="perdebatan/"><span class="n">6</span><div><h3>Perdebatan dan cara menjelaskan</h3><p>Tiga pandangan, koreksi penjelasan populer, dan cara menjelaskan dalam 30 detik.</p></div></a></li></ol>
     </div>
   </section>
 
-  <section id="peta" class="bab">
+  <section id="roadmap" class="bab">
     <div class="container">
-      <h2>Peta praktik saya</h2>
-      <p class="bab-lead">Membaca saja tidak cukup. Lima tahap ini berisi keterampilan yang perlu dilatih, masing-masing dengan satu ujian kecil.</p>
-      <ol class="path">
-        <li><div><span class="n">1</span><div><h3>Matematika secukupnya</h3><p>Vektor, matriks, perubahan basis, SVD, probabilitas dasar, <em>softmax</em>, dan <em>chain rule</em>.</p><p><strong>Siap lanjut jika</strong> bisa menjelaskan <em>dot product</em> sebagai ukuran keselarasan dua vektor.</p></div></div></li>
-        <li><div><span class="n">2</span><div><h3><em>Coding</em> dan <em>machine learning</em></h3><p>Python, tensor di PyTorch, <em>einsum</em>, <em>training loop</em>, dan GPU di Google Colab.</p><p><strong>Siap lanjut jika</strong> bisa melatih model kecil tanpa menyalin kode.</p></div></div></li>
-        <li><div><span class="n">3</span><div><h3>Transformer</h3><p>Token, <em>embedding</em>, <em>self-attention</em>, <em>residual stream</em>, dan MLP. Pengantarnya ada di <a href="/llm/fundamental/">Fundamental LLM</a>.</p><p><strong>Siap lanjut jika</strong> bisa menulis sendiri Transformer bergaya GPT-2.</p></div></div></li>
-        <li><div><span class="n">4</span><div><h3>Teknik inti</h3><p><em>Linear probe</em>, <em>activation patching</em>, <em>induction head</em>, <em>sparse autoencoder</em>, dan pustaka TransformerLens.</p><p><strong>Siap lanjut jika</strong> bisa menguji komponen mana di GPT-2 Small yang memengaruhi sebuah jawaban.</p></div></div></li>
-        <li><div><span class="n">5</span><div><h3>Mulai meneliti</h3><p>Membaca satu makalah secara mendalam, lalu mengerjakan proyek mini selama 1 sampai 5 hari.</p><p><strong>Selesai jika</strong> satu pertanyaan kecil terjawab dengan eksperimen dan hasilnya ditulis di sini.</p></div></div></li>
+      <h2>Roadmap praktik saya</h2>
+      <p class="bab-lead">Membaca saja tidak cukup. Roadmap ini berisi lima tahap keterampilan yang perlu dilatih. Setiap tahap ditutup dengan satu ujian kecil.</p>
+      <div class="rm-nav">
+        <button type="button" class="rm-btn" id="rmPrev" aria-label="Tahap sebelumnya">←</button>
+        <button type="button" class="rm-btn" id="rmNext" aria-label="Tahap berikutnya">→</button>
+      </div>
+      <div class="rm-scroll" id="rmScroll" tabindex="0" role="region" aria-label="Roadmap praktik, geser ke samping">
+      <ol class="roadmap">
+        <li>
+          <span class="rm-n" aria-hidden="true">1</span>
+          <div class="rm-step">
+            <h3>Fondasi matematika</h3>
+            <ul class="rm-chips"><li>Vektor</li><li>Matriks</li><li>Perubahan basis</li><li>SVD</li><li>Probabilitas dasar</li><li><em>Softmax</em></li><li><em>Chain rule</em></li></ul>
+            <p class="rm-gate"><strong>Siap lanjut jika</strong> bisa menjelaskan <em>dot product</em> sebagai ukuran keselarasan dua vektor.</p>
+          </div>
+        </li>
+        <li>
+          <span class="rm-n" aria-hidden="true">2</span>
+          <div class="rm-step">
+            <h3><em>Coding</em> dan <em>machine learning</em></h3>
+            <ul class="rm-chips"><li>Python</li><li>Tensor di PyTorch</li><li><em>Einsum</em></li><li><em>Training loop</em></li><li>GPU di Google Colab</li></ul>
+            <p class="rm-gate"><strong>Siap lanjut jika</strong> bisa melatih model kecil tanpa menyalin kode.</p>
+          </div>
+        </li>
+        <li>
+          <span class="rm-n" aria-hidden="true">3</span>
+          <div class="rm-step">
+            <h3>Transformer</h3>
+            <ul class="rm-chips"><li>Token</li><li><em>Embedding</em></li><li><em>Self-attention</em></li><li><em>Residual stream</em></li><li>MLP</li></ul>
+            <p>Pengantarnya ada di <a href="/llm/fundamental/">Fundamental LLM</a>.</p>
+            <p class="rm-gate"><strong>Siap lanjut jika</strong> bisa menulis sendiri Transformer bergaya <span class="utuh">GPT-2</span>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="rm-n" aria-hidden="true">4</span>
+          <div class="rm-step">
+            <h3>Teknik inti</h3>
+            <ul class="rm-chips"><li><em>Linear probe</em></li><li><em>Activation patching</em></li><li><em>Induction head</em></li><li><em>Sparse autoencoder</em></li><li>Pustaka TransformerLens</li></ul>
+            <p class="rm-gate"><strong>Siap lanjut jika</strong> bisa menguji komponen mana di <span class="utuh">GPT-2 Small</span> yang memengaruhi sebuah jawaban.</p>
+          </div>
+        </li>
+        <li>
+          <span class="rm-n" aria-hidden="true">5</span>
+          <div class="rm-step">
+            <h3>Mulai meneliti</h3>
+            <ul class="rm-chips"><li>Membaca satu makalah secara mendalam</li><li>Mengerjakan proyek mini selama 1 sampai 5 hari</li></ul>
+            <p class="rm-gate rm-end"><strong>Selesai jika</strong> satu pertanyaan kecil terjawab dengan eksperimen dan hasilnya ditulis di sini.</p>
+          </div>
+        </li>
       </ol>
+      </div>
     </div>
   </section>
 
@@ -133,7 +178,7 @@
     <div class="container">
       <h2>Ringkasan satu halaman</h2>
       <p class="bab-lead">Enam gagasan utama dalam satu gambar, untuk dibagikan atau ditampilkan di kelas.</p>
-      <figure class="panel full"><a href="assets/img/ringkasan.webp"><img src="assets/img/ringkasan.webp" width="1536" height="1024" loading="lazy" alt="Infografik Mechanistic Interpretability dengan enam panel: apa itu, ditumbuhkan bukan dirancang, konsep sebagai arah, mencari fitur, menelusuri sirkuit, dan mengendalikan konsep. Kesimpulannya: bidang ini membantu kita memahami, menguji, dan mengarahkan perilaku model AI."></a><figcaption>Klik gambar untuk membuka ukuran penuh. Panel 4 disederhanakan: satu konsep biasanya tersebar di banyak neuron, bukan di satu titik. <a href="feature/#bab2">Penjelasannya ada di Modul 02</a>.</figcaption></figure>
+      <figure class="panel full"><a href="assets/img/ringkasan.webp"><img src="assets/img/ringkasan.webp" width="1536" height="1024" loading="lazy" alt="Infografik Mechanistic Interpretability dengan enam panel: apa itu, ditumbuhkan bukan dirancang, konsep sebagai arah, mencari fitur, menelusuri sirkuit, dan mengendalikan konsep. Kesimpulannya: bidang ini membantu kita memahami, menguji, dan mengarahkan perilaku model AI."></a><figcaption>Klik gambar untuk membuka ukuran penuh. Panel "Mencari fitur" disederhanakan: satu konsep biasanya tersebar di banyak neuron, bukan di satu titik. <a href="feature/#bab2">Penjelasannya ada di Modul 02</a>.</figcaption></figure>
     </div>
   </section>
 
@@ -153,7 +198,7 @@
       </ul>
       <h3 class="sub">Untuk mulai meneliti</h3>
       <ul class="reads">
-        <li><a href="https://www.alignmentforum.org/posts/jP9KDyMkchuv6tHwm">How To Become A Mechanistic Interpretability Researcher</a>. Dasar utama peta praktik di atas.</li>
+        <li><a href="https://www.alignmentforum.org/posts/jP9KDyMkchuv6tHwm">How To Become A Mechanistic Interpretability Researcher</a>. Dasar utama roadmap di atas.</li>
         <li><a href="https://arxiv.org/abs/2405.00208">Ferrando dkk., 2024</a>. Rujukan tentang cara kerja bagian dalam model bahasa.</li>
         <li><a href="https://arxiv.org/abs/2501.16496">Open Problems in Mechanistic Interpretability</a>. Kumpulan pertanyaan yang belum terjawab.</li>
       </ul>
@@ -194,13 +239,26 @@
     const f = px(mul(d, after)); $('footDot').setAttribute('cx', f[0]); $('footDot').setAttribute('cy', f[1]);
     $('r0').textContent = fmt(dot); $('r1').textContent = fmt(after);
     $('dirNote').textContent = abl
-      ? 'Arah konsep dihapus, sehingga nilainya menjadi nol. Bagian lain dari aktivasi tidak berubah.'
+      ? 'Arah konsep dihapus sehingga nilainya menjadi nol. Bagian lain dari aktivasi tidak berubah.'
       : Math.abs(k) < 0.05 ? 'Aktivasi belum diubah. Titik hijau menunjukkan kekuatan konsepnya.'
       : k > 0 ? 'Konsep diperkuat: aktivasi digeser searah dengan garis hijau.'
       : 'Konsep dilemahkan: aktivasi digeser berlawanan dengan arah konsep.';
   }
   ['ang', 'alpha', 'abl'].forEach(id => $(id).addEventListener('input', draw));
   draw();
+})();
+</script>
+<script>
+(function () {
+  const box = document.getElementById('rmScroll'), prev = document.getElementById('rmPrev'), next = document.getElementById('rmNext');
+  const step = () => box.querySelector('li').getBoundingClientRect().width;
+  const sync = () => { prev.disabled = box.scrollLeft < 4; next.disabled = box.scrollLeft > box.scrollWidth - box.clientWidth - 4; };
+  const go = n => box.scrollBy({ left: n * step(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  box.addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync);
+  sync();
 })();
 </script>
 </body>
