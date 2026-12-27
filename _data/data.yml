@@ -235,19 +235,15 @@ learn:
     items:
       - title: "Belajar LLM"
         link: "/llm/"
-        level: "Seri"
         desc: "Memahami Large Language Model dari nol, lengkap dengan visualisasi dan animasi interaktif."
       - title: "Mechanistic Interpretability"
         link: "/mechanistic-interpretability/"
-        level: "Seri"
         desc: "Melihat cara kerja LLM dari dalam, lewat enam modul dengan visual interaktif."
       - title: "LangGraph 101"
         link: "/langgraph-101/"
-        level: "Pemula"
         desc: "Pahami konsep LangGraph, langsung praktik, dan bangun agent pertamamu."
       - title: "Dashboard dari Google Sheets"
         link: "/sheet-based-dasboard/"
-        level: "Panduan"
         desc: "Membuat dashboard sederhana dengan Google Sheets sebagai sumber data."
 
 grants:
