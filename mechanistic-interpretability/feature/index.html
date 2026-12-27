@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature dan superposition | Mechanistic Interpretability</title>
+<meta name="description" content="Feature dan superposition: penjelasan mechanistic interpretability dalam bahasa Indonesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../llm/assets/llm.css">
+<link rel="stylesheet" href="../assets/mi.css">
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="sb-logo" href="../"><span class="dot"></span> Mech Interp</a>
+  <nav class="sb-nav">
+    <div class="sb-group"><div class="sb-group-title">Modul 02</div>
+    <a class="sb-link" href="#bab1"><span class="num">01</span> Feature dan circuit</a>
+<a class="sb-link" href="#bab2"><span class="num">02</span> Superposition</a>
+<a class="sb-link" href="#bab3"><span class="num">03</span> Batas gagasan arah</a>
+<a class="sb-link" href="#sumber"><span class="num"><i data-lucide="book-open"></i></span> Sumber</a></div>
+    <div class="sb-group"><div class="sb-group-title">Modul lain</div>
+    <a class="sb-link" href="../dasar/"><span class="num">01</span> Bekal untuk membedah model</a>
+<a class="sb-link" href="../teknik/"><span class="num">03</span> Teknik membaca dan menguji</a>
+<a class="sb-link" href="../sae/"><span class="num">04</span> SAE dan attribution graph</a>
+<a class="sb-link" href="../studi-kasus/"><span class="num">05</span> Studi kasus</a>
+<a class="sb-link" href="../perdebatan/"><span class="num">06</span> Perdebatan dan cara menjelaskan</a>
+</div>
+  </nav>
+</aside>
+<main>
+  <section class="hero" id="mulai"><div class="container">
+    <div class="hero-pill"><span class="tag">Modul 02</span> sekitar 25 menit</div>
+    <h1>Bagaimana model <span class="hl">menyimpan konsep</span>?</h1><p class="lead">Kita berharap satu neuron mewakili satu konsep. Kenyataannya lebih rumit, dan kerumitan itulah yang membuat bidang ini menarik.</p>
+    <div class="outcome" style="background:var(--surface)"><ul><li><strong>Membedakan</strong> neuron, <em>feature</em>, dan <em>circuit</em>.</li><li><strong>Menjelaskan</strong> mengapa satu neuron bisa merespons banyak hal.</li><li><strong>Menilai</strong> kapan "konsep adalah arah" berlaku dan kapan tidak.</li></ul></div>
+  </div></section>
+
+  <section class="bab" id="bab1"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 01</span><h2><em>Feature</em> dan <em>circuit</em></h2><p class="bab-lead">Dua istilah ini menjawab dua pertanyaan utama: konsep apa, dan langkah apa.</p></div>
+    <div class="prose"><p><span class="term"><em>Feature</em></span> adalah konsep yang dikenali model, misalnya "teks berbahasa Prancis". Dalam praktik, <em>feature</em> biasanya dicari sebagai arah di ruang aktivasi. <span class="term"><em>Circuit</em></span> adalah rangkaian komponen yang bersama-sama menghasilkan suatu perilaku.</p>
+<p>Definisinya belum sepenuhnya disepakati. Para peneliti sendiri mengakui bahwa batas sebuah <em>feature</em> masih kabur.</p></div><div class="analog"><div><b>Analogi</b><p><em>Feature</em> mirip sel, dan <em>circuit</em> mirip organ yang tersusun dari sel-sel.</p></div><div><b>Batas analogi</b><p>Sel punya batas fisik yang jelas, sedangkan <em>feature</em> bergantung pada cara kita mencarinya.</p></div></div><div class="ev"><span class="meta-pill lvl-2">Diperdebatkan</span><span><strong>Kekuatan bukti.</strong> Banyak arah yang bermakna sudah terbukti memengaruhi perilaku model. Yang belum disepakati adalah apakah <em>feature</em> merupakan satuan dasar yang alami.</span></div>
+  </div></section>
+  <section class="bab" id="bab2"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 02</span><h2><em>Superposition</em>: banyak konsep, sedikit ruang</h2><p class="bab-lead">Model perlu menyimpan lebih banyak konsep daripada jumlah dimensinya.</p></div>
+    <div class="prose"><p>Saat neuron diperiksa satu per satu, banyak yang merespons hal-hal yang tidak berhubungan. Gejala ini disebut <span class="term"><em>polysemanticity</em></span>.</p>
+<p>Salah satu penjelasannya adalah <span class="term"><em>superposition</em></span>: konsep disimpan pada arah yang tidak sepenuhnya tegak lurus, sehingga lebih banyak yang muat. Cara ini murah selama konsep-konsep tersebut jarang aktif bersamaan. Coba aktifkan satu konsep, lalu dua.</p></div><div class="viz"><div class="viz-head"><span class="badge">Interaktif</span><span class="title">Tiga konsep di ruang dua dimensi</span></div><div class="viz-body"><div class="two"><svg class="plot" viewBox="0 0 360 300" role="img" aria-label="Tiga arah konsep dan vektor gabungannya"><defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a7fc2"/></marker></defs><defs><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#178f81"/></marker></defs><defs><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6a4fd6"/></marker></defs><defs><marker id="mx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e85420"/></marker></defs><g id="sf"></g><line id="sx" stroke="#e85420" stroke-width="4" marker-end="url(#mx)"/></svg>
+<div class="ctl"><label class="check"><input type="checkbox" id="s0" checked> Kucing aktif</label><label class="check"><input type="checkbox" id="s1"> Bola aktif</label><label class="check"><input type="checkbox" id="s2"> Hujan aktif</label>
+<table class="tbl"><thead><tr><th>Konsep</th><th>Terbaca</th><th>Setelah ReLU</th></tr></thead><tbody id="st"></tbody></table></div></div><div class="note" id="snote" aria-live="polite"></div></div><div class="viz-foot">ReLU mengubah angka negatif menjadi nol. Panah tipis menunjukkan arah setiap konsep, sedangkan panah oranye adalah vektor yang tersimpan.</div></div><div class="analog"><div><b>Analogi</b><p>Satu lemari kecil untuk banyak barang yang jarang dipakai bersamaan.</p></div><div><b>Batas analogi</b><p>Ini berasal dari model mainan. Bentuk <em>superposition</em> di LLM besar belum terpetakan langsung.</p></div></div><div class="callout"><div class="lbl">Sering disalahpahami</div><p><strong>"Neuron yang merespons banyak hal berarti modelnya berantakan."</strong> Lebih tepat disebut strategi berhemat. Model menukar sedikit gangguan dengan kapasitas yang jauh lebih besar.</p></div><div class="ev"><span class="meta-pill lvl-1">Mapan</span><span><strong>Kekuatan bukti.</strong> Di model mainan, gejala ini ditunjukkan dengan jelas. Sebagai penjelasan utama untuk LLM besar, <em>superposition</em> masih berupa hipotesis kerja.</span></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Mengapa superposition membutuhkan konsep yang jarang aktif?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Karena gangguan muncul saat beberapa konsep aktif bersamaan. Jika jarang bertemu, gangguannya juga jarang.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab3"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 03</span><h2>Apakah semua konsep berupa arah?</h2><p class="bab-lead">Gagasan bahwa konsep tersimpan sebagai arah disebut <em>linear representation hypothesis</em>.</p></div>
+    <div class="prose"><p>Buktinya banyak: sentimen, penolakan, dan berbagai konsep lain bisa dibaca dengan <em>dot product</em> dan diubah dengan menambahkan vektor. Namun ada pengecualian penting.</p>
+<p>Engels dkk. menemukan bahwa nama hari dan bulan tersusun <strong>melingkar</strong> di beberapa model bahasa. Percobaan pada Mistral 7B dan Llama 3 8B menunjukkan lingkaran itu ikut dipakai saat model menghitung soal seperti "dua hari setelah Senin".</p></div><div class="viz"><div class="viz-head"><span class="badge">Interaktif</span><span class="title">Menjumlah hari dengan memutar lingkaran</span></div><div class="viz-body"><div class="two"><svg class="plot" viewBox="0 0 360 300" role="img" aria-label="Tujuh hari tersusun melingkar" id="dsvg"></svg><div class="ctl"><label>Mulai dari<select id="d0"><option value="0">Senin</option><option value="1">Selasa</option><option value="2">Rabu</option><option value="3">Kamis</option><option value="4">Jumat</option><option value="5">Sabtu</option><option value="6">Minggu</option></select></label><label>Tambah <span class="mono" id="dn"></span> hari<input type="range" id="dk" min="0" max="13" value="2"></label><div class="note" id="dnote" aria-live="polite"></div></div></div></div><div class="viz-foot">Satu langkah sama dengan putaran 360/7, atau sekitar 51,4 derajat.</div></div><div class="prose"><p>Lingkaran tetap berada di bidang dua dimensi, jadi temuan ini tidak membatalkan seluruh hipotesis. Yang dibantah adalah versi kuatnya, yaitu bahwa setiap konsep cukup diwakili <strong>satu</strong> arah.</p></div><div class="ev"><span class="meta-pill lvl-2">Diperdebatkan</span><span><strong>Kekuatan bukti.</strong> Versi lemah, yaitu "banyak konsep penting berupa arah", didukung luas. Versi kuat, yaitu "semua konsep", sudah punya bantahan.</span></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Mengapa satu arah tidak cukup untuk menyimpan nama hari?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Pada satu garis, Minggu dan Senin berada di ujung yang berjauhan. Pada lingkaran, keduanya bersebelahan, sehingga penjumlahan yang melewati akhir pekan tetap benar.</div></details></div>
+  </div></section>
+  <section class="bab" id="sumber"><div class="container">
+    <h2>Sumber</h2><ul class="reads"><li><a href="https://distill.pub/2020/circuits/zoom-in/">Olah dkk., 2020. Zoom In: An Introduction to Circuits</a>. Tulisan yang memperkenalkan cara pandang <em>feature</em> dan <em>circuit</em>.</li><li><a href="https://transformer-circuits.pub/2022/toy_model/index.html">Elhage dkk., 2022. Toy Models of Superposition</a>. Percobaan model mainan. Publikasi lab.</li><li><a href="https://arxiv.org/abs/2311.03658">Park dkk., 2024. The Linear Representation Hypothesis</a>. Merumuskan beberapa arti "linear" yang ternyata tidak sama.</li><li><a href="https://arxiv.org/abs/2405.14860">Engels dkk., 2025. Not All Language Model Features Are One-Dimensionally Linear</a>. Temuan tentang hari dan bulan yang melingkar.</li></ul>
+    <div class="pager" style="margin-top:36px">
+      <a href="../dasar/"><small>Sebelumnya</small><strong>Bekal untuk membedah model</strong></a>
+      <a href="../teknik/" style="text-align:right"><small>Berikutnya</small><strong>Teknik membaca dan menguji</strong></a>
+    </div></div></section>
+  <footer class="site-foot"><div class="container">Bagian dari catatan <a href="../">Mechanistic Interpretability</a> oleh <a href="/">Rizal Setya Perdana</a>.</div></footer>
+</main>
+</div>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../../llm/assets/llm.js"></script>
+<script src="../assets/mi.js"></script>
+<script>
+(function(){const {$,fmt,on,line}=MI,F=[[1,0],[-.5,.866],[-.5,-.866]],N=['kucing','bola','hujan'],C=['#2a7fc2','#178f81','#6a4fd6'],O=[180,150],S=95,ns='http://www.w3.org/2000/svg';
+F.forEach((f,i)=>{const l=document.createElementNS(ns,'line');line(l,O[0],O[1],O[0]+f[0]*S*1.2,O[1]-f[1]*S*1.2);l.setAttribute('stroke',C[i]);l.setAttribute('stroke-width',2.5);l.setAttribute('marker-end',`url(#m${i+1})`);$('sf').appendChild(l);
+const t=document.createElementNS(ns,'text');t.textContent=N[i];t.setAttribute('x',O[0]+f[0]*(S*1.2+(i?18:8)));t.setAttribute('y',O[1]-f[1]*(S*1.2+20)+5);t.setAttribute('text-anchor',i?'middle':'start');$('sf').appendChild(t);});
+on(['s0','s1','s2'],()=>{const a=[0,1,2].map(i=>$('s'+i).checked?1:0),x=[0,1].map(k=>F.reduce((s,f,i)=>s+a[i]*f[k],0)),n=a.reduce((p,q)=>p+q);
+const len=Math.hypot(...x);$('sx').style.display=len<.01?'none':'';line($('sx'),O[0],O[1],O[0]+x[0]*S,O[1]-x[1]*S);
+$('st').innerHTML=F.map((f,i)=>{const r=f[0]*x[0]+f[1]*x[1];return `<tr><td>${N[i]}</td><td class="mono">${fmt(r)}</td><td class="mono">${fmt(Math.max(0,r))}</td></tr>`}).join('');
+$('snote').textContent=n===0?'Belum ada konsep yang aktif.':n===1?'Hanya satu konsep aktif. Setelah ReLU, pembacaannya bersih: satu bernilai 1, yang lain nol.':n===2?'Dua konsep aktif bersamaan. Keduanya masih terdeteksi, tetapi nilainya turun menjadi 0,5. Inilah gangguan akibat berbagi ruang.':'Ketiganya aktif dan saling menghapus. Tidak ada satu pun yang terbaca.';});})();
+(function(){const {$,fmt,on}=MI,H=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+on(['d0','dk'],()=>{const s=+$('d0').value,k=+$('dk').value,e=(s+k)%7,R=92,P=i=>{const t=i*2*Math.PI/7;return[180+R*Math.sin(t),150-R*Math.cos(t)]};
+let h=`<circle cx="180" cy="150" r="${R}" fill="none" stroke="#d8ceb1" stroke-width="2"/>`;
+if(k){let d='';for(let j=0;j<=k*12;j++){const t=(s+j/12)*2*Math.PI/7,r=R-16-j/12*3.2;d+=(j?'L':'M')+(180+r*Math.sin(t)).toFixed(1)+' '+(150-r*Math.cos(t)).toFixed(1);}h+=`<path d="${d}" fill="none" stroke="#e85420" stroke-width="3" stroke-linecap="round"/>`;}
+H.forEach((n,i)=>{const p=P(i),q=[180+(R+36)*(p[0]-180)/R,150+(R+22)*(p[1]-150)/R];h+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===e?9:6}" fill="${i===e?'#e85420':i===s?'#6a4fd6':'#8a8473'}"/><text x="${q[0]}" y="${q[1]+5}" text-anchor="middle">${n}</text>`;});
+$('dsvg').innerHTML=h;$('dn').textContent=k;$('dnote').textContent=`${H[s]} ditambah ${k} hari adalah ${H[e]}. Total putarannya ${fmt(k*360/7)} derajat.`;});})();
+</script>
+</body>
+</html>

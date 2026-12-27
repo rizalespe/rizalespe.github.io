@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perdebatan dan cara menjelaskan | Mechanistic Interpretability</title>
+<meta name="description" content="Perdebatan dan cara menjelaskan: penjelasan mechanistic interpretability dalam bahasa Indonesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../llm/assets/llm.css">
+<link rel="stylesheet" href="../assets/mi.css">
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="sb-logo" href="../"><span class="dot"></span> Mech Interp</a>
+  <nav class="sb-nav">
+    <div class="sb-group"><div class="sb-group-title">Modul 06</div>
+    <a class="sb-link" href="#bab1"><span class="num">01</span> Tiga pandangan</a>
+<a class="sb-link" href="#bab2"><span class="num">02</span> Koreksi umum</a>
+<a class="sb-link" href="#bab3"><span class="num">03</span> Tiga versi penjelasan</a>
+<a class="sb-link" href="#bab4"><span class="num">04</span> Urutan mengajar</a>
+<a class="sb-link" href="#bab5"><span class="num">05</span> Alat</a>
+<a class="sb-link" href="#sumber"><span class="num"><i data-lucide="book-open"></i></span> Sumber</a></div>
+    <div class="sb-group"><div class="sb-group-title">Modul lain</div>
+    <a class="sb-link" href="../dasar/"><span class="num">01</span> Bekal untuk membedah model</a>
+<a class="sb-link" href="../feature/"><span class="num">02</span> Feature dan superposition</a>
+<a class="sb-link" href="../teknik/"><span class="num">03</span> Teknik membaca dan menguji</a>
+<a class="sb-link" href="../sae/"><span class="num">04</span> SAE dan attribution graph</a>
+<a class="sb-link" href="../studi-kasus/"><span class="num">05</span> Studi kasus</a>
+</div>
+  </nav>
+</aside>
+<main>
+  <section class="hero" id="mulai"><div class="container">
+    <div class="hero-pill"><span class="tag">Modul 06</span> sekitar 20 menit</div>
+    <h1>Sampai di mana <span class="hl">bidang ini</span>?</h1><p class="lead">Mechanistic interpretability berkembang cepat, dan para penelitinya tidak selalu sepakat. Modul ini merangkum perdebatannya, lalu membantu kamu menjelaskannya ke orang lain.</p>
+    <div class="outcome" style="background:var(--surface)"><ul><li><strong>Meringkas</strong> dua pandangan utama secara adil.</li><li><strong>Mengoreksi</strong> penjelasan populer yang terlalu sederhana.</li><li><strong>Menjelaskan</strong> bidang ini dalam 30 detik, 2 menit, atau versi teknis.</li></ul></div>
+  </div></section>
+
+  <section class="bab" id="bab1"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 01</span><h2>Membongkar semuanya atau cukup yang berguna?</h2><p class="bab-lead">Perbedaan utamanya terletak pada tujuan, bukan pada apakah bagian dalam model perlu dipelajari.</p></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Pandangan</th><th>Gagasannya</th><th>Contoh pendukung</th></tr></thead><tbody>
+<tr><td>Ambisius</td><td>Tujuan akhirnya adalah memahami jaringan secara menyeluruh, atau cukup dalam untuk menemukan sebagian besar masalahnya.</td><td>Dario Amodei dari Anthropic menargetkan deteksi yang andal pada 2027. Leo Gao dari OpenAI juga membela visi ini.</td></tr>
+<tr><td>Pragmatis</td><td>Pilih masalah keamanan yang nyata, ukur kemajuannya, dan pakai cara paling sederhana yang berhasil.</td><td>Tim interpretability Google DeepMind sejak 2025, yang saat itu dipimpin Neel Nanda.</td></tr>
+<tr><td>Skeptis</td><td>Model terlalu kompleks untuk dijelaskan dari bagian-bagian kecilnya. Mulailah dari pola tingkat tinggi.</td><td>Dan Hendrycks dan Laura Hiscott, lewat sebuah esai opini.</td></tr></tbody></table></div>
+<div class="prose"><p>Target 2027 adalah pernyataan niat, bukan hasil. Sebaliknya, beralih ke pendekatan pragmatis tidak berarti bidang ini gagal. Banyak alat yang sama tetap dipakai, tetapi untuk tujuan yang lebih terukur.</p></div>
+  </div></section>
+  <section class="bab" id="bab2"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 02</span><h2>Penjelasan populer yang perlu diperbaiki</h2><p class="bab-lead">Kalimat yang mudah diingat sering menghilangkan bagian pentingnya.</p></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Yang sering dikatakan</th><th>Yang lebih tepat</th></tr></thead><tbody>
+<tr><td>Satu neuron menyimpan satu konsep.</td><td>Satu neuron sering merespons banyak hal. Arah biasanya menjadi satuan yang lebih berguna. <a href="../feature/#bab2">Lihat superposition</a>.</td></tr>
+<tr><td>Semua konsep berupa arah.</td><td>Banyak yang begitu, tetapi ada yang melingkar atau membutuhkan beberapa dimensi. <a href="../feature/#bab3">Lihat contohnya</a>.</td></tr>
+<tr><td>Penolakan hanya satu arah.</td><td>Ada satu arah yang sangat berpengaruh, di antara beberapa arah lain. <a href="../teknik/#bab4">Lihat buktinya</a>.</td></tr>
+<tr><td>Bobot <em>attention</em> atau <em>probe</em> menjelaskan keputusan model.</td><td>Keduanya petunjuk. Penjelasan memerlukan uji sebab-akibat. <a href="../teknik/#bab3">Lihat patching</a>.</td></tr>
+<tr><td>SAE menemukan konsep asli model.</td><td>SAE memberi salah satu penguraian yang berguna. <a href="../sae/#bab2">Lihat kelemahannya</a>.</td></tr>
+<tr><td>Penalaran tertulis menunjukkan cara model berpikir.</td><td>Kadang sesuai, kadang tidak. <a href="../studi-kasus/#bab6">Lihat contoh 36 + 59</a>.</td></tr></tbody></table></div>
+  </div></section>
+  <section class="bab" id="bab3"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 03</span><h2>Menjelaskan ke orang lain</h2><p class="bab-lead">Pilih panjang penjelasan sesuai pendengarnya.</p></div>
+    <div class="prose"><h3>30 detik, untuk siapa saja</h3><p>Model AI tidak diprogram baris demi baris, tetapi ditumbuhkan dari data. Hasilnya bekerja, tetapi cara kerjanya di dalam belum sepenuhnya kita pahami. <em>Mechanistic interpretability</em> mencoba melihat konsep dan langkah yang dipakai model, supaya kesalahan dan perilaku berbahaya bisa ditemukan dari dalam, bukan hanya ditebak dari jawabannya.</p>
+<h3>2 menit, untuk mahasiswa</h3><p>Model mengubah teks menjadi deretan vektor. Setiap lapisan menambahkan catatan ke satu saluran bersama, lalu isi akhirnya diterjemahkan menjadi tebakan kata.</p><p>Kita bertanya dua hal: konsep apa yang tertulis di saluran itu, dan komponen mana yang menulis serta membacanya. Banyak konsep tampak sebagai arah, jadi kita bisa membacanya dengan <em>dot product</em>. Untuk membuktikan bahwa konsep itu dipakai, kita mengubahnya dan melihat apakah jawabannya ikut berubah. Kesulitannya, model menumpuk banyak konsep di ruang yang terbatas.</p>
+<h3>Versi teknis, untuk developer</h3><p>Isi akhir <em>residual stream</em> adalah jumlah keluaran semua <em>head</em> dan MLP, sehingga sumbangan setiap komponen ke selisih logit dapat dihitung. Gunakan <em>activation patching</em> untuk mencari komponen yang berpengaruh. Untuk konsep yang sudah diketahui, mulai dari selisih rata-rata atau <em>linear probe</em>, lalu uji dengan intervensi. Gunakan SAE atau <em>transcoder</em> saat ingin menjelajah tanpa label.</p></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Pendengarmu bertanya, "Jadi, kita sudah bisa membaca pikiran AI?" Apa jawabanmu?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Belum. Kita bisa mengenali dan mengubah sebagian konsep, serta melacak beberapa langkah pada kasus tertentu. Sebagian besar isi model belum terjelaskan.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab4"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 04</span><h2>Urutan mengajar</h2><p class="bab-lead">Setiap langkah memakai hasil langkah sebelumnya, jadi urutannya penting.</p></div>
+    <div class="prose"><ol><li>Mulai dari contoh <a href="../studi-kasus/#bab6">36 + 59</a> agar pertanyaannya terasa nyata.</li><li>Kenalkan <a href="../dasar/">vektor, logit, dan <em>residual stream</em></a>.</li><li>Tunjukkan satu sirkuit utuh, yaitu <a href="../studi-kasus/#bab1"><em>induction head</em></a>.</li><li>Bahas <a href="../teknik/">perbedaan membaca dan menguji</a>.</li><li>Masuk ke <a href="../feature/"><em>superposition</em></a>, lalu <a href="../sae/">SAE</a>.</li><li>Tutup dengan perdebatan di modul ini.</li></ol></div>
+  </div></section>
+  <section class="bab" id="bab5"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 05</span><h2>Alat untuk mulai praktik</h2><p class="bab-lead">Nama dan versi alat cepat berubah. Catatan ini diperiksa pada Desember 2026.</p></div>
+    <div class="prose"><ul><li><strong><a href="https://github.com/TransformerLensOrg/TransformerLens">TransformerLens</a></strong> untuk melihat dan mengubah aktivasi. Mulai versi 4.0, pemanggilan lama <code>HookedTransformer.from_pretrained</code> sudah dihapus. Penggantinya adalah <code>TransformerBridge</code>, jadi kode di tutorial lama perlu disesuaikan.</li><li><strong><a href="http://nnsight.net/">nnsight</a></strong> untuk model yang lebih besar, termasuk akses jarak jauh ke sebagian model.</li><li><strong><a href="https://deepmind.google/models/gemma/gemma-scope/">Gemma Scope</a></strong> untuk memakai SAE dan <em>transcoder</em> yang sudah jadi.</li><li><strong><a href="https://arena-chapter1-transformer-interp.streamlit.app/">ARENA</a></strong> untuk latihan terbimbing.</li></ul></div>
+  </div></section>
+  <section class="bab" id="sumber"><div class="container">
+    <h2>Sumber</h2><ul class="reads"><li><a href="https://www.lesswrong.com/posts/StENzDcD3kpfGJssR/a-pragmatic-vision-for-interpretability">Tim interpretability Google DeepMind, 2025. A Pragmatic Vision for Interpretability</a>. Pandangan pragmatis.</li><li><a href="https://darioamodei.com/post/the-urgency-of-interpretability">Dario Amodei, 2025. The Urgency of Interpretability</a>. Alasan dan target pihak Anthropic.</li><li><a href="https://www.lesswrong.com/posts/Hy6PX43HGgmfiTaKu/an-ambitious-vision-for-interpretability">Leo Gao, 2025. An Ambitious Vision for Interpretability</a>. Pembelaan pandangan ambisius.</li><li><a href="https://ai-frontiers.org/articles/the-misguided-quest-for-mechanistic-ai-interpretability">Hendrycks dan Hiscott, 2025. The Misguided Quest for Mechanistic AI Interpretability</a>. Kritik dalam bentuk esai opini.</li><li><a href="https://arxiv.org/abs/2501.16496">Sharkey dkk., 2025. Open Problems in Mechanistic Interpretability</a>. Daftar masalah yang belum terjawab.</li></ul>
+    <div class="pager" style="margin-top:36px">
+      <a href="../studi-kasus/"><small>Sebelumnya</small><strong>Studi kasus</strong></a>
+      <a href="../" style="text-align:right"><small>Berikutnya</small><strong>Kembali ke halaman utama</strong></a>
+    </div></div></section>
+  <footer class="site-foot"><div class="container">Bagian dari catatan <a href="../">Mechanistic Interpretability</a> oleh <a href="/">Rizal Setya Perdana</a>.</div></footer>
+</main>
+</div>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../../llm/assets/llm.js"></script>
+<script src="../assets/mi.js"></script>
+<script></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAE dan attribution graph | Mechanistic Interpretability</title>
+<meta name="description" content="SAE dan attribution graph: penjelasan mechanistic interpretability dalam bahasa Indonesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../llm/assets/llm.css">
+<link rel="stylesheet" href="../assets/mi.css">
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="sb-logo" href="../"><span class="dot"></span> Mech Interp</a>
+  <nav class="sb-nav">
+    <div class="sb-group"><div class="sb-group-title">Modul 04</div>
+    <a class="sb-link" href="#bab1"><span class="num">01</span> Cara kerja SAE</a>
+<a class="sb-link" href="#bab2"><span class="num">02</span> Kelemahan SAE</a>
+<a class="sb-link" href="#bab3"><span class="num">03</span> Attribution graph</a>
+<a class="sb-link" href="#sumber"><span class="num"><i data-lucide="book-open"></i></span> Sumber</a></div>
+    <div class="sb-group"><div class="sb-group-title">Modul lain</div>
+    <a class="sb-link" href="../dasar/"><span class="num">01</span> Bekal untuk membedah model</a>
+<a class="sb-link" href="../feature/"><span class="num">02</span> Feature dan superposition</a>
+<a class="sb-link" href="../teknik/"><span class="num">03</span> Teknik membaca dan menguji</a>
+<a class="sb-link" href="../studi-kasus/"><span class="num">05</span> Studi kasus</a>
+<a class="sb-link" href="../perdebatan/"><span class="num">06</span> Perdebatan dan cara menjelaskan</a>
+</div>
+  </nav>
+</aside>
+<main>
+  <section class="hero" id="mulai"><div class="container">
+    <div class="hero-pill"><span class="tag">Modul 04</span> sekitar 30 menit</div>
+    <h1>Memecah aktivasi menjadi <span class="hl">konsep</span></h1><p class="lead">Jika banyak konsep menumpuk di ruang yang sama, bagaimana cara memisahkannya tanpa tahu lebih dulu apa yang dicari?</p>
+    <div class="outcome" style="background:var(--surface)"><ul><li><strong>Menjelaskan</strong> cara kerja <em>sparse autoencoder</em> tanpa rumus rumit.</li><li><strong>Mengenali</strong> tiga kelemahan SAE yang sering terlewat.</li><li><strong>Membaca</strong> <em>attribution graph</em> sebagai dugaan yang perlu diuji.</li></ul></div>
+  </div></section>
+
+  <section class="bab" id="bab1"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 01</span><h2><em>Sparse autoencoder</em></h2><p class="bab-lead">SAE mencoba menulis ulang setiap aktivasi sebagai gabungan beberapa konsep saja.</p></div>
+    <div class="prose"><p>SAE punya "kamus" yang berisi sangat banyak arah, jauh lebih banyak daripada jumlah dimensi model. Untuk setiap aktivasi, SAE harus memenuhi dua tuntutan yang saling tarik-menarik:</p><ul><li>hasil penyusunan ulangnya harus <strong>mirip</strong> dengan aktivasi asli;</li><li>arah kamus yang dipakai harus <strong>sesedikit mungkin</strong>.</li></ul><p>Di bawah ini kamusnya hanya berisi tiga arah: "biru", "kotak", dan "kotak biru". Perhatikan mana yang dipilih saat keduanya sama kuat.</p></div><div class="viz"><div class="viz-head"><span class="badge">Interaktif</span><span class="title">Menguraikan satu aktivasi dengan tiga feature</span></div><div class="viz-body"><div class="two"><svg class="plot" viewBox="0 0 360 300" role="img" aria-label="Aktivasi dan rekonstruksinya"><defs><marker id="d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8473"/></marker></defs><defs><marker id="dr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e85420"/></marker></defs><g id="ag"></g><line id="xr" stroke="#e85420" stroke-width="3.5" marker-end="url(#dr)"/><circle id="xp" r="7" fill="#6a4fd6"/></svg><div class="ctl">
+<label>Konsep "biru": <span class="mono" id="v1"></span><input type="range" id="x1" min="0" max="3" step="0.1" value="2"></label><label>Konsep "kotak": <span class="mono" id="v2"></span><input type="range" id="x2" min="0" max="3" step="0.1" value="2"></label><label>Tekanan agar jarang aktif: <span class="mono" id="vl"></span><input type="range" id="xl" min="0.1" max="2" step="0.1" value="0.3"></label><div class="bars" id="sab"></div></div></div><div class="note" id="san" aria-live="polite"></div></div><div class="viz-foot">Titik ungu adalah aktivasi asli, panah oranye adalah hasil penyusunan ulang. Contoh ini menghitung kombinasi terbaik secara langsung. SAE sungguhan mempelajarinya lewat <em>training</em>.</div></div><div class="analog"><div><b>Analogi</b><p>Prisma yang memecah cahaya putih menjadi beberapa warna.</p></div><div><b>Batas analogi</b><p>Prisma selalu memberi hasil yang sama. Kamus SAE berubah jika ukurannya, datanya, atau pengaturannya berubah.</p></div></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Mengapa SAE bisa memilih "kotak biru" daripada "biru" dan "kotak"?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Karena satu arah lebih hemat daripada dua. Tekanan agar sedikit yang aktif tidak selalu sejalan dengan konsep yang kita anggap alami.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab2"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 02</span><h2>Kelemahan yang perlu diketahui</h2><p class="bab-lead">SAE menghasilkan banyak <em>feature</em> yang mudah dipahami, tetapi bukan daftar konsep yang pasti.</p></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Gejala</th><th>Apa yang terjadi</th></tr></thead><tbody>
+<tr><td><em>Feature splitting</em></td><td>Saat kamus diperbesar, satu <em>feature</em> bisa pecah menjadi beberapa versi yang lebih khusus.</td></tr>
+<tr><td><em>Feature absorption</em></td><td><em>Feature</em> umum berhenti menyala pada kasus tertentu karena sudah diambil alih oleh <em>feature</em> yang lebih khusus. Contohnya, "diawali huruf S" bisa gagal menyala pada kata <em>short</em>.</td></tr>
+<tr><td><em>Dead features</em></td><td>Sebagian isi kamus hampir tidak pernah aktif. Pada SAE terbesar di studi Claude 3 Sonnet, bagiannya sekitar 65 persen.</td></tr></tbody></table></div>
+<div class="prose"><p>Pada Maret 2025, tim Google DeepMind melaporkan bahwa <em>probe</em> sederhana mengalahkan <em>probe</em> berbasis SAE dalam mendeteksi niat berbahaya. Mereka lalu menurunkan prioritas riset dasar SAE. Peng dkk. menawarkan jalan tengah: SAE kurang cocok untuk menangani konsep yang <strong>sudah</strong> kita ketahui, tetapi berguna untuk <strong>menemukan</strong> konsep yang belum terpikirkan.</p></div><div class="callout"><div class="lbl">Sering disalahpahami</div><p><strong>"SAE menemukan konsep asli milik model."</strong> SAE menemukan salah satu cara penguraian yang berguna. Kamus lain bisa memberi penguraian yang berbeda.</p></div><div class="ev"><span class="meta-pill lvl-2">Diperdebatkan</span><span><strong>Kekuatan bukti.</strong> Bahwa banyak <em>feature</em> SAE bisa dipahami manusia sudah mapan. Keunggulannya atas cara yang lebih sederhana belum.</span></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Kapan sebaiknya memakai probe, dan kapan SAE?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Pakai <em>probe</em> jika kamu sudah tahu konsep yang ingin dipantau dan punya contohnya. Pakai SAE jika kamu ingin menjelajah.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab3"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 03</span><h2><em>Attribution graph</em>: menyambung langkah</h2><p class="bab-lead">Setelah konsepnya terpisah, kita ingin tahu konsep mana yang memicu konsep berikutnya.</p></div>
+    <div class="prose"><p><span class="term"><em>Transcoder</em></span> mirip SAE, tetapi meniru <strong>pekerjaan</strong> MLP, bukan hanya menyalin isinya. Dengan begitu, pengaruh satu <em>feature</em> terhadap <em>feature</em> lain bisa dihitung dan digambar sebagai graf untuk satu masukan tertentu.</p></div><div class="viz"><div class="viz-head"><span class="badge">Interaktif</span><span class="title">Mengganti langkah perantara</span></div><div class="viz-body"><p style="margin-bottom:12px">"Ibu kota negara bagian tempat Dallas berada adalah …"</p><svg class="plot" viewBox="0 0 640 230" role="img" aria-label="Graf dari Dallas ke jawaban"><defs><marker id="ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b5648"/></marker></defs><g stroke="#5b5648" stroke-width="2" fill="none"><path id="e1" d="M150 60H238" marker-end="url(#ga)"/><path d="M370 60C420 60 430 105 478 110" marker-end="url(#ga)"/><path d="M150 170C300 170 380 140 478 124" marker-end="url(#ga)"/><path id="e4" d="M85 85C120 150 330 125 478 117" stroke-dasharray="5 5" marker-end="url(#ga)"/></g>
+<g class="gnode"><rect x="20" y="36" width="130" height="48" rx="10"/><text x="85" y="65">Dallas</text></g><g class="gnode" id="gt"><rect x="240" y="36" width="130" height="48" rx="10"/><text x="305" y="65" id="gtt"></text></g><g class="gnode"><rect x="20" y="146" width="130" height="48" rx="10"/><text x="85" y="175">ibu kota</text></g><g class="gnode hot"><rect x="480" y="92" width="140" height="50" rx="10"/><text x="550" y="122" id="got"></text></g></svg><div class="controls" style="margin:16px 0 0"><button class="btn btn-primary btn-sm" id="gb"></button></div><div class="note" id="gn" aria-live="polite"></div></div><div class="viz-foot">Disederhanakan dari studi Anthropic pada Claude 3.5 Haiku. Garis putus-putus adalah jalan pintas langsung dari Dallas ke jawaban, yang juga ditemukan di model.</div></div><div class="prose"><p>Graf ini dibuat dari model pengganti yang meniru model asli. Karena tiruannya tidak sempurna, sebagian perhitungan masuk ke kotak "galat" yang tidak terjelaskan. Itu sebabnya setiap graf perlu diuji dengan mengubah model aslinya.</p>
+<p>Penulisnya juga terbuka soal batasnya: graf memberi pemahaman yang memuaskan hanya pada sekitar seperempat masukan yang mereka coba.</p></div><div class="analog"><div><b>Analogi</b><p>Peta kota yang digambar dari foto udara yang agak buram.</p></div><div><b>Batas analogi</b><p>Peta ini menggambarkan tiruan model, jadi jalan yang terlihat belum tentu ada di kota aslinya.</p></div></div><div class="ev"><span class="meta-pill lvl-2">Diperdebatkan</span><span><strong>Kekuatan bukti.</strong> Kasus yang sudah diuji dengan intervensi cukup kuat. Seberapa umum hasilnya masih menjadi pertanyaan.</span></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Mengapa bagian "galat" perlu ditampilkan di graf?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Supaya pembaca tahu berapa banyak perhitungan yang belum dijelaskan. Tanpa itu, graf tampak lebih lengkap daripada kenyataannya.</div></details></div>
+  </div></section>
+  <section class="bab" id="sumber"><div class="container">
+    <h2>Sumber</h2><ul class="reads"><li><a href="https://transformer-circuits.pub/2023/monosemantic-features/">Bricken dkk., 2023. Towards Monosemanticity</a>. SAE pada model kecil. Publikasi lab.</li><li><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/">Templeton dkk., 2024. Scaling Monosemanticity</a>. SAE pada Claude 3 Sonnet, termasuk angka <em>dead features</em>.</li><li><a href="https://arxiv.org/abs/2409.14507">Chanin dkk., 2024. A is for Absorption</a>. Penjelasan <em>feature absorption</em>.</li><li><a href="https://www.alignmentforum.org/posts/4uXCAJNuPKtKBsi28/negative-results-for-saes-on-downstream-tasks">Tim interpretability Google DeepMind, 2025. Negative Results for SAEs on Downstream Tasks</a>. Hasil negatif dan perubahan prioritas.</li><li><a href="https://arxiv.org/abs/2506.23845">Peng dkk., 2025. Use Sparse Autoencoders to Discover Unknown Concepts, Not to Act on Known Concepts</a>. Jalan tengah dalam perdebatan SAE.</li><li><a href="https://arxiv.org/abs/2406.11944">Dunefsky dkk., 2024. Transcoders Find Interpretable LLM Feature Circuits</a>. Dasar <em>transcoder</em>.</li><li><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html">Ameisen dkk., 2025. Circuit Tracing</a>. Metode <em>attribution graph</em>. Publikasi lab.</li></ul>
+    <div class="pager" style="margin-top:36px">
+      <a href="../teknik/"><small>Sebelumnya</small><strong>Teknik membaca dan menguji</strong></a>
+      <a href="../studi-kasus/" style="text-align:right"><small>Berikutnya</small><strong>Studi kasus</strong></a>
+    </div></div></section>
+  <footer class="site-foot"><div class="container">Bagian dari catatan <a href="../">Mechanistic Interpretability</a> oleh <a href="/">Rizal Setya Perdana</a>.</div></footer>
+</main>
+</div>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../../llm/assets/llm.js"></script>
+<script src="../assets/mi.js"></script>
+<script>
+(function(){const {$,fmt,on,line}=MI,q=Math.SQRT1_2,D=[[1,0],[0,1],[q,q]],N=['biru','kotak','kotak biru'],O=[50,255],S=68,ns='http://www.w3.org/2000/svg';
+D.forEach((d,i)=>{const l=document.createElementNS(ns,'line');line(l,O[0],O[1],O[0]+d[0]*S*3.2,O[1]-d[1]*S*3.2);l.setAttribute('stroke','#8a8473');l.setAttribute('stroke-width',1.5);l.setAttribute('stroke-dasharray','5 5');l.setAttribute('marker-end','url(#d1)');$('ag').appendChild(l);
+const t=document.createElementNS(ns,'text');t.textContent=N[i];t.setAttribute('x',[O[0]+S*3.2+8,O[0]-8,O[0]+S*3.2*q+8][i]);t.setAttribute('y',[O[1]+5,O[1]-S*3.2-10,O[1]-S*3.2*q-6][i]);$('ag').appendChild(t);});
+function solve(x,lam){let f=[0,0,0];for(let k=0;k<3000;k++)for(let i=2;i>=0;i--){let r=0;for(let c=0;c<2;c++){let y=x[c];for(let j=0;j<3;j++)if(j!==i)y-=f[j]*D[j][c];r+=y*D[i][c];}f[i]=Math.max(0,r-lam);}return f;}
+on(['x1','x2','xl'],()=>{const x=[+$('x1').value,+$('x2').value],lam=+$('xl').value,f=solve(x,lam),y=[0,1].map(c=>D.reduce((s,d,i)=>s+f[i]*d[c],0));
+$('v1').textContent=fmt(x[0]);$('v2').textContent=fmt(x[1]);$('vl').textContent=fmt(lam);
+$('xp').setAttribute('cx',O[0]+x[0]*S);$('xp').setAttribute('cy',O[1]-x[1]*S);$('xr').style.display=Math.hypot(...y)<.03?'none':'';line($('xr'),O[0],O[1],O[0]+y[0]*S,O[1]-y[1]*S);
+LLM.renderBars($('sab'),N.map((n,i)=>({label:n,p:f[i],cls:f[i]>.05?'chosen':''})));$('sab').querySelectorAll('.fill').forEach((e,i)=>e.style.width=Math.min(100,f[i]/4.3*100)+'%');$('sab').querySelectorAll('.pct').forEach((e,i)=>e.textContent=fmt(f[i]));
+const act=N.filter((_,i)=>f[i]>.05),e=Math.hypot(x[0]-y[0],x[1]-y[1]);
+$('san').textContent=(act.length?'Feature yang dipakai: '+act.map(a=>'"'+a+'"').join(' dan ')+'. ':'Tidak ada feature yang dipakai. ')+'Selisih dari aktivasi asli: '+fmt(e,2)+'. '+(act.length===1&&act[0]==='kotak biru'?'Satu arah gabungan lebih hemat daripada dua arah terpisah.':lam>1?'Tekanan yang besar membuat hasilnya makin jauh dari aslinya.':'');});})();
+(function(){const {$}=MI;let c=false;const d=()=>{$('gtt').textContent=c?'California':'Texas';$('got').textContent=c?'Sacramento':'Austin';$('gt').classList.toggle('hot',c);$('e1').style.opacity=c?.2:1;
+$('gb').textContent=c?'Kembalikan ke Texas':'Ganti Texas dengan California';$('gn').textContent=c?'Kota di masukan tetap Dallas, tetapi jawabannya berubah menjadi Sacramento. Ini bukti bahwa langkah "negara bagian" benar-benar dipakai.':'Dallas mengaktifkan konsep Texas. Texas dan "ibu kota" bersama-sama mendorong jawaban Austin.';};
+$('gb').onclick=()=>{c=!c;d();};d();})();
+</script>
+</body>
+</html>

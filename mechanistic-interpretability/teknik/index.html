@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teknik membaca dan menguji | Mechanistic Interpretability</title>
+<meta name="description" content="Teknik membaca dan menguji: penjelasan mechanistic interpretability dalam bahasa Indonesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../llm/assets/llm.css">
+<link rel="stylesheet" href="../assets/mi.css">
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="sb-logo" href="../"><span class="dot"></span> Mech Interp</a>
+  <nav class="sb-nav">
+    <div class="sb-group"><div class="sb-group-title">Modul 03</div>
+    <a class="sb-link" href="#bab1"><span class="num">01</span> Mengintip aktivasi</a>
+<a class="sb-link" href="#bab2"><span class="num">02</span> Linear probe</a>
+<a class="sb-link" href="#bab3"><span class="num">03</span> Activation patching</a>
+<a class="sb-link" href="#bab4"><span class="num">04</span> Steering dan penolakan</a>
+<a class="sb-link" href="#sumber"><span class="num"><i data-lucide="book-open"></i></span> Sumber</a></div>
+    <div class="sb-group"><div class="sb-group-title">Modul lain</div>
+    <a class="sb-link" href="../dasar/"><span class="num">01</span> Bekal untuk membedah model</a>
+<a class="sb-link" href="../feature/"><span class="num">02</span> Feature dan superposition</a>
+<a class="sb-link" href="../sae/"><span class="num">04</span> SAE dan attribution graph</a>
+<a class="sb-link" href="../studi-kasus/"><span class="num">05</span> Studi kasus</a>
+<a class="sb-link" href="../perdebatan/"><span class="num">06</span> Perdebatan dan cara menjelaskan</a>
+</div>
+  </nav>
+</aside>
+<main>
+  <section class="hero" id="mulai"><div class="container">
+    <div class="hero-pill"><span class="tag">Modul 03</span> sekitar 35 menit</div>
+    <h1>Dari <span class="hl">membaca</span> ke <span class="hl">menguji</span></h1><p class="lead">Melihat sebuah konsep di dalam model tidak sama dengan membuktikan bahwa model memakainya. Perbedaan ini adalah pelajaran terpenting di modul ini.</p>
+    <div class="outcome" style="background:var(--surface)"><ul><li><strong>Membedakan</strong> teknik yang membaca aktivasi dari teknik yang mengubahnya.</li><li><strong>Merancang</strong> percobaan <em>activation patching</em> sederhana.</li><li><strong>Menilai</strong> klaim tentang "arah penolakan" secara proporsional.</li></ul></div>
+  </div></section>
+
+  <section class="bab" id="bab1"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 01</span><h2>Mengintip dan menebak makna</h2><p class="bab-lead">Langkah pertama biasanya sederhana: cari teks apa yang membuat sebuah neuron atau <em>feature</em> menyala paling kuat.</p></div>
+    <div class="prose"><p>Teknik <span class="term"><em>max-activating examples</em></span> mengumpulkan potongan teks dengan aktivasi tertinggi, lalu kita menebak pola yang sama di antara semuanya. Periksa juga contoh dengan aktivasi sedang, karena makna yang rapi di puncak bisa kabur di bawahnya.</p>
+<p><span class="term"><em>Logit lens</em></span> mengintip tebakan sementara. Isi <em>residual stream</em> di lapisan tengah langsung diterjemahkan menjadi kata, seolah-olah model sudah selesai. Teknik ini cepat, tetapi hasilnya bisa menyesatkan pada sebagian model karena lapisan awal belum tentu memakai "bahasa" yang sama dengan lapisan akhir.</p></div><div class="analog"><div><b>Analogi</b><p>Membaca draf skripsi bab demi bab untuk melihat kapan kesimpulannya mulai terbentuk.</p></div><div><b>Batas analogi</b><p>Draf awal bisa berisi singkatan pribadi yang belum terbaca orang lain.</p></div></div><div class="ev"><span class="meta-pill lvl-1">Mapan</span><span><strong>Kekuatan bukti.</strong> Sebagai pembangkit dugaan, keduanya berguna. Sebagai bukti makna, keduanya lemah jika tidak disertai uji sebab-akibat.</span></div>
+  </div></section>
+  <section class="bab" id="bab2"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 02</span><h2><em>Linear probe</em>: ada, tetapi apakah dipakai?</h2><p class="bab-lead"><em>Probe</em> adalah pengklasifikasi kecil yang menebak suatu sifat dari aktivasi model.</p></div>
+    <div class="prose"><p>Jika <em>probe</em> bisa membedakan kalimat positif dan negatif, informasi itu memang <strong>ada</strong> di dalam aktivasi. Namun, model belum tentu <strong>memakainya</strong> untuk menjawab. Untuk membuktikan pemakaian, kita perlu mengubah arah tersebut dan melihat apakah perilakunya ikut berubah.</p>
+<p>Ada satu pemeriksaan lain: latih <em>probe</em> yang sama dengan label acak. Jika akurasinya tetap tinggi, yang pintar mungkin <em>probe</em>-nya, bukan modelnya.</p></div><div class="analog"><div><b>Analogi</b><p>Detektor asap bisa mengetahui ada masakan gosong, tetapi bukan detektor itu yang memasak.</p></div><div><b>Batas analogi</b><p>Kadang arah yang ditemukan <em>probe</em> memang dipakai model. Kita baru tahu setelah mengujinya.</p></div></div><div class="callout"><div class="lbl">Sering disalahpahami</div><p><strong>"Akurasi probe 95 persen, jadi model memahami konsep itu."</strong> Yang terbukti hanyalah bahwa informasinya bisa dibaca. Meski begitu, <em>probe</em> tetap sangat berguna sebagai alat pemantau.</p></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Probe berhasil, tetapi menghapus arahnya tidak mengubah jawaban. Apa artinya?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Informasinya ada, tetapi tidak dipakai untuk tugas itu, atau model juga menyimpannya di tempat lain.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab3"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 03</span><h2><em>Activation patching</em>: menukar isi model</h2><p class="bab-lead">Cara menguji sebab-akibat adalah mengubah satu bagian dan membiarkan sisanya tetap sama.</p></div>
+    <div class="prose"><p>Siapkan dua masukan yang hampir sama, misalnya dengan nama yang ditukar. Jalankan keduanya, salin aktivasi satu komponen dari proses pertama ke proses kedua, lalu lihat apakah jawabannya ikut berpindah.</p>
+<ul><li><strong><em>Denoising</em></strong> menempelkan aktivasi bersih ke proses yang rusak. Jika jawaban pulih, komponen itu <strong>cukup</strong> untuk memulihkannya.</li><li><strong><em>Noising</em></strong> menempelkan aktivasi rusak ke proses yang bersih. Jika jawaban rusak, komponen itu <strong>diperlukan</strong>.</li></ul></div><div class="viz"><div class="viz-head"><span class="badge">Interaktif</span><span class="title">Menempel aktivasi: dua arah percobaan</span></div><div class="viz-body"><div class="two"><div class="ctl"><label>Arah percobaan<select id="pm"><option value="d">Denoising: masukan rusak, tempel aktivasi bersih</option><option value="n">Noising: masukan bersih, tempel aktivasi rusak</option></select></label><label>Komponen yang ditempel<select id="pc"><option value="a">Hanya A</option><option value="b">Hanya B</option><option value="ab">A dan B</option></select></label><label>Susunan sirkuit<select id="ps"><option value="and">A dan B harus bekerja bersama</option><option value="or">A atau B saja sudah cukup</option></select></label></div>
+<table class="tbl"><tbody><tr><td>Komponen A</td><td id="oa"></td></tr><tr><td>Komponen B</td><td id="ob"></td></tr><tr><td>Jawaban akhir</td><td id="oo"></td></tr></tbody></table></div><div class="note" id="pn" aria-live="polite"></div></div><div class="viz-foot">Bandingkan hasil "Hanya A" pada kedua susunan. Satu arah percobaan saja bisa memberi kesan yang keliru.</div></div><div class="prose"><h3>Menghitung hasilnya</h3><p>Hasil biasanya dinyatakan sebagai bagian yang pulih. Misalkan selisih logit pada masukan bersih adalah 3, pada masukan rusak −3, dan setelah penempelan menjadi 1,5:</p></div>
+<div class="math">(1,5 − (−3)) / (3 − (−3)) = 4,5 / 6 = 0,75</div>
+<div class="prose"><p>Jadi, 75 persen perilakunya pulih. Teknik kerabatnya, <span class="term"><em>ablation</em></span>, mematikan satu komponen. Mengganti aktivasi dengan nol sering menciptakan keadaan yang tidak pernah ditemui model, sehingga nilai rata-rata atau nilai dari masukan lain biasanya lebih aman.</p></div><div class="analog"><div><b>Analogi</b><p>Menukar satu suku cadang di antara dua mesin kembar untuk mencari bagian yang rusak.</p></div><div><b>Batas analogi</b><p>Model bisa menutupi kerusakannya sendiri. Komponen cadangan kadang mengambil alih, sehingga bagian yang penting tampak tidak penting.</p></div></div><div class="ev"><span class="meta-pill lvl-1">Mapan</span><span><strong>Kekuatan bukti.</strong> Metodenya mapan, tetapi hasilnya peka terhadap cara merusak masukan dan ukuran yang dipilih.</span></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Mematikan sebuah komponen tidak mengubah apa pun. Bolehkah kita menyimpulkan komponen itu tidak penting?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Belum. Komponen lain mungkin menggantikan tugasnya.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab4"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 04</span><h2><em>Steering</em> dan arah penolakan</h2><p class="bab-lead">Jika sebuah konsep berupa arah, kita bisa menambahkannya atau menghapusnya saat model bekerja.</p></div>
+    <div class="prose"><p>Cara mencari arahnya cukup sederhana. Kumpulkan aktivasi dari dua kelompok teks, hitung rata-rata masing-masing, lalu kurangkan. Arditi dkk. memakai cara ini dengan instruksi berbahaya dan instruksi wajar.</p>
+<p>Pada 13 model <em>chat</em> terbuka, dengan ukuran sampai 72 miliar parameter, mereka menemukan satu arah yang sangat berpengaruh. Saat arah itu dihapus, model tidak lagi menolak instruksi berbahaya. Saat ditambahkan, model menolak instruksi yang wajar sekalipun.</p>
+<h3>Apakah penolakan benar-benar satu arah?</h3><p>Penelitian berikutnya membuat gambarannya lebih rumit:</p>
+<ul><li>Wollschläger dkk. menemukan <strong>beberapa</strong> arah penolakan yang bekerja secara terpisah, bahkan kumpulan arah berbentuk kerucut.</li><li>Zhao dkk. menemukan bahwa model menyimpan penilaian "ini berbahaya" <strong>terpisah</strong> dari keputusan "saya menolak". Sebagian <em>jailbreak</em> menekan penolakan tanpa mengubah penilaian bahayanya.</li></ul>
+<p>Jadi, kalimat yang lebih tepat adalah "ada satu arah yang cukup kuat untuk mengendalikan penolakan", bukan "penolakan hanya terdiri dari satu arah".</p></div><div class="callout"><div class="lbl">Sering disalahpahami</div><p><strong>"Steering berhasil, jadi mekanismenya sudah dipahami."</strong> <em>Steering</em> menunjukkan bahwa arah itu cukup untuk memengaruhi perilaku. Bagaimana arah itu terbentuk dan dibaca komponen lain masih perlu diteliti.</p></div><div class="ev"><span class="meta-pill lvl-1">Mapan</span><span><strong>Kekuatan bukti.</strong> Pengaruh arah penolakan kuat dan teruji pada banyak model. Gagasan bahwa penolakan hanya satu arah sudah dibantah.</span></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Mengapa temuan ini menjadi peringatan bagi model terbuka?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Karena pengaman yang bergantung pada satu arah mudah dilemahkan oleh siapa pun yang memegang bobot modelnya. Pengaman perlu berlapis.</div></details></div>
+  </div></section>
+  <section class="bab" id="sumber"><div class="container">
+    <h2>Sumber</h2><ul class="reads"><li><a href="https://arxiv.org/abs/2102.12452">Belinkov, 2022. Probing Classifiers: Promises, Shortcomings, and Advances</a>. Mengapa <em>probe</em> tidak membuktikan pemakaian.</li><li><a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens">nostalgebraist, 2020. Interpreting GPT: the logit lens</a>. Tulisan asli <em>logit lens</em>.</li><li><a href="https://arxiv.org/abs/2303.08112">Belrose dkk., 2023. Eliciting Latent Predictions with the Tuned Lens</a>. Kelemahan <em>logit lens</em> dan perbaikannya.</li><li><a href="https://arxiv.org/abs/2404.15255">Heimersheim dan Nanda, 2024. How to Use and Interpret Activation Patching</a>. Panduan praktis yang paling cocok dibaca lebih dulu.</li><li><a href="https://arxiv.org/abs/2309.16042">Zhang dan Nanda, 2024. Towards Best Practices of Activation Patching</a>. Bagaimana pilihan metode mengubah kesimpulan.</li><li><a href="https://arxiv.org/abs/2406.11717">Arditi dkk., 2024. Refusal in Language Models Is Mediated by a Single Direction</a>. Temuan arah penolakan.</li><li><a href="https://proceedings.mlr.press/v267/wollschlager25a.html">Wollschläger dkk., 2025. The Geometry of Refusal in Large Language Models</a>. Beberapa arah dan bentuk kerucut.</li><li><a href="https://arxiv.org/abs/2507.11878">Zhao dkk., 2025. LLMs Encode Harmfulness and Refusal Separately</a>. Pemisahan "berbahaya" dan "menolak".</li></ul>
+    <div class="pager" style="margin-top:36px">
+      <a href="../feature/"><small>Sebelumnya</small><strong>Feature dan superposition</strong></a>
+      <a href="../sae/" style="text-align:right"><small>Berikutnya</small><strong>SAE dan attribution graph</strong></a>
+    </div></div></section>
+  <footer class="site-foot"><div class="container">Bagian dari catatan <a href="../">Mechanistic Interpretability</a> oleh <a href="/">Rizal Setya Perdana</a>.</div></footer>
+</main>
+</div>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../../llm/assets/llm.js"></script>
+<script src="../assets/mi.js"></script>
+<script>
+(function(){const {$,on}=MI,B='<strong>bersih</strong>',R='<strong>rusak</strong>';
+on(['pm','pc','ps'],()=>{const d=$('pm').value==='d',c=$('pc').value,and=$('ps').value==='and',a=c.includes('a')?d:!d,b=c.includes('b')?d:!d,ok=and?a&&b:a||b;
+const s=(v,p)=>(v?B:R)+(p?', hasil tempelan':'');$('oa').innerHTML=s(a,c.includes('a'));$('ob').innerHTML=s(b,c.includes('b'));$('oo').innerHTML=ok?'<strong>benar</strong>':'<strong>salah</strong>';
+const n=c==='ab'?'Kedua komponen':'Komponen '+c.toUpperCase();
+$('pn').textContent=d?(ok?n+' cukup untuk memulihkan jawaban.':n+' tidak cukup untuk memulihkan jawaban karena pasangannya masih rusak.'):(ok?'Jawaban tetap benar karena komponen lain masih bisa mengerjakannya. '+n+' tampak tidak penting, padahal ikut berperan.':'Jawaban rusak, jadi '+n.toLowerCase().replace(' a',' A').replace(' b',' B').replace('komponen A dan B','komponen A dan B')+' diperlukan.');});})();
+</script>
+</body>
+</html>

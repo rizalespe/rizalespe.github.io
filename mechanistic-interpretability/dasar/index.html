@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bekal untuk membedah model | Mechanistic Interpretability</title>
+<meta name="description" content="Bekal untuk membedah model: penjelasan mechanistic interpretability dalam bahasa Indonesia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../llm/assets/llm.css">
+<link rel="stylesheet" href="../assets/mi.css">
+</head>
+<body>
+<button class="menu-toggle" aria-label="Buka menu"><i data-lucide="menu"></i> Menu</button>
+<div class="layout">
+<aside class="sidebar">
+  <a class="sb-logo" href="../"><span class="dot"></span> Mech Interp</a>
+  <nav class="sb-nav">
+    <div class="sb-group"><div class="sb-group-title">Modul 01</div>
+    <a class="sb-link" href="#bab1"><span class="num">01</span> Dot product</a>
+<a class="sb-link" href="#bab2"><span class="num">02</span> Basis, rank, SVD</a>
+<a class="sb-link" href="#bab3"><span class="num">03</span> Logit dan softmax</a>
+<a class="sb-link" href="#bab4"><span class="num">04</span> Residual stream</a>
+<a class="sb-link" href="#bab5"><span class="num">05</span> Attention: QK dan OV</a>
+<a class="sb-link" href="#sumber"><span class="num"><i data-lucide="book-open"></i></span> Sumber</a></div>
+    <div class="sb-group"><div class="sb-group-title">Modul lain</div>
+    <a class="sb-link" href="../feature/"><span class="num">02</span> Feature dan superposition</a>
+<a class="sb-link" href="../teknik/"><span class="num">03</span> Teknik membaca dan menguji</a>
+<a class="sb-link" href="../sae/"><span class="num">04</span> SAE dan attribution graph</a>
+<a class="sb-link" href="../studi-kasus/"><span class="num">05</span> Studi kasus</a>
+<a class="sb-link" href="../perdebatan/"><span class="num">06</span> Perdebatan dan cara menjelaskan</a>
+</div>
+  </nav>
+</aside>
+<main>
+  <section class="hero" id="mulai"><div class="container">
+    <div class="hero-pill"><span class="tag">Modul 01</span> sekitar 35 menit</div>
+    <h1>Bekal untuk <span class="hl">membedah</span> model</h1><p class="lead">Kita tidak perlu menguasai seluruh aljabar linear lebih dulu. Modul ini hanya membahas bagian yang benar-benar dipakai saat melihat ke dalam Transformer.</p>
+    <div class="outcome" style="background:var(--surface)"><ul><li><strong>Menghitung</strong> seberapa kuat sebuah konsep hadir dengan <em>dot product</em>.</li><li><strong>Menjelaskan</strong> mengapa peneliti lebih suka selisih logit daripada peluang.</li><li><strong>Membaca</strong> Transformer sebagai kumpulan komponen yang menulis ke satu saluran bersama.</li></ul></div>
+  </div></section>
+
+  <section class="bab" id="bab1"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 01</span><h2>Vektor dan <em>dot product</em></h2><p class="bab-lead">Aktivasi model untuk satu token hanyalah deretan angka. Di GPT-2 Small, panjangnya 768.</p></div>
+    <div class="prose"><p>Deretan angka itu adalah vektor, dan sebuah konsep sering tampak sebagai arah tertentu. <span class="term"><em>Dot product</em></span> mengukur seberapa searah keduanya. Hasil besar berarti konsepnya kuat, nol berarti tidak terbaca pada arah itu, dan negatif berarti berlawanan.</p>
+<p>Tiga operasi berikut menjadi dasar hampir semua teknik di modul lain. Misalkan <code>a</code> adalah aktivasi dan <code>r</code> adalah arah konsep dengan panjang 1:</p></div>
+<div class="math">a = (2; 1; 3)     r = (0,6; 0; 0,8)
+
+membaca    a · r = 1,2 + 0 + 2,4 = 3,6
+menghapus  a − 3,6 r = (−0,16; 1; 0,12)
+menambah   a + 5 r = (5; 1; 7)</div>
+<div class="prose"><p>Coba periksa: <em>dot product</em> hasil penghapusan dengan <code>r</code> adalah nol. Versi yang bisa digeser ada di <a href="../#arah">halaman utama</a>.</p></div><div class="analog"><div><b>Analogi</b><p>Seperti bertanya "seberapa jauh saya bergerak ke utara?" saat berjalan serong.</p></div><div><b>Batas analogi</b><p>Peta hanya punya dua dimensi. Ruang 768 dimensi memuat sangat banyak arah yang hampir tegak lurus, dan ini sulit dibayangkan.</p></div></div><div class="callout"><div class="lbl">Sering disalahpahami</div><p><strong>"Menghapus arah berarti mematikan satu neuron."</strong> Tidak. Menghapus arah biasanya mengubah banyak koordinat sekaligus, masing-masing sedikit.</p></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Jika a · r bernilai nol, apakah konsepnya pasti tidak ada?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Belum tentu. Konsepnya tidak terbaca pada arah itu, tetapi bisa saja tersimpan di arah lain atau dalam bentuk yang tidak lurus.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab2"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 02</span><h2>Basis: sumbu mana yang bermakna?</h2><p class="bab-lead">Titik yang sama bisa punya koordinat berbeda, tergantung sumbu yang kita pakai.</p></div>
+    <div class="prose"><p>Basis adalah kumpulan sumbu acuan. Titik (1, 1) membutuhkan dua angka pada sumbu biasa. Jika sumbunya diputar 45 derajat, titik itu cukup ditulis sebagai (1,41; 0). Titiknya tidak berubah, tetapi deskripsinya menjadi lebih sederhana.</p>
+<p>Mencari konsep di dalam model mirip dengan mencari sumbu yang membuat deskripsinya sederhana. Di <em>residual stream</em>, koordinat ke-17 tidak istimewa karena tidak ada operasi yang memperlakukannya secara khusus. Di MLP keadaannya berbeda: fungsi aktivasi bekerja per neuron, sehingga setiap neuron lebih layak diperiksa sendiri.</p>
+<h3>Rank dan SVD</h3><p><span class="term"><em>Rank</em></span> adalah banyaknya arah yang bisa dilewatkan sebuah matriks. SVD menguraikan matriks menjadi arah masuk, arah keluar, dan kekuatannya. Satu <em>attention head</em> di GPT-2 Small hanya bisa memindahkan informasi lewat paling banyak 64 arah dari 768 yang tersedia, seperti pipa sempit di antara dua ruangan.</p></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Mengapa satu head di GPT-2 Small tidak bisa menyalin seluruh isi residual stream?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Karena matriks penyalinnya memiliki <em>rank</em> paling tinggi 64, sedangkan <em>residual stream</em> punya 768 dimensi.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab3"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 03</span><h2>Logit, <em>softmax</em>, dan selisihnya</h2><p class="bab-lead">Sebelum menjadi peluang, tebakan model berbentuk skor mentah yang disebut logit.</p></div>
+    <div class="prose"><p><em>Softmax</em> mengubah logit menjadi peluang yang jumlahnya 1. Yang menentukan hasilnya hanyalah <strong>selisih</strong> antarlogit. Itu sebabnya peneliti sering mengukur efek percobaan dengan selisih logit antara jawaban benar dan jawaban salah.</p></div><div class="viz"><div class="viz-head"><span class="badge">Interaktif</span><span class="title">Mengubah logit menjadi peluang</span></div><div class="viz-body"><div class="two"><div class="ctl">
+<label>Logit "Mary": <span class="mono" id="lA"></span><input type="range" id="zA" min="-3" max="5" step="0.5" value="2"></label>
+<label>Logit "John": <span class="mono" id="lB"></span><input type="range" id="zB" min="-3" max="5" step="0.5" value="1"></label>
+<label>Logit "dia": <span class="mono" id="lC"></span><input type="range" id="zC" min="-3" max="5" step="0.5" value="0"></label>
+<label class="check"><input type="checkbox" id="z10"> Tambah 10 ke semua logit</label></div>
+<div class="bars" id="sb"></div></div><div class="note" id="sn" aria-live="polite"></div></div><div class="viz-foot">Angka dibuat untuk latihan. Nilai awalnya, yaitu 2, 1, dan 0, bisa kamu hitung sendiri dengan kalkulator.</div></div><div class="prose"><p>Dua ukuran lain sering muncul di makalah. <strong><em>Cross-entropy</em></strong> mengukur seberapa terkejut model pada jawaban yang benar. <strong><em>KL divergence</em></strong> mengukur seberapa jauh dua sebaran peluang berbeda, misalnya sebelum dan sesudah satu komponen dimatikan.</p></div><div class="callout"><div class="lbl">Sering disalahpahami</div><p><strong>"Peluang sebuah token naik, jadi logitnya pasti naik."</strong> Belum tentu. Logitnya bisa tetap, sedangkan logit token lain turun.</p></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Pasangan logit (5, 4) dan (105, 104): apakah peluangnya sama?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Sama, karena selisihnya sama-sama 1.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab4"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 04</span><h2><em>Residual stream</em>: papan tulis bersama</h2><p class="bab-lead">Cara paling berguna untuk membaca Transformer adalah melihatnya sebagai satu saluran yang terus ditambahi catatan.</p></div>
+    <div class="prose"><p>Setiap token punya vektor yang mengalir dari lapisan pertama sampai terakhir. Setiap <em>attention head</em> dan MLP membaca vektor itu, lalu <strong>menambahkan</strong> hasilnya. Karena semuanya berupa penjumlahan, kita bisa bertanya: berapa sumbangan setiap komponen pada jawaban akhir?</p>
+<p>Pertanyaan ini dikenal sebagai <span class="term"><em>direct logit attribution</em></span>.</p></div><div class="viz"><div class="viz-head"><span class="badge">Interaktif</span><span class="title">Siapa yang menyumbang jawaban "Mary"?</span></div><div class="viz-body"><p style="margin-bottom:14px">"Ketika Mary dan John pergi ke toko, John memberi minum kepada …"</p><div class="two"><div class="ctl" id="rc"></div><div><div class="stat-row" style="margin-top:0"><div class="stat"><div class="k">Logit Mary</div><div class="v" id="rm"></div></div><div class="stat"><div class="k">Logit John</div><div class="v" id="rj"></div></div><div class="stat"><div class="k">Selisih</div><div class="v" id="rd"></div></div></div></div></div><div class="note" id="rn" aria-live="polite"></div></div><div class="viz-foot">Matikan satu komponen, lalu amati selisihnya. Di model sungguhan, komponen lain bisa ikut menyesuaikan diri, sehingga hasilnya tidak selalu serapi ini.</div></div><div class="analog"><div><b>Analogi</b><p>Papan tulis di ruang rapat: setiap orang membaca isinya, lalu menambahkan catatan.</p></div><div><b>Batas analogi</b><p>Papan ini sempit, sehingga catatan bisa bertumpuk. Normalisasi di setiap lapisan juga mengubah skala seluruh papan.</p></div></div><div class="ev"><span class="meta-pill lvl-1">Mapan</span><span><strong>Kekuatan bukti.</strong> Sebagai kerangka membaca arsitektur, gagasan ini dipakai luas.</span></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Sebuah komponen tidak menyumbang langsung ke logit. Apakah komponen itu pasti tidak penting?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Tidak. Komponen itu bisa memengaruhi komponen lain di lapisan berikutnya, jadi pengaruhnya tidak langsung.</div></details></div>
+  </div></section>
+  <section class="bab" id="bab5"><div class="container">
+    <div class="bab-header"><span class="bab-num">Bab 05</span><h2><em>Attention</em>: melihat ke mana, menyalin apa</h2><p class="bab-lead">Setiap <em>head</em> menjawab dua pertanyaan yang terpisah.</p></div>
+    <div class="prose"><p>Token yang sedang diproses membuat <em>query</em>. Token sebelumnya menawarkan <em>key</em>. Kecocokan keduanya menentukan <strong>ke mana</strong> <em>head</em> melihat, dan bagian ini disebut sirkuit QK. Setelah itu, sirkuit OV menentukan <strong>apa</strong> yang disalin dari token yang dilihat.</p></div>
+<div class="math">skor kecocokan   (1; 2)
+bobot attention  (0,27; 0,73)
+isi tiap token   (10; 0) dan (0; 10)
+yang disalin     (2,7; 7,3)</div>
+<div class="prose"><p><em>Attention</em> memindahkan informasi antartoken, sedangkan MLP mengolah informasi di setiap token. Penjelasan dasarnya ada di <a href="/llm/fundamental/#bab4">modul Fundamental LLM</a>.</p></div><div class="analog"><div><b>Analogi</b><p>Pustakawan: QK memilih rak yang didatangi, OV memilih halaman yang difotokopi.</p></div><div><b>Batas analogi</b><p>Di model besar, masukan setiap <em>head</em> adalah campuran catatan dari banyak komponen, jadi pemisahannya tidak sebersih ini.</p></div></div><div class="callout"><div class="lbl">Sering disalahpahami</div><p><strong>"Bobot attention yang besar menjelaskan jawaban model."</strong> Itu hanya petunjuk. Sebuah <em>head</em> bisa melihat suatu token tanpa menyalin sesuatu yang berpengaruh.</p></div><div class="mission"><div class="mission-tag">Cek pemahaman</div><p><strong>Sebuah head selalu melihat token sebelumnya, tetapi tidak menyalin apa pun. Apa efeknya?</strong></p><details class="hint"><summary>Lihat jawaban</summary><div class="hint-body">Hampir tidak ada. Tempat yang dilihat baru berarti jika ada informasi yang disalin.</div></details></div>
+  </div></section>
+  <section class="bab" id="sumber"><div class="container">
+    <h2>Sumber</h2><ul class="reads"><li><a href="https://transformer-circuits.pub/2021/framework/index.html">Elhage dkk., 2021. A Mathematical Framework for Transformer Circuits</a>. Sumber kerangka <em>residual stream</em>, QK, dan OV. Publikasi lab.</li><li><a href="https://arxiv.org/abs/2405.00208">Ferrando dkk., 2024. A Primer on the Inner Workings of Transformer-based Language Models</a>. Rujukan teknis yang lengkap.</li><li><a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab">3Blue1Brown. Essence of Linear Algebra</a>. Intuisi visual untuk vektor, basis, dan matriks.</li></ul>
+    <div class="pager" style="margin-top:36px">
+      <a href="../"><small>Sebelumnya</small><strong>Semua modul</strong></a>
+      <a href="../feature/" style="text-align:right"><small>Berikutnya</small><strong>Feature dan superposition</strong></a>
+    </div></div></section>
+  <footer class="site-foot"><div class="container">Bagian dari catatan <a href="../">Mechanistic Interpretability</a> oleh <a href="/">Rizal Setya Perdana</a>.</div></footer>
+</main>
+</div>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../../llm/assets/llm.js"></script>
+<script src="../assets/mi.js"></script>
+<script>
+(function(){const {$,fmt,on}=MI,N=['Mary','John','dia'];
+on(['zA','zB','zC','z10'],()=>{const plus=$('z10').checked?10:0,z=['zA','zB','zC'].map(i=>+$(i).value+plus);
+['lA','lB','lC'].forEach((i,k)=>$(i).textContent=fmt(z[k]));
+const p=LLM.softmax(z);$('sb').innerHTML='';LLM.renderBars($('sb'),N.map((l,k)=>({label:l,p:p[k],cls:p[k]===Math.max(...p)?'chosen':''})));
+$('sb').querySelectorAll('.pct').forEach(e=>e.textContent=e.textContent.replace('.',','));
+$('sn').textContent=plus?'Semua logit naik 10, tetapi peluangnya tidak berubah sedikit pun.':'Selisih logit Mary dan John: '+fmt(z[0]-z[1])+'. Selisih inilah yang menentukan perbandingan peluang keduanya.';});
+})();
+(function(){const {$,fmt}=MI,C=[['Embedding awal',.2,.4],['Head penyalin nama',2.4,.3],['Head penekan',-.6,.2],['MLP',.5,.1]];
+$('rc').innerHTML=C.map((c,i)=>`<label class="check"><input type="checkbox" checked data-i="${i}"> ${c[0]} <span class="mono">(${fmt(c[1]-c[2])})</span></label>`).join('');
+const d=()=>{let m=0,j=0;$('rc').querySelectorAll('input').forEach(e=>{if(e.checked){m+=C[e.dataset.i][1];j+=C[e.dataset.i][2];}});
+$('rm').textContent=fmt(m);$('rj').textContent=fmt(j);$('rd').textContent=fmt(m-j);
+$('rn').textContent=m-j>.05?'Model memilih Mary. Angka dalam kurung adalah sumbangan setiap komponen pada selisih logit.':m-j<-.05?'Model sekarang memilih John. Komponen yang dimatikan ternyata penting untuk tugas ini.':'Kedua nama seimbang.';};
+$('rc').addEventListener('input',d);d();})();
+</script>
+</body>
+</html>

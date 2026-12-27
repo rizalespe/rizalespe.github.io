@@ -1,0 +1,53 @@
+/* Tambahan gaya untuk /mechanistic-interpretability. Dasarnya tetap /llm/assets/llm.css */
+.prose { margin-bottom: 8px; }
+.prose h3 { font-size: 19px; font-weight: 700; margin: 30px 0 4px; }
+.math { font-family: var(--mono); font-size: 14.5px; background: var(--bg2); border-radius: 10px; padding: 14px 18px; margin: 16px 0; overflow-x: auto; line-height: 1.9; white-space: pre; }
+.ev { display: flex; gap: 12px; align-items: baseline; margin: 22px 0; font-size: 15px; color: var(--text-2); }
+.ev .meta-pill { flex-shrink: 0; }
+.ev strong { color: var(--text); font-weight: 600; }
+.analog { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin: 24px 0; padding: 18px 0; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
+.analog b { font-size: 15px; }
+.analog p { font-size: 15px; color: var(--text-2); margin-top: 4px; }
+.tbl { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 15px; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 11px 14px 11px 0; border-bottom: 1px solid var(--border-strong); }
+.tbl th { font-weight: 700; }
+.tbl td { color: var(--text-2); }
+.tbl td:first-child { color: var(--text); font-weight: 600; }
+.tbl-wrap { overflow-x: auto; }
+.tbl-wrap .tbl { min-width: 520px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.plot { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
+.plot text { font-size: 13px; font-weight: 600; fill: var(--text); }
+.ctl label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+.ctl label.check { display: flex; gap: 8px; align-items: center; }
+.ctl input[type=range] { display: block; width: 100%; accent-color: var(--primary); margin-top: 6px; }
+.ctl input[type=checkbox] { accent-color: var(--primary); }
+.ctl select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--text); margin-top: 6px; width: 100%; }
+.note { font-size: 14.5px; color: var(--text-2); margin-top: 14px; min-height: 48px; }
+.note b { color: var(--text); }
+.reads { list-style: none; margin-top: 14px; }
+.reads li { margin: 14px 0; font-size: 15.5px; color: var(--text-2); }
+.reads a { font-weight: 600; }
+.toks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.toks span { padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 9px; font-weight: 600; font-size: 15px; background: var(--surface); }
+.toks .q { background: var(--primary-soft); border-color: var(--primary); }
+.toks .k { background: var(--mint-soft); border-color: var(--mint); }
+.toks .o { background: var(--violet-soft); border-color: var(--violet); }
+.gnode rect { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.5; }
+.gnode.hot rect { fill: var(--primary-soft); stroke: var(--primary); }
+.gnode text { text-anchor: middle; }
+/* halaman utama */
+.dir-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: center; }
+.dir-svg { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
+.dir-svg text { font-size: 13px; font-weight: 600; }
+.path { list-style: none; margin-top: 26px; }
+.path li { border-top: 1px solid var(--border-strong); }
+.path li:last-child { border-bottom: 1px solid var(--border-strong); }
+.path li > * { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 18px; padding: 20px 0; color: inherit; }
+.path a:hover { text-decoration: none; }
+.path a:hover h3 { color: var(--primary-deep); }
+.path .n { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: var(--primary-deep); background: var(--primary-soft); }
+.path h3 { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.path p { font-size: 15px; color: var(--text-2); margin-top: 4px; }
+.path p strong { color: var(--text); font-weight: 600; }
+@media (max-width: 720px) { .dir-grid, .two, .analog { grid-template-columns: 1fr; } .analog { gap: 14px; } .ev { flex-direction: column; gap: 6px; } }

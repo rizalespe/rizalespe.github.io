@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mechanistic Interpretability: Catatan Belajar</title>
+<meta name="description" content="Catatan belajar mechanistic interpretability dalam bahasa Indonesia: enam modul dengan visualisasi interaktif, peta belajar, dan daftar bacaan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../llm/assets/llm.css">
+<link rel="stylesheet" href="assets/mi.css">
+</head>
+<body>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-pill"><span class="tag">Catatan</span> Mulai Desember 2026</div>
+      <h1>Belajar <span class="hl"><em>mechanistic interpretability</em></span> dari awal.</h1>
+      <p class="lead">Kita bisa melatih LLM yang pandai menulis dan berhitung, tetapi belum benar-benar tahu cara kerjanya di dalam. Di sini saya mencatat proses mempelajari bidang yang mencoba membongkarnya, dalam bentuk yang semoga juga berguna untukmu.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#gagasan">Mulai membaca</a>
+        <a class="btn btn-ghost" href="#modul">Lihat enam modul</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="gagasan" class="bab">
+    <div class="container prose">
+      <h2>Ditumbuhkan, bukan dirancang</h2>
+      <p class="bab-lead">Insinyur jembatan tahu fungsi setiap baut karena mereka yang merancangnya. Jaringan saraf berbeda.</p>
+      <p>Saat melatih model, kita menyiapkan data, daya komputasi, dan algoritma belajar. Setelah itu, angka-angka di dalam model digeser sedikit demi sedikit sampai jawabannya membaik. Tidak ada orang yang menuliskan cara menyelesaikan tugasnya. Neel Nanda, salah satu peneliti yang membesarkan bidang ini, mengibaratkannya dengan tanaman: kita tahu cara merawatnya, tetapi belum tentu paham apa yang terjadi di dalam selnya.</p>
+      <p><span class="term"><em>Mechanistic interpretability</em></span> berusaha memahami bagian dalam itu. Ada dua pertanyaan utama:</p>
+      <ul>
+        <li><strong>Konsep apa yang dipakai model?</strong> Misalnya, apakah ada bagian yang menandai kalimat bernada positif.</li>
+        <li><strong>Langkah apa yang dijalankan model?</strong> Misalnya, bagaimana beberapa komponen bekerja sama untuk melanjutkan pola yang berulang.</li>
+      </ul>
+      <div class="callout">
+        <div class="lbl">Mengapa tidak bertanya saja ke modelnya?</div>
+        <p>Penjelasan yang ditulis model belum tentu sama dengan proses yang menghasilkan jawabannya. Karena itu, kita perlu memeriksa perhitungan di dalamnya juga. <a href="studi-kasus/#bab6">Lihat contoh 36 + 59</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="arah" class="bab">
+    <div class="container">
+      <div class="prose">
+        <h2>Konsep sebagai arah</h2>
+        <p class="bab-lead">Di dalam LLM, setiap token diwakili oleh deretan angka, yaitu sebuah vektor. Banyak konsep ternyata tampak sebagai arah di ruang vektor tersebut.</p>
+        <p>Jika arahnya sudah ditemukan, kita bisa melakukan tiga hal: <strong>membaca</strong> seberapa kuat konsepnya, <strong>menambah atau menguranginya</strong> (<em>steering</em>), dan <strong>menghapusnya</strong> (<em>ablation</em>). Coba sendiri di bawah ini.</p>
+      </div>
+
+      <div class="viz">
+        <div class="viz-head"><span class="badge">Interaktif</span><span class="title">Membaca dan mengubah satu konsep</span></div>
+        <div class="viz-body dir-grid">
+          <svg class="dir-svg" viewBox="0 0 440 385" role="img" aria-labelledby="dirTitle">
+            <title id="dirTitle">Vektor aktivasi, arah konsep, dan vektor setelah diubah</title>
+            <defs>
+              <marker id="mV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a4fd6"/></marker>
+              <marker id="mP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e85420"/></marker>
+            </defs>
+            <line id="axis" stroke="#178f81" stroke-width="2" stroke-dasharray="6 5"/>
+            <text id="axisLbl" fill="#178f81" text-anchor="end">arah konsep</text>
+            <line id="foot" stroke="#8a8473" stroke-width="1.5" stroke-dasharray="3 4"/>
+            <circle id="footDot" r="4.5" fill="#178f81"/>
+            <line id="vecA" stroke="#6a4fd6" stroke-width="3.5" marker-end="url(#mV)"/>
+            <line id="vecB" stroke="#e85420" stroke-width="3.5" marker-end="url(#mP)"/>
+            <circle cx="220" cy="180" r="4" fill="#1f1c16"/>
+            <g transform="translate(16 370)">
+              <rect width="14" height="4" y="-6" fill="#6a4fd6"/><text x="20" fill="#5b5648">aktivasi asli</text>
+              <rect width="14" height="4" x="122" y="-6" fill="#e85420"/><text x="142" fill="#5b5648">setelah diubah</text>
+            </g>
+          </svg>
+          <div class="ctl dir-ctl">
+            <label>Arah aktivasi asli
+              <input type="range" id="ang" min="0" max="360" step="5" value="100">
+            </label>
+            <label><span>Kekuatan <em>steering</em>: <span class="mono" id="alphaV"></span></span>
+              <input type="range" id="alpha" min="-2" max="2" step="0.1" value="1">
+            </label>
+            <label class="check"><input type="checkbox" id="abl"> Hapus arah konsep</label>
+            <div class="stat-row">
+              <div class="stat"><div class="k">Konsep, asli</div><div class="v" id="r0"></div></div>
+              <div class="stat"><div class="k">Setelah diubah</div><div class="v" id="r1"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="viz-foot"><span id="dirNote" aria-live="polite"></span> Ini ilustrasi dua dimensi dengan angka buatan. Vektor di model sungguhan punya ratusan sampai ribuan dimensi.</div>
+      </div>
+
+      <div class="prose">
+        <p>Angka "konsep" di atas adalah <em>dot product</em> antara aktivasi dan arah konsep. Inilah alasan aljabar linear menjadi bekal pertama di peta belajar.</p>
+        <p>Contoh nyatanya adalah penelitian tentang penolakan. Pada 13 model <em>chat</em> terbuka, ada satu arah yang sangat berpengaruh: saat dihapus, model tidak lagi menolak instruksi berbahaya, dan saat ditambahkan, model menolak instruksi yang wajar (<a href="https://arxiv.org/abs/2406.11717">Arditi dkk., 2024</a>). Penelitian berikutnya menemukan bahwa arah itu bukan satu-satunya. <a href="teknik/#bab4">Ceritanya ada di Modul 03</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="batas" class="bab">
+    <div class="container prose">
+      <h2>Berguna, tetapi belum tuntas</h2>
+      <p>Memahami isi model dapat membantu kita mencari penyebab kesalahan, memeriksa bias, dan mengenali perilaku yang disembunyikan. Meski begitu, alat yang ada belum cukup andal untuk menjamin bahwa sebuah model aman.</p>
+      <p>Arah bidang ini juga sedang bergeser. Pada Desember 2025, tim Neel Nanda di Google DeepMind menulis bahwa mereka beralih dari cita-cita membongkar model secara menyeluruh ke masalah yang lebih praktis dan bisa diukur. Tidak semua peneliti setuju, dan perdebatannya layak diikuti. <a href="perdebatan/">Ringkasannya ada di Modul 06</a>.</p>
+    </div>
+  </section>
+
+  <section id="modul" class="bab">
+    <div class="container">
+      <h2>Enam modul pendalaman</h2>
+      <p class="bab-lead">Baca berurutan jika baru mulai. Penjelasannya memakai bahasa sehari-hari, dilengkapi batas analogi, kekuatan bukti, dan pertanyaan untuk menguji diri.</p>
+      <ol class="path"><li><a href="dasar/"><span class="n">1</span><div><h3>Bekal untuk membedah model</h3><p><em>Dot product</em>, basis, logit, <em>residual stream</em>, dan <em>attention</em>, sebatas yang dipakai.</p></div></a></li><li><a href="feature/"><span class="n">2</span><div><h3>Feature dan superposition</h3><p>Mengapa satu neuron merespons banyak hal, dan kapan konsep tidak berupa satu arah.</p></div></a></li><li><a href="teknik/"><span class="n">3</span><div><h3>Teknik membaca dan menguji</h3><p><em>Probe</em>, <em>logit lens</em>, <em>activation patching</em>, dan <em>steering</em>. Apa bedanya melihat dan membuktikan?</p></div></a></li><li><a href="sae/"><span class="n">4</span><div><h3>SAE dan attribution graph</h3><p>Memisahkan konsep yang bertumpuk, melacak langkahnya, dan mengenali kelemahannya.</p></div></a></li><li><a href="studi-kasus/"><span class="n">5</span><div><h3>Studi kasus</h3><p>Enam cerita, dari pola berulang sampai alasan yang tidak sesuai dengan prosesnya.</p></div></a></li><li><a href="perdebatan/"><span class="n">6</span><div><h3>Perdebatan dan cara menjelaskan</h3><p>Tiga pandangan, koreksi penjelasan populer, dan cara menjelaskan dalam 30 detik.</p></div></a></li></ol>
+    </div>
+  </section>
+
+  <section id="peta" class="bab">
+    <div class="container">
+      <h2>Peta praktik saya</h2>
+      <p class="bab-lead">Membaca saja tidak cukup. Lima tahap ini berisi keterampilan yang perlu dilatih, masing-masing dengan satu ujian kecil.</p>
+      <ol class="path">
+        <li><div><span class="n">1</span><div><h3>Matematika secukupnya</h3><p>Vektor, matriks, perubahan basis, SVD, probabilitas dasar, <em>softmax</em>, dan <em>chain rule</em>.</p><p><strong>Siap lanjut jika</strong> bisa menjelaskan <em>dot product</em> sebagai ukuran keselarasan dua vektor.</p></div></div></li>
+        <li><div><span class="n">2</span><div><h3><em>Coding</em> dan <em>machine learning</em></h3><p>Python, tensor di PyTorch, <em>einsum</em>, <em>training loop</em>, dan GPU di Google Colab.</p><p><strong>Siap lanjut jika</strong> bisa melatih model kecil tanpa menyalin kode.</p></div></div></li>
+        <li><div><span class="n">3</span><div><h3>Transformer</h3><p>Token, <em>embedding</em>, <em>self-attention</em>, <em>residual stream</em>, dan MLP. Pengantarnya ada di <a href="/llm/fundamental/">Fundamental LLM</a>.</p><p><strong>Siap lanjut jika</strong> bisa menulis sendiri Transformer bergaya GPT-2.</p></div></div></li>
+        <li><div><span class="n">4</span><div><h3>Teknik inti</h3><p><em>Linear probe</em>, <em>activation patching</em>, <em>induction head</em>, <em>sparse autoencoder</em>, dan pustaka TransformerLens.</p><p><strong>Siap lanjut jika</strong> bisa menguji komponen mana di GPT-2 Small yang memengaruhi sebuah jawaban.</p></div></div></li>
+        <li><div><span class="n">5</span><div><h3>Mulai meneliti</h3><p>Membaca satu makalah secara mendalam, lalu mengerjakan proyek mini selama 1 sampai 5 hari.</p><p><strong>Selesai jika</strong> satu pertanyaan kecil terjawab dengan eksperimen dan hasilnya ditulis di sini.</p></div></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="bacaan" class="bab">
+    <div class="container">
+      <h2>Bacaan dan tontonan</h2>
+      <h3 class="sub">Untuk memulai</h3>
+      <ul class="reads">
+        <li><a href="https://youtu.be/0704iLc55Fs">Ceramah pengantar Neel Nanda</a> (video, sekitar 25 menit). Gambaran besar bidang ini, hampir tanpa matematika.</li>
+        <li><a href="https://neelnanda.io/mechanistic-interpretability/prereqs">Panduan prasyarat</a>. Daftar bekal yang benar-benar diperlukan.</li>
+        <li><a href="https://neelnanda.io/mechanistic-interpretability/glossary">Glosarium <em>mechanistic interpretability</em></a>. Sangat panjang, jadi lebih cocok dipakai seperti kamus.</li>
+      </ul>
+      <h3 class="sub">Untuk praktik</h3>
+      <ul class="reads">
+        <li><a href="https://arena-chapter1-transformer-interp.streamlit.app/">ARENA, Chapter 1</a>. Latihan <em>coding</em> dari membuat Transformer sampai teknik inti.</li>
+        <li><a href="https://github.com/TransformerLensOrg/TransformerLens">TransformerLens</a>. Pustaka untuk melihat dan mengubah aktivasi model. Tutorial untuk versi sebelum 4.0 perlu disesuaikan.</li>
+      </ul>
+      <h3 class="sub">Untuk mulai meneliti</h3>
+      <ul class="reads">
+        <li><a href="https://www.alignmentforum.org/posts/jP9KDyMkchuv6tHwm">How To Become A Mechanistic Interpretability Researcher</a>. Dasar utama peta praktik di atas.</li>
+        <li><a href="https://arxiv.org/abs/2405.00208">Ferrando dkk., 2024</a>. Rujukan tentang cara kerja bagian dalam model bahasa.</li>
+        <li><a href="https://arxiv.org/abs/2501.16496">Open Problems in Mechanistic Interpretability</a>. Kumpulan pertanyaan yang belum terjawab.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <div class="container">
+      Catatan belajar oleh <a href="/">Rizal Setya Perdana</a>. Lihat juga seri <a href="/llm/">Belajar LLM</a>.
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const O = [220, 180], S = 62, LEN = 1.6;           // titik asal, skala, panjang aktivasi
+  const th = 25 * Math.PI / 180, d = [Math.cos(th), Math.sin(th)]; // arah konsep (vektor satuan)
+  const px = v => [O[0] + v[0] * S, O[1] - v[1] * S];
+  const line = (id, a, b) => { const e = $(id), p = px(a), q = px(b);
+    e.setAttribute('x1', p[0]); e.setAttribute('y1', p[1]); e.setAttribute('x2', q[0]); e.setAttribute('y2', q[1]); };
+  const fmt = n => { const r = Math.round(n * 10) / 10; return (r < 0 ? '\u2212' : '') + Math.abs(r).toFixed(1).replace('.', ','); };
+  const mul = (v, k) => [v[0] * k, v[1] * k], add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+
+  line('axis', mul(d, -3.2), mul(d, 3.2));
+  const lp = px(mul(d, 3.2)); $('axisLbl').setAttribute('x', lp[0]); $('axisLbl').setAttribute('y', lp[1] - 12);
+
+  function draw() {
+    const a = $('ang').value * Math.PI / 180, abl = $('abl').checked, k = +$('alpha').value;
+    const x = [LEN * Math.cos(a), LEN * Math.sin(a)];
+    const dot = x[0] * d[0] + x[1] * d[1];
+    const shift = abl ? -dot : k;
+    const y = add(x, mul(d, shift)), after = dot + shift;
+    $('alpha').disabled = abl;
+    $('alphaV').textContent = abl ? 'nonaktif' : fmt(k);
+    line('vecA', [0, 0], x); line('vecB', [0, 0], y);
+    line('foot', y, mul(d, after));
+    const f = px(mul(d, after)); $('footDot').setAttribute('cx', f[0]); $('footDot').setAttribute('cy', f[1]);
+    $('r0').textContent = fmt(dot); $('r1').textContent = fmt(after);
+    $('dirNote').textContent = abl
+      ? 'Arah konsep dihapus, sehingga nilainya menjadi nol. Bagian lain dari aktivasi tidak berubah.'
+      : Math.abs(k) < 0.05 ? 'Aktivasi belum diubah. Titik hijau menunjukkan kekuatan konsepnya.'
+      : k > 0 ? 'Konsep diperkuat: aktivasi digeser searah dengan garis hijau.'
+      : 'Konsep dilemahkan: aktivasi digeser berlawanan dengan arah konsep.';
+  }
+  ['ang', 'alpha', 'abl'].forEach(id => $(id).addEventListener('input', draw));
+  draw();
+})();
+</script>
+</body>
+</html>
