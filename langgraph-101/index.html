@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LangGraph 101 — Belajar dari Nol</title>
+<title>LangGraph 101: Belajar dari Nol</title>
 <meta name="description" content="Bahan belajar LangGraph berbahasa Indonesia untuk pemula. Pahami konsep, langsung praktik, dan bangun agent pertamamu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -737,8 +737,8 @@
           Belajar <span class="hl">LangGraph</span> dari nol, sampai bisa <span class="hl2">bikin agent sendiri</span>.
         </h1>
         <p class="lead">
-          Halaman ini ngajak kamu pelan-pelan, <strong>satu konsep per bab</strong>, dengan kode super pendek yang langsung bisa dijalankan.
-          Setiap bab kasih tau apa yang akan kamu bisa, lalu ada satu misi kecil supaya pemahamannya nempel.
+          Halaman ini mengajak kamu belajar pelan-pelan, <strong>satu konsep per bab</strong>, dengan kode pendek yang langsung bisa dijalankan.
+          Setiap bab dimulai dengan apa yang akan kamu bisa, lalu ditutup dengan satu misi kecil supaya pemahamannya nempel.
         </p>
         <div class="hero-ctas">
           <a class="btn btn-primary" href="#tujuan">Mulai dari tujuan →</a>
@@ -751,29 +751,29 @@
     <section class="tujuan" id="tujuan">
       <div class="container">
         <div class="eyebrow">Apa yang kamu dapat</div>
-        <h2 class="section-title">Setelah baca halaman ini, kamu akan bisa…</h2>
-        <p class="section-lead">Empat hal konkret. Bukan sekadar "tau", tapi benar-benar bisa nulis kodenya dari awal.</p>
+        <h2 class="section-title">Setelah membaca halaman ini, kamu akan bisa…</h2>
+        <p class="section-lead">Empat hal konkret. Kamu akan menulis sendiri kodenya dari awal.</p>
 
         <div class="tujuan-grid">
           <div class="tujuan-card">
             <div class="num">01</div>
             <h3>Menjelaskan 4 konsep inti</h3>
-            <p>Node, Edge, State, dan Graph — kamu bisa terangin ulang ke teman pakai bahasa sendiri.</p>
+            <p>Node, Edge, State, dan Graph. Kamu bisa menjelaskannya ke teman dengan bahasa sendiri.</p>
           </div>
           <div class="tujuan-card">
             <div class="num">02</div>
             <h3>Bikin graph pertamamu</h3>
-            <p>Sebuah pipeline mini yang nerima input, proses 1–2 langkah, lalu ngeluarin output.</p>
+            <p>Pipeline mini yang menerima input, memprosesnya dalam 1–2 langkah, lalu menghasilkan output.</p>
           </div>
           <div class="tujuan-card">
             <div class="num">03</div>
-            <h3>Pakai state buat berbagi data</h3>
-            <p>Paham gimana data dioper antar node, dan kapan field di-update vs ditambah.</p>
+            <h3>Pakai state untuk berbagi data</h3>
+            <p>Paham bagaimana data dioper antar-node dan bagaimana node memperbarui isi field.</p>
           </div>
           <div class="tujuan-card">
             <div class="num">04</div>
             <h3>Bikin alur bercabang</h3>
-            <p>Pakai conditional edge supaya graph kamu bisa milih jalur sesuai isi state-nya.</p>
+            <p>Pakai conditional edge supaya graph kamu bisa memilih jalur sesuai isi state-nya.</p>
           </div>
         </div>
 
@@ -781,8 +781,8 @@
           <div class="label">Cocok untuk</div>
           <p>
             <strong>Mahasiswa</strong> yang lagi belajar AI / NLP, <strong>developer</strong> yang baru kenal LangChain/LangGraph,
-            atau <strong>siapa pun</strong> yang penasaran gimana cara kerja agent di balik layar.
-            Modal awal: paham dasar Python (fungsi, dictionary, type hint sedikit-sedikit).
+            atau <strong>siapa pun</strong> yang penasaran dengan cara kerja agent di balik layar.
+            Modal awal: paham dasar Python (fungsi, dictionary, sedikit type hint).
           </p>
         </div>
       </div>
@@ -793,53 +793,53 @@
       <div class="container">
         <div class="eyebrow">Sebelum mulai</div>
         <h2 class="section-title">Kamus istilah, biar nggak bingung</h2>
-        <p class="section-lead">Skim aja dulu — nggak perlu hapal. Setiap istilah punya analogi sehari-hari biar gampang nyantol.</p>
+        <p class="section-lead">Baca sekilas saja dulu, nggak perlu hafal. Setiap istilah punya analogi sehari-hari biar gampang diingat.</p>
 
         <div class="glos-grid">
           <div class="glos-card">
             <div class="glos-term"><span class="name">Node</span><span class="tag tag-core">Inti</span></div>
             <div class="glos-analogy">Analogi: pos kerja di pabrik</div>
-            <div class="glos-def">Sebuah fungsi yang nerima state, ngerjain sesuatu, lalu balikin perubahan untuk state.</div>
+            <div class="glos-def">Fungsi yang menerima state, mengerjakan sesuatu, lalu mengembalikan perubahan untuk state.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">Edge</span><span class="tag tag-core">Inti</span></div>
-            <div class="glos-analogy">Analogi: jalur antar pos</div>
-            <div class="glos-def">Penghubung yang nentuin: setelah node A selesai, lanjut ke node mana?</div>
+            <div class="glos-analogy">Analogi: jalur antarpos</div>
+            <div class="glos-def">Penghubung yang menentukan: setelah node A selesai, lanjut ke node mana?</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">State</span><span class="tag tag-core">Inti</span></div>
             <div class="glos-analogy">Analogi: tas perjalanan bersama</div>
-            <div class="glos-def">Tempat penyimpanan data yang dipakai bareng oleh semua node sepanjang graph berjalan.</div>
+            <div class="glos-def">Tempat penyimpanan data yang dipakai bersama oleh semua node sepanjang graph berjalan.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">Graph</span><span class="tag tag-core">Inti</span></div>
             <div class="glos-analogy">Analogi: peta keseluruhan</div>
-            <div class="glos-def">Kumpulan node + edge + state yang dirakit jadi satu alur kerja siap dijalankan.</div>
+            <div class="glos-def">Kumpulan node + edge + state yang dirakit menjadi satu alur kerja yang siap dijalankan.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">START / END</span><span class="tag tag-flow">Alur</span></div>
             <div class="glos-analogy">Analogi: gerbang masuk &amp; keluar</div>
-            <div class="glos-def">Dua titik bawaan LangGraph yang nandain di mana graph mulai dan selesai.</div>
+            <div class="glos-def">Dua titik bawaan LangGraph yang menandai di mana graph mulai dan selesai.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">Conditional Edge</span><span class="tag tag-flow">Alur</span></div>
             <div class="glos-analogy">Analogi: simpang jalan</div>
-            <div class="glos-def">Edge yang tujuannya ditentukan oleh fungsi — bisa ngelempar ke node berbeda tergantung isi state.</div>
+            <div class="glos-def">Edge yang tujuannya ditentukan oleh fungsi, jadi node berikutnya bisa berbeda tergantung isi state.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">compile()</span><span class="tag tag-flow">Alur</span></div>
-            <div class="glos-analogy">Analogi: nyetak peta jadi rute</div>
-            <div class="glos-def">Tahap akhir nge-rakit graph: dari "rancangan" jadi objek graph yang siap dipanggil.</div>
+            <div class="glos-analogy">Analogi: mencetak peta jadi rute</div>
+            <div class="glos-def">Tahap akhir merakit graph, dari "rancangan" menjadi objek graph yang siap dipanggil.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">invoke()</span><span class="tag tag-flow">Alur</span></div>
             <div class="glos-analogy">Analogi: tekan tombol "jalan"</div>
-            <div class="glos-def">Cara kita ngejalanin graph dengan state awal sebagai input, lalu nerima state akhir sebagai output.</div>
+            <div class="glos-def">Cara menjalankan graph dengan state awal sebagai input, lalu menerima state akhir sebagai output.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">LLM</span><span class="tag tag-extra">Pendamping</span></div>
             <div class="glos-analogy">Analogi: rekan kerja yang pintar bahasa</div>
-            <div class="glos-def">Large Language Model (mis. GPT, Claude). Sering dipanggil di dalam node buat tugas berbahasa.</div>
+            <div class="glos-def">Large Language Model (mis. GPT, Claude). Sering dipanggil di dalam node untuk tugas berbahasa.</div>
           </div>
           <div class="glos-card">
             <div class="glos-term"><span class="name">Tool</span><span class="tag tag-extra">Pendamping</span></div>
@@ -855,34 +855,34 @@
       <div class="container">
         <div class="bab-header">
           <span class="bab-num">Bab 01</span>
-          <h2><span class="hl">Node</span> — pos kerja kecil</h2>
-          <p class="bab-lead">Yang paling mengejutkan dari LangGraph: <strong>node itu cuma fungsi Python biasa</strong>. Nerima state, balikin dictionary perubahan. Itu doang.</p>
+          <h2><span class="hl">Node</span>: pos kerja kecil</h2>
+          <p class="bab-lead">Yang paling mengejutkan dari LangGraph: <strong>node itu cuma fungsi Python biasa</strong>. Node menerima state, lalu mengembalikan dictionary berisi perubahan. Itu saja.</p>
         </div>
 
         <div class="outcome">
           <ul>
-            <li>Bisa <strong>nulis fungsi node</strong> sederhana yang nerima state dan balikin perubahannya.</li>
-            <li>Tau <strong>aturan main</strong> output node: dictionary, bukan nilai mentah.</li>
+            <li>Bisa <strong>menulis fungsi node</strong> sederhana yang menerima state dan mengembalikan perubahannya.</li>
+            <li>Tahu <strong>aturan main</strong> output node: dictionary, bukan nilai mentah.</li>
           </ul>
         </div>
 
         <div class="prose">
-          <p>Bayangin node sebagai <span class="term">satu pos kerja</span> di sebuah pabrik kecil. Pos ini nerima paket (state), ngerjain satu hal spesifik, lalu nyerahin paket ke pos berikutnya dengan beberapa info yang udah diupdate.</p>
-          <p>Aturannya cuma satu: <strong>node selalu balikin dictionary</strong>. Isinya field-field yang mau di-update di state. Field yang nggak disentuh nggak akan berubah.</p>
+          <p>Bayangin node sebagai <span class="term">satu pos kerja</span> di sebuah pabrik kecil. Pos ini menerima paket (state), mengerjakan satu hal spesifik, lalu menyerahkan paket ke pos berikutnya dengan beberapa info yang sudah di-update.</p>
+          <p>Aturannya cuma satu: <strong>node selalu mengembalikan dictionary</strong>. Isinya field yang mau di-update di state. Field yang nggak disentuh nggak akan berubah.</p>
         </div>
 
         <div class="code-block">
           <div class="code-head">
             <div class="dots"><span></span><span></span><span></span></div>
             <span class="name">node_pertama.py</span>
-            <button class="copy" onclick="copyCode(this)">Copy</button>
+            <button class="copy" onclick="copyCode(this)">Salin</button>
           </div>
-<pre><code><span class="tk-co"># Sebuah node = fungsi yang nerima state, balikin dict perubahan</span>
+<pre><code><span class="tk-co"># Sebuah node = fungsi yang menerima state, mengembalikan dict perubahan</span>
 <span class="tk-kw">def</span> <span class="tk-fn">sapa</span>(state):
     nama = state[<span class="tk-str">"nama"</span>]
     <span class="tk-kw">return</span> {<span class="tk-str">"pesan"</span>: <span class="tk-str">f"Halo, {nama}!"</span>}
 
-<span class="tk-co"># Coba panggil manual dulu — belum perlu graph</span>
+<span class="tk-co"># Coba panggil manual dulu, belum perlu graph</span>
 hasil = sapa({<span class="tk-str">"nama"</span>: <span class="tk-str">"Rizal"</span>})
 <span class="tk-fn">print</span>(hasil)
 <span class="tk-co"># {'pesan': 'Halo, Rizal!'}</span></code></pre>
@@ -890,7 +890,7 @@ hasil = sapa({<span class="tk-str">"nama"</span>: <span class="tk-str">"Rizal"</
 
         <div class="callout">
           <div class="lbl">Yang sering bikin bingung</div>
-          <p>Node <strong>nggak ngembaliin state lengkap</strong> — cuma bagian yang berubah. LangGraph yang bakal ngegabungin perubahan itu ke state utama. Anggap kayak nyerahin nota perubahan, bukan ngeprint ulang seluruh database.</p>
+          <p>Node <strong>nggak mengembalikan state lengkap</strong>, cuma bagian yang berubah. LangGraph yang akan menggabungkan perubahan itu ke state utama. Anggap saja seperti menyerahkan nota perubahan, bukan mencetak ulang seluruh database.</p>
         </div>
 
         <div class="mission">
@@ -900,18 +900,18 @@ hasil = sapa({<span class="tk-str">"nama"</span>: <span class="tk-str">"Rizal"</
             <span class="meta-pill">~5 menit</span>
           </div>
           <h3>Bikin node "sapa_formal"</h3>
-          <p>Modifikasi fungsi <span class="term">sapa</span> di atas jadi <strong>sapa_formal</strong> yang menyapa pakai gaya formal: <em>"Selamat pagi, Bapak/Ibu &lt;nama&gt;. Semoga harimu menyenangkan."</em></p>
-          <p><strong>Coba</strong> panggil manual dengan input <code>{"nama": "Sari"}</code> dan pastikan outputnya benar.</p>
+          <p>Modifikasi fungsi <span class="term">sapa</span> di atas jadi <strong>sapa_formal</strong> yang menyapa pakai gaya formal: <em>"Selamat pagi, Bapak/Ibu &lt;nama&gt;. Semoga hari Anda menyenangkan."</em></p>
+          <p><strong>Coba</strong> panggil manual dengan input <code>{"nama": "Sari"}</code> dan pastikan output-nya benar.</p>
 
           <div class="bonus">
             <div class="label">Bonus</div>
-            <p>Tambahkan field baru di output: <code>"panjang_pesan"</code> berisi jumlah karakter pesan. Berarti satu node bisa balikin <em>lebih dari satu</em> field perubahan.</p>
+            <p>Tambahkan field baru di output: <code>"panjang_pesan"</code> berisi jumlah karakter pesan. Dari sini terlihat bahwa satu node bisa mengembalikan <em>lebih dari satu</em> field perubahan.</p>
           </div>
 
           <details class="hint">
             <summary>Petunjuk kalau mentok</summary>
             <div class="hint-body">
-              Bentuk dasarnya tetap sama: <code>def sapa_formal(state):</code> lalu ambil <code>state["nama"]</code>, susun string formalnya, dan return dictionary dengan key <code>"pesan"</code>. Buat bonus, tambah satu key lagi: <code>"panjang_pesan": len(pesan)</code>.
+              Bentuk dasarnya tetap sama: <code>def sapa_formal(state):</code> lalu ambil <code>state["nama"]</code>, susun string formalnya, dan return dictionary dengan key <code>"pesan"</code>. Untuk bonus, tambah satu key lagi: <code>"panjang_pesan": len(pesan)</code>.
             </div>
           </details>
         </div>
@@ -923,27 +923,27 @@ hasil = sapa({<span class="tk-str">"nama"</span>: <span class="tk-str">"Rizal"</
       <div class="container">
         <div class="bab-header">
           <span class="bab-num">Bab 02</span>
-          <h2><span class="hl">Edge</span> — penghubung antar pos</h2>
+          <h2><span class="hl">Edge</span>: penghubung antarpos</h2>
           <p class="bab-lead">Setelah satu node selesai, lanjut ke mana? <strong>Edge</strong>-lah yang mengatur. Di bab ini kamu mulai merangkai dua node jadi satu alur.</p>
         </div>
 
         <div class="outcome">
           <ul>
-            <li>Bisa <strong>menghubungkan dua node</strong> berurutan pakai <code>add_edge</code>.</li>
+            <li>Bisa <strong>menghubungkan dua node</strong> secara berurutan dengan <code>add_edge</code>.</li>
             <li>Paham peran <code>START</code> dan <code>END</code> sebagai gerbang masuk dan keluar.</li>
           </ul>
         </div>
 
         <div class="prose">
-          <p>Kalau di bab 1 kita cuma bikin "pos", di sini kita bikin <span class="term">jalannya</span>. Edge nentuin urutan kerja: A dulu, baru B; lalu B selesai, keluar.</p>
-          <p>LangGraph nyediain dua node spesial: <code>START</code> (titik masuk) dan <code>END</code> (titik keluar). Tugas kita cuma nyambung-nyambungin.</p>
+          <p>Kalau di bab 1 kita cuma bikin "pos", di sini kita bikin <span class="term">jalannya</span>. Edge menentukan urutan kerja: A dulu, baru B; lalu B selesai, keluar.</p>
+          <p>LangGraph menyediakan dua node spesial: <code>START</code> (titik masuk) dan <code>END</code> (titik keluar). Tugas kita tinggal menyambungkan semuanya.</p>
         </div>
 
         <div class="code-block">
           <div class="code-head">
             <div class="dots"><span></span><span></span><span></span></div>
             <span class="name">dua_node.py</span>
-            <button class="copy" onclick="copyCode(this)">Copy</button>
+            <button class="copy" onclick="copyCode(this)">Salin</button>
           </div>
 <pre><code><span class="tk-kw">from</span> langgraph.graph <span class="tk-kw">import</span> StateGraph, START, END
 <span class="tk-kw">from</span> typing <span class="tk-kw">import</span> TypedDict
@@ -987,13 +987,13 @@ graph = builder.<span class="tk-fn">compile</span>()
 
           <div class="bonus">
             <div class="label">Bonus</div>
-            <p>Coba ubah urutannya: <code>tanggal_hari_ini → sapa → tutup</code>. Apa yang terjadi sama hasil pesannya? Kenapa?</p>
+            <p>Coba ubah urutannya: <code>tanggal_hari_ini → sapa → tutup</code>. Apa yang terjadi pada hasil pesannya? Kenapa?</p>
           </div>
 
           <details class="hint">
             <summary>Petunjuk kalau mentok</summary>
             <div class="hint-body">
-              Pakai <code>from datetime import date</code>, lalu <code>date.today().strftime("%d %B %Y")</code>. Jangan lupa: tambahin <code>add_node</code>-nya, lalu update <code>add_edge</code> supaya jalurnya jadi <code>START → sapa → tanggal_hari_ini → tutup → END</code>.
+              Pakai <code>from datetime import date</code>, lalu <code>date.today().strftime("%d %B %Y")</code>. Jangan lupa: tambahkan <code>add_node</code>-nya, lalu update <code>add_edge</code> supaya jalurnya jadi <code>START → sapa → tanggal_hari_ini → tutup → END</code>.
             </div>
           </details>
         </div>
@@ -1005,27 +1005,27 @@ graph = builder.<span class="tk-fn">compile</span>()
       <div class="container">
         <div class="bab-header">
           <span class="bab-num">Bab 03</span>
-          <h2><span class="hl">State</span> — tas perjalanan bersama</h2>
-          <p class="bab-lead">Node-node nggak saling kirim pesan langsung. Mereka <strong>baca dan tulis ke state yang sama</strong>. Paham state = paham 60% LangGraph.</p>
+          <h2><span class="hl">State</span>: tas perjalanan bersama</h2>
+          <p class="bab-lead">Node nggak saling kirim pesan langsung. Mereka <strong>baca dan tulis ke state yang sama</strong>. Kalau sudah paham state, bagian LangGraph yang lain jadi lebih mudah diikuti.</p>
         </div>
 
         <div class="outcome">
           <ul>
             <li>Bisa <strong>mendesain skema state</strong> sendiri pakai <code>TypedDict</code>.</li>
-            <li>Bisa <strong>baca dari state</strong> di satu node dan <strong>nge-update field</strong> di node lain.</li>
+            <li>Bisa <strong>membaca dari state</strong> di satu node dan <strong>meng-update field</strong> di node lain.</li>
           </ul>
         </div>
 
         <div class="prose">
-          <p>State itu kayak <span class="term">tas perjalanan bersama</span>. Setiap node bisa buka tas, ambil yang dibutuhkan, masukin barang baru, lalu lanjutin perjalanan. Semua node lihat tas yang sama.</p>
-          <p>Skema state didefinisikan sekali di awal. LangGraph pakai itu buat ngecek field apa aja yang valid dan gimana cara nge-mergenya.</p>
+          <p>State itu seperti <span class="term">tas perjalanan bersama</span>. Setiap node bisa membuka tas, mengambil yang dibutuhkan, memasukkan barang baru, lalu melanjutkan perjalanan. Semua node melihat tas yang sama.</p>
+          <p>Skema state didefinisikan sekali di awal. Dari skema itu, LangGraph tahu field apa saja yang ada dan cara menggabungkan perubahannya.</p>
         </div>
 
         <div class="code-block">
           <div class="code-head">
             <div class="dots"><span></span><span></span><span></span></div>
             <span class="name">state_main.py</span>
-            <button class="copy" onclick="copyCode(this)">Copy</button>
+            <button class="copy" onclick="copyCode(this)">Salin</button>
           </div>
 <pre><code><span class="tk-kw">from</span> langgraph.graph <span class="tk-kw">import</span> StateGraph, START, END
 <span class="tk-kw">from</span> typing <span class="tk-kw">import</span> TypedDict
@@ -1065,7 +1065,7 @@ hasil = graph.<span class="tk-fn">invoke</span>({<span class="tk-str">"kalimat"<
 
         <div class="callout">
           <div class="lbl">Catatan</div>
-          <p>Field di state itu <strong>nggak wajib diisi semua di awal</strong>. <code>jumlah_kata</code> dan <code>huruf_kapital</code> bakal terisi otomatis seiring node-node berjalan. Itulah sebabnya state tumbuh sepanjang graph dijalankan.</p>
+          <p>Field di state itu <strong>nggak wajib diisi semua di awal</strong>. <code>jumlah_kata</code> dan <code>huruf_kapital</code> akan terisi saat node yang bertugas mengisinya berjalan. Jadi, isi state bertambah selama graph dijalankan.</p>
         </div>
 
         <div class="mission">
@@ -1074,25 +1074,25 @@ hasil = graph.<span class="tk-fn">invoke</span>({<span class="tk-str">"kalimat"<
             <span class="meta-pill lvl-2">Level 2 · Sedang</span>
             <span class="meta-pill">~15 menit</span>
           </div>
-          <h3>State buat ringkasan teks</h3>
+          <h3>State untuk ringkasan teks</h3>
           <p>Bikin graph dengan state berisi: <code>teks</code>, <code>jumlah_kalimat</code>, <code>kalimat_pertama</code>, dan <code>ringkasan</code>.</p>
-          <p>Tiga node:</p>
+          <p>Buat dua node:</p>
           <p style="padding-left:14px;">
-            1. <strong>pisah_kalimat</strong> — hitung jumlah kalimat (split dengan tanda titik) dan ambil yang pertama.<br>
-            2. <strong>buat_ringkasan</strong> — gabungkan jadi: <em>"Teks ini punya N kalimat. Kalimat pertama: ..."</em><br>
-            3. <strong>END</strong>
+            1. <strong>pisah_kalimat</strong>: hitung jumlah kalimat (split dengan tanda titik) dan ambil yang pertama.<br>
+            2. <strong>buat_ringkasan</strong>: gabungkan jadi <em>"Teks ini punya N kalimat. Kalimat pertama: ..."</em>
           </p>
+          <p>Setelah itu, sambungkan <strong>buat_ringkasan</strong> ke <code>END</code>.</p>
           <p>Coba dengan input: <code>"LangGraph itu kerangka kerja agent. Ia memakai konsep graph. Belajarnya juga menyenangkan."</code></p>
 
           <div class="bonus">
             <div class="label">Bonus</div>
-            <p>Tambah field <code>kalimat_terpanjang</code> dan node yang ngisinya. Pikirin: node ini bergantung sama field apa? Apakah perlu dijalanin sebelum atau sesudah <strong>buat_ringkasan</strong>?</p>
+            <p>Tambah field <code>kalimat_terpanjang</code> dan node yang mengisinya. Pikirkan: node ini bergantung pada field apa? Apakah perlu dijalankan sebelum atau sesudah <strong>buat_ringkasan</strong>?</p>
           </div>
 
           <details class="hint">
             <summary>Petunjuk kalau mentok</summary>
             <div class="hint-body">
-              Buat <code>pisah_kalimat</code>: <code>kalimat = [k.strip() for k in state["teks"].split(".") if k.strip()]</code>, lalu return <code>{"jumlah_kalimat": len(kalimat), "kalimat_pertama": kalimat[0]}</code>. Untuk <code>buat_ringkasan</code>, tinggal pakai f-string yang baca dari kedua field tadi.
+              Untuk <code>pisah_kalimat</code>: <code>kalimat = [k.strip() for k in state["teks"].split(".") if k.strip()]</code>, lalu return <code>{"jumlah_kalimat": len(kalimat), "kalimat_pertama": kalimat[0]}</code>. Untuk <code>buat_ringkasan</code>, tinggal pakai f-string yang baca dari kedua field tadi.
             </div>
           </details>
         </div>
@@ -1104,33 +1104,33 @@ hasil = graph.<span class="tk-fn">invoke</span>({<span class="tk-str">"kalimat"<
       <div class="container">
         <div class="bab-header">
           <span class="bab-num">Bab 04</span>
-          <h2><span class="hl">Graph</span> — rangkaian utuh</h2>
-          <p class="bab-lead">Sekarang semua bahan udah ada. Saatnya merangkai <strong>graph lengkap</strong> dari nol — tiga langkah, dari input mentah jadi output siap pakai.</p>
+          <h2><span class="hl">Graph</span>: rangkaian utuh</h2>
+          <p class="bab-lead">Sekarang semua bahan sudah ada. Saatnya merangkai <strong>graph lengkap</strong> dari nol: pipeline tiga node yang mengubah input mentah menjadi output siap pakai.</p>
         </div>
 
         <div class="outcome">
           <ul>
-            <li>Bisa <strong>merancang pipeline 3+ langkah</strong> dari mulai mendesain state, nulis node, sampai compile.</li>
-            <li>Tau <strong>urutan tipikal</strong> bikin graph LangGraph: state → node → edge → compile → invoke.</li>
+            <li>Bisa <strong>merancang pipeline 3+ langkah</strong> mulai dari mendesain state, menulis node, sampai compile.</li>
+            <li>Tahu <strong>urutan tipikal</strong> bikin graph LangGraph: state → node → edge → compile → invoke.</li>
           </ul>
         </div>
 
         <div class="prose">
           <p>Pola yang akan kamu pakai berulang-ulang:</p>
           <p style="padding-left:14px;">
-            <strong>1.</strong> Definisikan <span class="term">state</span> — apa aja field yang dipakai bareng?<br>
-            <strong>2.</strong> Tulis <span class="term">node</span> — fungsi-fungsi yang ngerjain langkah-langkahnya.<br>
-            <strong>3.</strong> Pasang <span class="term">edge</span> — jalur dari START sampai END.<br>
+            <strong>1.</strong> Definisikan <span class="term">state</span>: field apa saja yang dipakai bersama?<br>
+            <strong>2.</strong> Tulis <span class="term">node</span>: fungsi yang mengerjakan tiap langkah.<br>
+            <strong>3.</strong> Pasang <span class="term">edge</span>: jalur dari START sampai END.<br>
             <strong>4.</strong> <span class="term">compile()</span>, lalu <span class="term">invoke()</span>.
           </p>
-          <p>Berikut contoh pipeline pendek: nerima nama produk &amp; harga, normalisasi, tambah PPN, lalu format jadi label siap tempel.</p>
+          <p>Berikut contoh pipeline pendek: menerima nama produk dan harga, merapikan nama, menambahkan PPN, lalu menyusun label siap tempel.</p>
         </div>
 
         <div class="code-block">
           <div class="code-head">
             <div class="dots"><span></span><span></span><span></span></div>
             <span class="name">label_produk.py</span>
-            <button class="copy" onclick="copyCode(this)">Copy</button>
+            <button class="copy" onclick="copyCode(this)">Salin</button>
           </div>
 <pre><code><span class="tk-kw">from</span> langgraph.graph <span class="tk-kw">import</span> StateGraph, START, END
 <span class="tk-kw">from</span> typing <span class="tk-kw">import</span> TypedDict
@@ -1182,20 +1182,20 @@ graph = builder.<span class="tk-fn">compile</span>()
             <span class="meta-pill lvl-2">Level 2 · Sedang</span>
             <span class="meta-pill">~20 menit</span>
           </div>
-          <h3>Pipeline review pengguna</h3>
-          <p>Bangun graph dari nol yang nerima review pengguna (string), lalu menghasilkan: <strong>jumlah kata</strong>, <strong>sentimen kasar</strong> (positif/negatif/netral berdasarkan kata kunci sederhana), dan <strong>ringkasan satu kalimat</strong>.</p>
+          <h3>Pipeline ulasan pengguna</h3>
+          <p>Bangun graph dari nol yang menerima ulasan pengguna (string), lalu menghasilkan: <strong>jumlah kata</strong>, <strong>sentimen kasar</strong> (positif/negatif/netral berdasarkan kata kunci sederhana), dan <strong>ringkasan satu kalimat</strong>.</p>
           <p><strong>Input:</strong> <code>{"review": "Produknya bagus banget, pengirimannya cepat juga."}</code></p>
-          <p><strong>Hasil yang diharapkan</strong> (kira-kira): jumlah kata terhitung, sentimen <em>positif</em>, ringkasan: <em>"Review 7 kata bersentimen positif."</em></p>
+          <p><strong>Hasil yang diharapkan</strong> (kira-kira): jumlah kata terhitung, sentimen <em>positif</em>, ringkasan: <em>"Ulasan 6 kata bersentimen positif."</em></p>
 
           <div class="bonus">
             <div class="label">Bonus</div>
-            <p>Tambah node <strong>highlight_kata_kunci</strong> yang ngambil kata-kata penting (mis. "bagus", "cepat", "buruk") dari review dan masukin ke field baru di state.</p>
+            <p>Tambah node <strong>highlight_kata_kunci</strong> yang mengambil kata-kata penting (mis. "bagus", "cepat", "buruk") dari ulasan, lalu memasukkannya ke field baru di state.</p>
           </div>
 
           <details class="hint">
             <summary>Petunjuk kalau mentok</summary>
             <div class="hint-body">
-              Buat sentimen sederhana: bikin dua list kata kunci positif dan negatif. Hitung berapa banyak yang muncul di review. Jika positif &gt; negatif → "positif", sebaliknya "negatif", sama → "netral". Untuk ringkasan, gunakan f-string yang baca <code>jumlah_kata</code> dan <code>sentimen</code> dari state.
+              Untuk sentimen sederhana: bikin dua list kata kunci positif dan negatif. Hitung berapa banyak yang muncul di ulasan. Jika positif &gt; negatif → "positif", sebaliknya "negatif", sama → "netral". Untuk ringkasan, gunakan f-string yang membaca <code>jumlah_kata</code> dan <code>sentimen</code> dari state.
             </div>
           </details>
         </div>
@@ -1207,27 +1207,27 @@ graph = builder.<span class="tk-fn">compile</span>()
       <div class="container">
         <div class="bab-header">
           <span class="bab-num">Bab 05</span>
-          <h2><span class="hl">Cabang</span> — graph yang bisa milih jalur</h2>
-          <p class="bab-lead">Sampai sini semua jalurnya lurus. Padahal kekuatan asli LangGraph muncul saat <strong>graph bisa nentuin sendiri</strong> mau ke mana — tergantung isi state.</p>
+          <h2><span class="hl">Cabang</span>: graph yang bisa memilih jalur</h2>
+          <p class="bab-lead">Sampai sini semua jalurnya lurus. Padahal, kekuatan LangGraph yang sebenarnya baru terlihat saat <strong>graph bisa menentukan sendiri</strong> mau ke mana, tergantung isi state.</p>
         </div>
 
         <div class="outcome">
           <ul>
-            <li>Bisa nulis <strong>fungsi router</strong> yang baca state dan balikin nama node tujuan.</li>
-            <li>Bisa pakai <strong><code>add_conditional_edges</code></strong> buat bikin percabangan logika di graph.</li>
+            <li>Bisa menulis <strong>fungsi router</strong> yang membaca state dan menentukan jalur berikutnya.</li>
+            <li>Bisa pakai <strong><code>add_conditional_edges</code></strong> untuk membuat percabangan logika di graph.</li>
           </ul>
         </div>
 
         <div class="prose">
-          <p>Cara kerjanya sederhana: kita nulis satu fungsi router yang nerima state dan balikin <em>label string</em>. Label itu dipetakan ke node tujuan lewat dictionary.</p>
-          <p>Contoh kasus: kita ngecek panjang teks. Kalau panjang, lempar ke node "ringkas". Kalau pendek, langsung ke node "selesai".</p>
+          <p>Cara kerjanya sederhana: kita menulis satu fungsi router yang menerima state dan mengembalikan <em>label string</em>. Label itu dipetakan ke node tujuan lewat dictionary.</p>
+          <p>Contoh kasus: kita mengecek panjang teks. Kalau panjang, lempar ke node "ringkas". Kalau pendek, langsung ke node "biarkan".</p>
         </div>
 
         <div class="code-block">
           <div class="code-head">
             <div class="dots"><span></span><span></span><span></span></div>
             <span class="name">router.py</span>
-            <button class="copy" onclick="copyCode(this)">Copy</button>
+            <button class="copy" onclick="copyCode(this)">Salin</button>
           </div>
 <pre><code><span class="tk-kw">from</span> langgraph.graph <span class="tk-kw">import</span> StateGraph, START, END
 <span class="tk-kw">from</span> typing <span class="tk-kw">import</span> TypedDict
@@ -1247,7 +1247,7 @@ graph = builder.<span class="tk-fn">compile</span>()
 <span class="tk-kw">def</span> <span class="tk-fn">biarkan</span>(state):
     <span class="tk-kw">return</span> {<span class="tk-str">"output"</span>: state[<span class="tk-str">"teks"</span>]}
 
-<span class="tk-co"># Fungsi router — balikin nama jalur, bukan node langsung</span>
+<span class="tk-co"># Fungsi router: mengembalikan nama jalur, bukan node langsung</span>
 <span class="tk-kw">def</span> <span class="tk-fn">router</span>(state):
     <span class="tk-kw">if</span> state[<span class="tk-str">"jumlah_kata"</span>] &gt; <span class="tk-num">10</span>:
         <span class="tk-kw">return</span> <span class="tk-str">"panjang"</span>
@@ -1279,7 +1279,7 @@ graph = builder.<span class="tk-fn">compile</span>()
 
         <div class="callout">
           <div class="lbl">Pola yang sering muncul</div>
-          <p>Banyak kasus agent di dunia nyata cuma kombinasi pola ini berulang: <strong>klasifikasi → router → eksekusi spesifik</strong>. Kalau kamu udah nyaman sama bab 5, kamu udah punya pondasi buat bikin agent beneran.</p>
+          <p>Banyak kasus agent di dunia nyata cuma kombinasi pola ini berulang: <strong>klasifikasi → router → eksekusi spesifik</strong>. Kalau kamu sudah nyaman dengan bab 5, kamu sudah punya fondasi untuk bikin agent beneran.</p>
         </div>
 
         <div class="mission">
@@ -1289,23 +1289,23 @@ graph = builder.<span class="tk-fn">compile</span>()
             <span class="meta-pill">~25 menit</span>
           </div>
           <h3>Klasifikasi pertanyaan pengguna</h3>
-          <p>Bangun graph yang nerima pertanyaan pengguna lalu mengarahkannya ke salah satu dari tiga jalur:</p>
+          <p>Bangun graph yang menerima pertanyaan pengguna lalu mengarahkannya ke salah satu dari tiga jalur:</p>
           <p style="padding-left:14px;">
-            <strong>jawab_fakta</strong> — kalau pertanyaan dimulai dengan "apa", "siapa", "kapan".<br>
-            <strong>jawab_opini</strong> — kalau pertanyaan dimulai dengan "menurut", "bagaimana".<br>
-            <strong>tolak_sopan</strong> — selain dua kategori di atas.
+            <strong>jawab_fakta</strong>: kalau pertanyaan dimulai dengan "apa", "siapa", "kapan".<br>
+            <strong>jawab_opini</strong>: kalau pertanyaan dimulai dengan "menurut", "bagaimana".<br>
+            <strong>tolak_sopan</strong>: selain dua kategori di atas.
           </p>
-          <p>Setiap jalur menghasilkan field <code>jawaban</code> yang berisi respons dummy yang sesuai (mis. <em>"Ini pertanyaan fakta — saya akan cari jawaban pasti."</em>).</p>
+          <p>Setiap jalur menghasilkan field <code>jawaban</code> yang berisi respons dummy yang sesuai (mis. <em>"Ini pertanyaan fakta, saya akan cari jawaban pasti."</em>).</p>
 
           <div class="bonus">
             <div class="label">Bonus</div>
-            <p>Pisahkan <strong>klasifikasi</strong> ke node sendiri yang ngisi field <code>kategori</code> di state. Lalu router hanya baca <code>state["kategori"]</code> tanpa logika tambahan. Pola "klasifikator → router" ini sering dipakai di production.</p>
+            <p>Pisahkan <strong>klasifikasi</strong> ke node sendiri yang mengisi field <code>kategori</code> di state. Lalu router hanya membaca <code>state["kategori"]</code> tanpa logika tambahan. Pola "klasifikator → router" ini sering dipakai di production.</p>
           </div>
 
           <details class="hint">
             <summary>Petunjuk kalau mentok</summary>
             <div class="hint-body">
-              Untuk versi sederhana, fungsi router-nya bisa langsung lihat awalan kata pertanyaan: <code>q = state["pertanyaan"].lower()</code>, lalu rangkaian <code>if q.startswith(...)</code>. Untuk bonus, bikin node <code>klasifikasi</code> yang isinya logika <code>if/elif</code> tadi, dan return <code>{"kategori": "fakta"}</code> dst — lalu router cuma <code>return state["kategori"]</code>.
+              Untuk versi sederhana, fungsi router-nya bisa langsung melihat awalan kata pertanyaan: <code>q = state["pertanyaan"].lower()</code>, lalu rangkaian <code>if q.startswith(...)</code>. Untuk bonus, bikin node <code>klasifikasi</code> yang isinya logika <code>if/elif</code> tadi, dan return <code>{"kategori": "fakta"}</code> dst., lalu router cukup <code>return state["kategori"]</code>.
             </div>
           </details>
         </div>
@@ -1317,7 +1317,7 @@ graph = builder.<span class="tk-fn">compile</span>()
       <div class="container">
         <div class="eyebrow">Selanjutnya</div>
         <h2 class="section-title">Sudah selesai 5 bab? Ini langkah berikutnya.</h2>
-        <p class="section-lead">Pondasinya udah kuat. Tinggal naik level pelan-pelan dengan topik-topik berikut — yang akan kita bahas di halaman lanjutan.</p>
+        <p class="section-lead">Fondasinya sudah kuat. Tinggal naik level pelan-pelan dengan topik-topik berikut, yang akan kita bahas di halaman lanjutan.</p>
 
         <div class="next-grid">
           <div class="next-card">
@@ -1326,15 +1326,15 @@ graph = builder.<span class="tk-fn">compile</span>()
           </div>
           <div class="next-card">
             <h3>Tools &amp; ToolNode</h3>
-            <p>Bikin agent yang bisa pakai kalkulator, web search, atau API internal saat butuh.</p>
+            <p>Bikin agent yang bisa pakai kalkulator, web search, atau API internal saat dibutuhkan.</p>
           </div>
           <div class="next-card">
             <h3>Memory &amp; Checkpoint</h3>
-            <p>Simpan state antar pemanggilan supaya graph "ingat" percakapan sebelumnya.</p>
+            <p>Simpan state antarpemanggilan supaya graph "ingat" percakapan sebelumnya.</p>
           </div>
           <div class="next-card">
             <h3>Multi-agent</h3>
-            <p>Beberapa agent yang punya peran berbeda saling oper kerjaan dalam satu graph.</p>
+            <p>Beberapa agent yang punya peran berbeda saling mengoper pekerjaan dalam satu graph.</p>
           </div>
         </div>
       </div>
@@ -1391,7 +1391,7 @@ graph = builder.<span class="tk-fn">compile</span>()
     const code = block.querySelector('pre code').innerText;
     navigator.clipboard.writeText(code).then(() => {
       const orig = btn.textContent;
-      btn.textContent = 'Copied!';
+      btn.textContent = 'Tersalin!';
       btn.classList.add('copied');
       setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
     });
