@@ -1,7 +1,31 @@
 /* Tambahan gaya untuk /mechanistic-interpretability. Dasarnya tetap /llm/assets/llm.css */
+
+/* warna teks yang lebih gelap agar kontrasnya memenuhi WCAG AA (4,5) */
+:root { --primary-deep: #b83d10; --mint-deep: #0e6f64; --gold-deep: #85600f; --sky-deep: #1f6aa6; --text-3: #6f6a5b; }
+.hero h1 .hl { color: #e85420; }
+.btn-primary, .hero-pill .tag, .mission-tag { background: var(--primary-deep); }
+.btn-primary:hover { background: #9c330c; }
+.sb-link.active .num { color: var(--primary-deep); }
+
+/* skala huruf: 12 label, 14 keterangan, 15 teks pendukung, 16 isi, 18 pengantar dan subjudul, 22 sorotan, lalu h2 dan h1 */
+.sb-group-title, .sb-link .num, .hero-pill .tag, .bab-num, .outcome::before, .callout .lbl, .stat .k, .mission-tag, .meta-pill, .bar-row .pct { font-size: 12px; }
+.hero-pill, .menu-toggle, .btn-sm, .viz-foot, details.hint summary, footer.site-foot, .prose code, .ctl .mono { font-size: 14px; }
+.btn { font-size: 15px; }
+.btn-sm { font-size: 14px; }
+.bars .bar-row { font-size: 14px; }
+.bab-lead { text-wrap: pretty; }
+.sb-logo, .hero p.lead, .bab-lead, .prose .bab-lead, .bab h3.sub { font-size: 18px; }
+.stat .v { font-size: 22px; }
+.term { font-size: 1em; }
+.prose li strong { color: var(--text); font-weight: 600; }
+
+/* tautan di dalam teks tidak hanya dibedakan lewat warna */
+:is(.prose p, .prose li, .callout, .tbl, .panel figcaption, .rm-step, .viz-foot, .hint-body, .site-foot) a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+:is(.prose p, .prose li, .callout, .tbl, .panel figcaption, .rm-step, .viz-foot, .hint-body, .site-foot) a:hover { text-decoration-thickness: 2px; }
+
 .prose { margin-bottom: 8px; }
-.prose h3 { font-size: 19px; font-weight: 700; margin: 30px 0 4px; }
-.math { font-family: var(--mono); font-size: 14.5px; background: var(--bg2); border-radius: 10px; padding: 14px 18px; margin: 16px 0; overflow-x: auto; line-height: 1.9; white-space: pre; }
+.prose h3 { font-size: 18px; font-weight: 700; margin: 30px 0 4px; }
+.math { font-family: var(--mono); font-size: 14px; background: var(--bg2); border-radius: 10px; padding: 14px 18px; margin: 16px 0; overflow-x: auto; line-height: 1.9; white-space: pre; }
 .ev { display: flex; gap: 12px; align-items: baseline; margin: 22px 0; font-size: 15px; color: var(--text-2); }
 .ev .meta-pill { flex-shrink: 0; }
 .ev strong { color: var(--text); font-weight: 600; }
@@ -17,16 +41,16 @@
 .tbl-wrap .tbl { min-width: 520px; }
 .two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: center; }
 .plot { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
-.plot text { font-size: 13px; font-weight: 600; fill: var(--text); }
+.plot text { font-size: 14px; font-weight: 600; fill: var(--text); }
 .ctl label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
 .ctl label.check { display: flex; gap: 8px; align-items: center; }
-.ctl input[type=range] { display: block; width: 100%; accent-color: var(--primary); margin-top: 6px; }
-.ctl input[type=checkbox] { accent-color: var(--primary); }
+.ctl input[type=range] { display: block; width: 100%; accent-color: var(--primary-deep); margin-top: 6px; }
+.ctl input[type=checkbox] { accent-color: var(--primary-deep); }
 .ctl select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--text); margin-top: 6px; width: 100%; }
-.note { font-size: 14.5px; color: var(--text-2); margin-top: 14px; min-height: 48px; }
+.note { font-size: 15px; color: var(--text-2); margin-top: 14px; min-height: 48px; }
 .note b { color: var(--text); }
 .reads { list-style: none; margin-top: 14px; }
-.reads li { margin: 14px 0; font-size: 15.5px; color: var(--text-2); }
+.reads li { margin: 14px 0; font-size: 16px; color: var(--text-2); }
 .reads a { font-weight: 600; }
 .toks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .toks span { padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 9px; font-weight: 600; font-size: 15px; background: var(--surface); }
@@ -39,7 +63,7 @@
 /* halaman utama */
 .dir-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px; align-items: center; }
 .dir-svg { width: 100%; height: auto; display: block; background: var(--surface-soft); border-radius: 12px; }
-.dir-svg text { font-size: 13px; font-weight: 600; }
+.dir-svg text { font-size: 14px; font-weight: 600; }
 .path { list-style: none; margin-top: 26px; }
 .path li { border-top: 1px solid var(--border-strong); }
 .path li:last-child { border-bottom: 1px solid var(--border-strong); }
@@ -65,7 +89,7 @@
 .sorot p { font-size: 22px; line-height: 1.45; color: var(--text); margin: 0; text-wrap: balance; }
 .sorot p strong { font-weight: 700; color: var(--primary-deep); }
 .sorot p.asal { font-size: 14px; line-height: 1.55; color: var(--text-2); margin-top: 8px; }
-@media (max-width: 600px) { .sorot { padding-left: 16px; } .sorot p { font-size: 19px; } }
+@media (max-width: 600px) { .sorot { padding-left: 16px; } .sorot p { font-size: 18px; } }
 
 /* roadmap: jalur mendatar yang bisa digeser. Lingkaran = tahap, belah ketupat = ujian kecil */
 .rm-nav { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
@@ -83,7 +107,7 @@
 .roadmap > li:last-child::after { right: 3px; }
 .roadmap > li::after, .rm-gate::before { width: 24px; height: 24px; box-sizing: border-box; border-radius: 4px; transform: rotate(45deg); background: var(--surface); border: 3px solid var(--mint-deep); }
 .roadmap > li:last-child::after, .rm-gate.rm-end::before { background: var(--mint-deep); }
-.rm-n { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 800; line-height: 1; color: #fff; background: #b83d10; }
+.rm-n { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 800; line-height: 1; color: #fff; background: var(--primary-deep); }
 .rm-step { flex: 1; display: flex; flex-direction: column; margin-top: 14px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 16px 18px 18px; }
 .rm-step h3 { font-size: 18px; font-weight: 700; line-height: 1.35; }
 .rm-step p { font-size: 15px; line-height: 1.55; color: var(--text-2); margin-top: 12px; }

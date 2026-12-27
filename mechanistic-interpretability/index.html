@@ -7,7 +7,7 @@
 <meta name="description" content="Catatan belajar mechanistic interpretability dalam bahasa Indonesia: enam modul dengan visualisasi interaktif, roadmap praktik, dan daftar bacaan.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../llm/assets/llm.css">
 <link rel="stylesheet" href="assets/mi.css">
 </head>
@@ -67,7 +67,7 @@
               <marker id="mP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e85420"/></marker>
             </defs>
             <line id="axis" stroke="#178f81" stroke-width="2" stroke-dasharray="6 5"/>
-            <text id="axisLbl" fill="#178f81" text-anchor="end">arah konsep</text>
+            <text id="axisLbl" fill="#0e6f64" text-anchor="end">arah konsep</text>
             <line id="foot" stroke="#8a8473" stroke-width="1.5" stroke-dasharray="3 4"/>
             <circle id="footDot" r="4.5" fill="#178f81"/>
             <line id="vecA" stroke="#6a4fd6" stroke-width="3.5" marker-end="url(#mV)"/>
@@ -90,9 +90,10 @@
               <div class="stat"><div class="k">Konsep, asli</div><div class="v" id="r0"></div></div>
               <div class="stat"><div class="k">Setelah diubah</div><div class="v" id="r1"></div></div>
             </div>
+            <div class="note" id="dirNote" aria-live="polite"></div>
           </div>
         </div>
-        <div class="viz-foot"><span id="dirNote" aria-live="polite"></span> Ini ilustrasi dua dimensi dengan angka buatan. Vektor di model sungguhan punya ratusan sampai ribuan dimensi.</div>
+        <div class="viz-foot">Ini ilustrasi dua dimensi dengan angka buatan. Vektor di model sungguhan punya ratusan sampai ribuan dimensi.</div>
       </div>
 
       <div class="prose">
@@ -174,10 +175,8 @@
     </div>
   </section>
 
-  <section id="ringkasan" class="bab">
+  <section id="ringkasan" class="bab" aria-label="Infografik ringkasan">
     <div class="container">
-      <h2>Ringkasan satu halaman</h2>
-      <p class="bab-lead">Enam gagasan utama dalam satu gambar, untuk dibagikan atau ditampilkan di kelas.</p>
       <figure class="panel full"><a href="assets/img/ringkasan.webp"><img src="assets/img/ringkasan.webp" width="1536" height="1024" loading="lazy" alt="Infografik Mechanistic Interpretability dengan enam panel: apa itu, ditumbuhkan bukan dirancang, konsep sebagai arah, mencari fitur, menelusuri sirkuit, dan mengendalikan konsep. Kesimpulannya: bidang ini membantu kita memahami, menguji, dan mengarahkan perilaku model AI."></a><figcaption>Klik gambar untuk membuka ukuran penuh. Panel "Mencari fitur" disederhanakan: satu konsep biasanya tersebar di banyak neuron, bukan di satu titik. <a href="feature/#bab2">Penjelasannya ada di Modul 02</a>.</figcaption></figure>
     </div>
   </section>
