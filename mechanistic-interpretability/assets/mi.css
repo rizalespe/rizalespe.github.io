@@ -51,3 +51,11 @@
 .path p { font-size: 15px; color: var(--text-2); margin-top: 4px; }
 .path p strong { color: var(--text); font-weight: 600; }
 @media (max-width: 720px) { .dir-grid, .two, .analog { grid-template-columns: 1fr; } .analog { gap: 14px; } .ev { flex-direction: column; gap: 6px; } }
+
+/* gambar */
+.hero-img { width: 100%; height: auto; display: block; border-radius: 14px; margin-top: 34px; }
+.panel { margin: 26px 0; max-width: 560px; }
+.panel.full { max-width: none; }
+.panel img { width: 100%; height: auto; display: block; }
+.panel.full img { border-radius: 14px; }
+.panel figcaption { font-size: 14px; color: var(--text-2); margin-top: 8px; }
